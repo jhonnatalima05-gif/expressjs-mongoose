@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel de Vendas</title>
+<style>
+  :root {
+    --fundo: #0b0f14; --painel: #121820; --linha: #1e2833; --texto: #e3eaf1; --suave: #8394a6;
+    --verde: #3ddc97; --vermelho: #ff6b6b; --azul: #5aa9ff; --ambar: #ffc15e;
+  }
+  @media (prefers-color-scheme: light) {
+    :root { --fundo: #f4f6f9; --painel: #ffffff; --linha: #e3e8ee; --texto: #17202b; --suave: #5f6f80;
+      --verde: #0f9d63; --vermelho: #d64545; --azul: #1f6fd1; --ambar: #b7791f; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fundo); color: var(--texto); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1280px; margin: 0 auto; padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .grade2 > *, .grade3 > * { min-width: 0; }
+  header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+  h1 { font-size: 18px; margin: 0; }
+  h2 { font-size: 13px; margin: 0 0 10px; color: var(--suave); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+  .filtros { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  button, input, select { font: inherit; color: var(--texto); background: var(--painel); border: 1px solid var(--linha); border-radius: 8px; padding: 7px 11px; }
+  button { cursor: pointer; }
+  button.ativo { background: var(--azul); border-color: var(--azul); color: #fff; }
+  .card { background: var(--painel); border: 1px solid var(--linha); border-radius: 12px; padding: 14px; min-width: 0; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+  .kpi .rot { color: var(--suave); font-size: 12px; }
+  .kpi .val { font-size: 22px; font-weight: 650; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .kpi .sub { color: var(--suave); font-size: 12px; margin-top: 2px; }
+  .pos { color: var(--verde); } .neg { color: var(--vermelho); }
+  .grade2 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+  .grade3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 900px) { .grade2, .grade3 { grid-template-columns: 1fr; } }
+  .rolagem { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--linha); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; white-space: normal; min-width: 180px; }
+  th { color: var(--suave); font-weight: 600; font-size: 12px; cursor: pointer; user-select: none; }
+  td small { color: var(--suave); display: block; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; border: 1px solid var(--linha); }
+  .tag.aprovado { color: var(--verde); border-color: currentColor; }
+  .tag.pendente { color: var(--ambar); border-color: currentColor; }
+  .tag.reembolsado, .tag.chargeback, .tag.recusado { color: var(--vermelho); border-color: currentColor; }
+  svg text { fill: var(--suave); font-size: 11px; }
+  .legenda { display: flex; gap: 14px; color: var(--suave); font-size: 12px; margin-top: 6px; }
+  .legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+  .aviso { border-left: 3px solid var(--ambar); }
+  code, pre { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  pre { background: var(--fundo); border: 1px solid var(--linha); border-radius: 8px; padding: 10px; overflow-x: auto; white-space: pre-wrap; word-break: break-all; margin: 6px 0 12px; }
+  #login { max-width: 380px; margin: 12vh auto; display: grid; gap: 10px; }
+  .oculto { display: none !important; }
+  .vazio { color: var(--suave); padding: 10px 0; }
+</style>
+</head>
+<body>
+
+<div id="login" class="card oculto">
+  <h1>Painel de Vendas</h1>
+  <p class="vazio">Informe o token de acesso (JARVIS_API_TOKEN).</p>
+  <input id="token" type="password" placeholder="Token" autocomplete="current-password">
+  <button id="entrar" class="ativo">Entrar</button>
+  <span id="erroLogin" class="neg"></span>
+</div>
+
+<main id="app" class="oculto">
+  <header>
+    <h1>Painel de Vendas</h1>
+    <div class="filtros" id="periodos">
+      <button data-p="hoje">Hoje</button>
+      <button data-p="ontem">Ontem</button>
+      <button data-p="7">7 dias</button>
+      <button data-p="30">30 dias</button>
+      <button data-p="mes">Este mês</button>
+      <input type="date" id="de"> <input type="date" id="ate">
+      <button id="atualizar">Atualizar</button>
+    </div>
+  </header>
+
+  <div id="avisoMeta" class="card aviso oculto">Gasto de anúncios desligado: configure <code>META_ACCESS_TOKEN</code> e <code>META_AD_ACCOUNT_ID</code> no servidor para ver ROAS, CPA e lucro.</div>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="grade2">
+    <div class="card">
+      <h2>Faturamento × gasto por dia</h2>
+      <div id="grafico"></div>
+      <div class="legenda"><span><i style="background:var(--verde)"></i>Faturamento</span><span><i style="background:var(--vermelho)"></i>Gasto</span><span><i style="background:var(--azul)"></i>Lucro</span></div>
+    </div>
+    <div class="card">
+      <h2>Status dos pedidos</h2>
+      <div id="status"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-bottom:6px">
+      <h2 style="margin:0">Desempenho por</h2>
+      <div class="filtros" id="niveis">
+        <button data-n="campanha">Campanha</button>
+        <button data-n="conjunto">Conjunto</button>
+        <button data-n="anuncio">Anúncio</button>
+      </div>
+    </div>
+    <div class="rolagem"><table id="tabela"></table></div>
+    <p class="vazio" id="semOrigem"></p>
+  </section>
+
+  <section class="grade3">
+    <div class="card"><h2>Métodos de pagamento</h2><div class="rolagem"><table id="metodos"></table></div></div>
+    <div class="card"><h2>Fontes (utm_source)</h2><div class="rolagem"><table id="fontes"></table></div></div>
+    <div class="card"><h2>Produtos</h2><div class="rolagem"><table id="produtos"></table></div></div>
+  </section>
+
+  <section class="card">
+    <h2>Últimos pedidos</h2>
+    <div class="rolagem"><table id="ultimas"></table></div>
+  </section>
+
+  <details class="card" id="instalacao">
+    <summary><b>Como instalar o rastreio</b></summary>
+    <p><b>1. Script na página de vendas</b> (antes de <code>&lt;/head&gt;</code>). Ele guarda as UTMs e coloca a origem em todos os links de checkout:</p>
+    <pre id="snipScript"></pre>
+    <p><b>2. Parâmetros de URL nos anúncios da Meta</b> (Anúncio → Rastreamento → Parâmetros de URL):</p>
+    <pre id="snipUtm">utm_source=FB&amp;utm_campaign={{campaign.name}}|{{campaign.id}}&amp;utm_medium={{adset.name}}|{{adset.id}}&amp;utm_content={{ad.name}}|{{ad.id}}&amp;utm_term={{placement}}</pre>
+    <p><b>3. Webhook do gateway</b> (Cakto, Ticto, Kiwify...) apontando para:</p>
+    <pre id="snipWebhook"></pre>
+    <p>Botão que abre o checkout por JavaScript? Use <code>location.href = Rastreio.link("https://pay.cakto.com.br/SEU_LINK")</code>.</p>
+  </details>
+</main>
+
+<script>
+(function () {
+  var TOKEN_KEY = "rastreio_token";
+  var estado = { nivel: "campanha", ordem: "gasto", desc: true, dados: null };
+  var $ = function (id) { return document.getElementById(id); };
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  var token = lsGet(TOKEN_KEY) || "";
+
+  var brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+  var int = new Intl.NumberFormat("pt-BR");
+  function R(v) { return v == null ? "—" : brl.format(v); }
+  function P(v) { return v == null ? "—" : (v * 100).toFixed(1).replace(".", ",") + "%"; }
+  function X(v) { return v == null ? "—" : v.toFixed(2).replace(".", ",") + "x"; }
+  function N(v) { return v == null ? "—" : int.format(v); }
+  function cls(v) { return v == null ? "" : v >= 0 ? "pos" : "neg"; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  function hoje(desloc) {
+    var d = new Date(Date.now() + (desloc || 0) * 864e5);
+    return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(d);
+  }
+  function periodo(p) {
+    var ate = hoje(0), de = ate;
+    if (p === "ontem") { de = ate = hoje(-1); }
+    else if (p === "7") de = hoje(-6);
+    else if (p === "30") de = hoje(-29);
+    else if (p === "mes") de = ate.slice(0, 8) + "01";
+    $("de").value = de; $("ate").value = ate;
+    marcar("periodos", "p", p);
+    carregar();
+  }
+  function marcar(grupo, attr, val) {
+    document.querySelectorAll("#" + grupo + " button[data-" + attr + "]").forEach(function (b) { b.classList.toggle("ativo", b.dataset[attr] === val); });
+  }
+
+  function carregar() {
+    var url = "/r/api/resumo?de=" + $("de").value + "&ate=" + $("ate").value + "&nivel=" + estado.nivel;
+    fetch(url, { headers: { "x-jarvis-token": token } }).then(function (r) {
+      if (r.status === 401 || r.status === 503) { mostrarLogin(r.status === 503 ? "Defina JARVIS_API_TOKEN no servidor." : "Token inválido."); throw null; }
+      return r.json();
+    }).then(function (d) {
+      if (d.error) throw new Error(d.error);
+      estado.dados = d; render(d);
+    }).catch(function (e) { if (e) alert("Erro ao carregar: " + e.message); });
+  }
+
+  function kpi(rot, val, sub, c) {
+    return '<div class="card kpi"><div class="rot">' + rot + '</div><div class="val ' + (c || "") + '">' + val + "</div>" + (sub ? '<div class="sub">' + sub + "</div>" : "") + "</div>";
+  }
+
+  function render(d) {
+    var r = d.resumo;
+    $("avisoMeta").classList.toggle("oculto", d.metaConfigurada);
+    $("kpis").innerHTML = [
+      kpi("Faturamento", R(r.faturamento), r.vendas + " vendas · ticket " + R(r.ticketMedio)),
+      kpi("Gasto com anúncios", R(r.gasto), "CPC " + R(r.cpc) + " · CTR " + P(r.ctr)),
+      kpi("Lucro", R(r.lucro), "margem " + P(r.margem), cls(r.lucro)),
+      kpi("ROAS", X(r.roas), "ROI " + P(r.roi), r.roas == null ? "" : cls(r.lucro)),
+      kpi("CPA", R(r.cpa), N(r.checkouts) + " checkouts (Meta)"),
+      kpi("Receita líquida", R(r.liquido), "taxas " + R(r.taxas) + " · imposto " + R(r.imposto)),
+      kpi("Pendentes", R(r.valorPendente), r.pendentes + " pedidos aguardando"),
+      kpi("Reembolsos + CB", R(r.valorReembolsado + r.valorChargeback), r.reembolsados + " reemb. · " + r.chargebacks + " chargeback", (r.reembolsados + r.chargebacks) ? "neg" : ""),
+      kpi("Aprovação", P(r.taxaAprovacao), r.recusados + " recusados · " + r.cancelados + " cancelados"),
+    ].join("");
+
+    grafico(d.diario);
+
+    var total = r.vendas + r.pendentes + r.recusados + r.cancelados + r.reembolsados + r.chargebacks;
+    $("status").innerHTML = total ? "<table>" + tabela(["Status", "Pedidos", "%"], [
+      ["Aprovados", r.vendas], ["Pendentes", r.pendentes], ["Recusados", r.recusados], ["Cancelados", r.cancelados], ["Reembolsados", r.reembolsados], ["Chargeback", r.chargebacks],
+    ].filter(function (x) { return x[1]; }).map(function (x) { return [esc(x[0]), N(x[1]), P(x[1] / total)]; })) + "</table>" : '<p class="vazio">Nenhum pedido no período.</p>';
+
+    renderTabela();
+
+    $("semOrigem").textContent = d.semOrigem.vendas ? d.semOrigem.vendas + " venda(s) sem campanha identificada (" + R(d.semOrigem.faturamento) + "): orgânico, link direto ou UTM sem o padrão nome|id." : "";
+
+    $("metodos").innerHTML = tabelaOuVazio(["Método", "Geradas", "Aprovadas", "Conv.", "Faturamento"], d.porMetodo.map(function (m) { return [esc(m.metodo), N(m.geradas), N(m.aprovadas), P(m.conversao), R(m.faturamento)]; }));
+    $("fontes").innerHTML = tabelaOuVazio(["Fonte", "Vendas", "Faturamento"], d.porFonte.map(function (f) { return [esc(f.fonte), N(f.vendas), R(f.faturamento)]; }));
+    $("produtos").innerHTML = tabelaOuVazio(["Produto", "Vendas", "Faturamento"], d.porProduto.map(function (p) { return [esc(p.produto), N(p.vendas), R(p.faturamento)]; }));
+    $("ultimas").innerHTML = tabelaOuVazio(["Quando", "Status", "Valor", "Método", "Produto", "Fonte", "Campanha", "Anúncio"], d.ultimas.map(function (u) {
+      return [new Date(u.quando).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }), '<span class="tag ' + u.status + '">' + u.status + "</span>", R(u.valor), esc(u.metodo), esc(u.produto) + (u.tipoOferta && u.tipoOferta !== "main" ? " <small>" + esc(u.tipoOferta) + "</small>" : ""), esc(u.fonte || "—"), esc(u.campanha || "—"), esc(u.anuncio || "—")];
+    }));
+  }
+
+  var COLUNAS = [
+    ["nome", "Nome"], ["gasto", "Gasto"], ["faturamento", "Faturamento"], ["lucro", "Lucro"], ["roas", "ROAS"], ["cpa", "CPA"],
+    ["vendas", "Vendas"], ["pendentes", "Pend."], ["checkouts", "IC"], ["custoCheckout", "Custo/IC"], ["cpc", "CPC"], ["ctr", "CTR"], ["impressoes", "Impr."],
+  ];
+  function renderTabela() {
+    var linhas = estado.dados.tabela.slice().sort(function (a, b) {
+      var x = a[estado.ordem], y = b[estado.ordem];
+      if (typeof x === "string" || typeof y === "string") return (estado.desc ? -1 : 1) * String(x || "").localeCompare(String(y || ""));
+      x = x == null ? -Infinity : x; y = y == null ? -Infinity : y;
+      return estado.desc ? y - x : x - y;
+    });
+    var cab = "<tr>" + COLUNAS.map(function (c) { return '<th data-c="' + c[0] + '">' + c[1] + (estado.ordem === c[0] ? (estado.desc ? " ↓" : " ↑") : "") + "</th>"; }).join("") + "</tr>";
+    var corpo = linhas.map(function (l) {
+      var pais = [l.campanha, l.conjunto].filter(Boolean).map(esc).join(" › ");
+      return "<tr><td>" + esc(l.nome) + (pais ? "<small>" + pais + "</small>" : "") + (l.id ? "<small>" + esc(l.id) + "</small>" : "") + "</td><td>" + R(l.gasto) + "</td><td>" + R(l.faturamento) +
+        '</td><td class="' + cls(l.lucro) + '">' + R(l.lucro) + '</td><td class="' + (l.roas == null ? "" : cls(l.lucro)) + '">' + X(l.roas) + "</td><td>" + R(l.cpa) + "</td><td>" + N(l.vendas) + "</td><td>" + N(l.pendentes) +
+        "</td><td>" + N(l.checkouts) + "</td><td>" + R(l.custoCheckout) + "</td><td>" + R(l.cpc) + "</td><td>" + P(l.ctr) + "</td><td>" + N(l.impressoes) + "</td></tr>";
+    }).join("");
+    $("tabela").innerHTML = linhas.length ? cab + corpo : '<tr><td class="vazio">Sem gasto nem vendas atribuídas neste período.</td></tr>';
+  }
+  $("tabela").addEventListener("click", function (e) {
+    var th = e.target.closest("th"); if (!th) return;
+    if (estado.ordem === th.dataset.c) estado.desc = !estado.desc; else { estado.ordem = th.dataset.c; estado.desc = th.dataset.c !== "nome"; }
+    renderTabela();
+  });
+
+  function tabela(cab, linhas) {
+    return "<tr>" + cab.map(function (c) { return "<th>" + c + "</th>"; }).join("") + "</tr>" + linhas.map(function (l) { return "<tr><td>" + l.join("</td><td>") + "</td></tr>"; }).join("");
+  }
+  function tabelaOuVazio(cab, linhas) { return linhas.length ? tabela(cab, linhas) : '<tr><td class="vazio">Sem dados no período.</td></tr>'; }
+
+  function grafico(dias) {
+    var W = 720, H = 220, m = { t: 10, r: 10, b: 24, l: 64 };
+    var max = Math.max(1, Math.max.apply(null, dias.map(function (d) { return Math.max(d.faturamento, d.gasto, d.lucro); })));
+    var min = Math.min(0, Math.min.apply(null, dias.map(function (d) { return d.lucro; })));
+    var y = function (v) { return m.t + (H - m.t - m.b) * (1 - (v - min) / (max - min)); };
+    var bw = (W - m.l - m.r) / Math.max(1, dias.length);
+    var s = '<svg viewBox="0 0 ' + W + " " + H + '" width="100%" role="img" aria-label="Faturamento, gasto e lucro por dia">';
+    for (var i = 0; i <= 4; i++) {
+      var v = min + (max - min) * i / 4;
+      s += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--linha)"/><text x="' + (m.l - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + brl.format(v).replace(/,\d+$/, "") + "</text>";
+    }
+    var pts = [];
+    dias.forEach(function (d, i) {
+      var x = m.l + i * bw, w = Math.max(1, bw / 2 - 2);
+      s += '<rect x="' + (x + 2) + '" y="' + y(d.faturamento) + '" width="' + w + '" height="' + Math.max(0, y(0) - y(d.faturamento)) + '" fill="var(--verde)" rx="2"><title>' + d.data + " · faturamento " + R(d.faturamento) + "</title></rect>";
+      s += '<rect x="' + (x + 2 + w) + '" y="' + y(d.gasto) + '" width="' + w + '" height="' + Math.max(0, y(0) - y(d.gasto)) + '" fill="var(--vermelho)" rx="2"><title>' + d.data + " · gasto " + R(d.gasto) + "</title></rect>";
+      pts.push((x + bw / 2) + "," + y(d.lucro));
+      if (dias.length <= 16 || i % Math.ceil(dias.length / 12) === 0) s += '<text x="' + (x + bw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + d.data.slice(8) + "/" + d.data.slice(5, 7) + "</text>";
+    });
+    s += '<polyline points="' + pts.join(" ") + '" fill="none" stroke="var(--azul)" stroke-width="2"/></svg>';
+    $("grafico").innerHTML = s;
+  }
+
+  function mostrarLogin(msg) { $("app").classList.add("oculto"); $("login").classList.remove("oculto"); $("erroLogin").textContent = msg || ""; }
+  $("entrar").onclick = function () { token = $("token").value.trim(); lsSet(TOKEN_KEY, token); $("login").classList.add("oculto"); $("app").classList.remove("oculto"); periodo("hoje"); };
+  $("token").addEventListener("keydown", function (e) { if (e.key === "Enter") $("entrar").click(); });
+  document.querySelectorAll("#periodos button[data-p]").forEach(function (b) { b.onclick = function () { periodo(b.dataset.p); }; });
+  document.querySelectorAll("#niveis button").forEach(function (b) { b.onclick = function () { estado.nivel = b.dataset.n; marcar("niveis", "n", estado.nivel); carregar(); }; });
+  $("atualizar").onclick = function () { marcar("periodos", "p", ""); carregar(); };
+
+  $("snipScript").textContent = '<script src="' + location.origin + '/r/t.js" async><\/script>';
+  $("snipWebhook").textContent = location.origin + "/webhook";
+  marcar("niveis", "n", "campanha");
+
+  if (!token) mostrarLogin(); else { $("app").classList.remove("oculto"); periodo("hoje"); }
+  setInterval(function () { if (!document.hidden && token && !$("app").classList.contains("oculto")) carregar(); }, 120000);
+})();
+</script>
+</body>
+</html>

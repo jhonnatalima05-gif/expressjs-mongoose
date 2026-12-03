@@ -1,0 +1,264 @@
+import { GastoModel, PedidoModel } from "./models";
+
+export type Nivel = "campanha" | "conjunto" | "anuncio";
+
+function num(name: string, fallback: number) {
+  const n = Number(process.env[name]);
+  return Number.isFinite(n) && process.env[name] !== "" && process.env[name] !== undefined ? n : fallback;
+}
+
+// Fuso de Brasília (sem horário de verão desde 2019).
+const OFFSET = process.env.RASTREIO_UTC_OFFSET || "-03:00";
+
+function diaLocal(d: Date) {
+  const h = Number(OFFSET.slice(0, 3));
+  const m = Number(OFFSET[0] + OFFSET.slice(4, 6));
+  return new Date(d.getTime() + (h * 60 + m) * 60_000).toISOString().slice(0, 10);
+}
+
+function div(a: number, b: number) {
+  return b > 0 ? a / b : null;
+}
+
+const r2 = (n: number) => Math.round(n * 100) / 100;
+
+type Linha = {
+  chave: string;
+  id?: string;
+  nome: string;
+  campanha?: string;
+  conjunto?: string;
+  gasto: number;
+  impressoes: number;
+  cliques: number;
+  cliquesLink: number;
+  checkouts: number;
+  vendas: number;
+  faturamento: number;
+  liquido: number;
+  pendentes: number;
+  valorPendente: number;
+};
+
+function linhaVazia(chave: string, nome: string, id?: string): Linha {
+  return { chave, id, nome, gasto: 0, impressoes: 0, cliques: 0, cliquesLink: 0, checkouts: 0, vendas: 0, faturamento: 0, liquido: 0, pendentes: 0, valorPendente: 0 };
+}
+
+export async function resumo(de: string, ate: string, nivel: Nivel = "campanha") {
+  const impostoPct = num("RASTREIO_IMPOSTO_PCT", 0) / 100;
+  const taxaPadraoPct = num("RASTREIO_TAXA_GATEWAY_PCT", 0) / 100; // quando o gateway não informa a taxa
+  const custoPorVenda = num("RASTREIO_CUSTO_POR_VENDA", 0); // ex.: entrega física, comissão fixa
+
+  const inicio = new Date(`${de}T00:00:00${OFFSET}`);
+  const fim = new Date(new Date(`${ate}T00:00:00${OFFSET}`).getTime() + 86_400_000);
+
+  const [pedidosBrutos, gastos] = await Promise.all([
+    PedidoModel.find({ $or: [{ criadoEm: { $gte: inicio, $lt: fim } }, { pagoEm: { $gte: inicio, $lt: fim } }] })
+      .select("-__v")
+      .lean(),
+    GastoModel.find({ data: { $gte: de, $lte: ate } }).lean(),
+  ]);
+
+  // Venda aprovada conta no dia em que foi paga; o resto, no dia em que foi criada.
+  const pedidos = pedidosBrutos
+    .map((p: any) => ({ ...p, ref: p.status === "aprovado" && p.pagoEm ? new Date(p.pagoEm) : new Date(p.criadoEm) }))
+    .filter((p) => p.ref >= inicio && p.ref < fim);
+
+  const campoId = nivel === "campanha" ? "campanhaId" : nivel === "conjunto" ? "conjuntoId" : "anuncioId";
+  const campoNome = nivel === "campanha" ? "campanhaNome" : nivel === "conjunto" ? "conjuntoNome" : "anuncioNome";
+
+  // Nome -> id a partir do gasto, para casar vendas com UTM sem o "|id".
+  const idPorNome = new Map<string, string>();
+  const linhas = new Map<string, Linha>();
+  const diario = new Map<string, { data: string; faturamento: number; gasto: number; liquido: number; vendas: number }>();
+  const dia = (d: string) => {
+    if (!diario.has(d)) diario.set(d, { data: d, faturamento: 0, gasto: 0, liquido: 0, vendas: 0 });
+    return diario.get(d)!;
+  };
+  for (let t = inicio.getTime(); t < fim.getTime(); t += 86_400_000) dia(diaLocal(new Date(t)));
+
+  let gasto = 0, impressoes = 0, cliques = 0, cliquesLink = 0, checkouts = 0;
+  for (const g of gastos as any[]) {
+    gasto += g.gasto || 0;
+    impressoes += g.impressoes || 0;
+    cliques += g.cliques || 0;
+    cliquesLink += g.cliquesLink || 0;
+    checkouts += g.checkouts || 0;
+    dia(g.data).gasto += g.gasto || 0;
+    const id = g[campoId];
+    const nome = g[campoNome] || id;
+    if (nome) idPorNome.set(String(nome).toLowerCase(), id);
+    if (!linhas.has(id)) {
+      const l = linhaVazia(id, nome, id);
+      if (nivel !== "campanha") l.campanha = g.campanhaNome;
+      if (nivel === "anuncio") l.conjunto = g.conjuntoNome;
+      linhas.set(id, l);
+    }
+    const l = linhas.get(id)!;
+    l.nome = nome; // nome mais recente
+    l.gasto += g.gasto || 0;
+    l.impressoes += g.impressoes || 0;
+    l.cliques += g.cliques || 0;
+    l.cliquesLink += g.cliquesLink || 0;
+    l.checkouts += g.checkouts || 0;
+  }
+
+  const r = {
+    faturamento: 0, liquido: 0, taxas: 0, vendas: 0,
+    pendentes: 0, valorPendente: 0, recusados: 0, cancelados: 0,
+    reembolsados: 0, valorReembolsado: 0, chargebacks: 0, valorChargeback: 0,
+  };
+  const porMetodo = new Map<string, { metodo: string; geradas: number; aprovadas: number; faturamento: number }>();
+  const porFonte = new Map<string, { fonte: string; vendas: number; faturamento: number }>();
+  const porProduto = new Map<string, { produto: string; vendas: number; faturamento: number }>();
+  const semOrigem = { vendas: 0, faturamento: 0 };
+
+  for (const p of pedidos as any[]) {
+    const valor = p.valor || 0;
+    const metodo = p.metodo || "outro";
+    if (!porMetodo.has(metodo)) porMetodo.set(metodo, { metodo, geradas: 0, aprovadas: 0, faturamento: 0 });
+    const m = porMetodo.get(metodo)!;
+    m.geradas += 1;
+
+    let chave: string | undefined = p[campoId];
+    if (!chave && p[campoNome]) chave = idPorNome.get(String(p[campoNome]).toLowerCase()) || `nome:${p[campoNome]}`;
+    if (chave && !linhas.has(chave)) linhas.set(chave, linhaVazia(chave, p[campoNome] || chave, p[campoId]));
+    const l = chave ? linhas.get(chave)! : undefined;
+
+    switch (p.status) {
+      case "aprovado": {
+        const taxas = p.taxas ?? valor * taxaPadraoPct;
+        const liquido = valor - taxas - valor * impostoPct - custoPorVenda;
+        r.faturamento += valor;
+        r.taxas += taxas;
+        r.liquido += liquido;
+        r.vendas += 1;
+        m.aprovadas += 1;
+        m.faturamento += valor;
+        const d = dia(diaLocal(p.ref));
+        d.faturamento += valor;
+        d.liquido += liquido;
+        d.vendas += 1;
+        const fonte = p.utm_source || (p.campanhaId || p.campanhaNome ? "sem utm_source" : "sem rastreio");
+        if (!porFonte.has(fonte)) porFonte.set(fonte, { fonte, vendas: 0, faturamento: 0 });
+        porFonte.get(fonte)!.vendas += 1;
+        porFonte.get(fonte)!.faturamento += valor;
+        const prod = p.produto || "—";
+        if (!porProduto.has(prod)) porProduto.set(prod, { produto: prod, vendas: 0, faturamento: 0 });
+        porProduto.get(prod)!.vendas += 1;
+        porProduto.get(prod)!.faturamento += valor;
+        if (l) {
+          l.vendas += 1;
+          l.faturamento += valor;
+          l.liquido += liquido;
+        } else {
+          semOrigem.vendas += 1;
+          semOrigem.faturamento += valor;
+        }
+        break;
+      }
+      case "pendente":
+        r.pendentes += 1;
+        r.valorPendente += valor;
+        if (l) {
+          l.pendentes += 1;
+          l.valorPendente += valor;
+        }
+        break;
+      case "recusado":
+        r.recusados += 1;
+        break;
+      case "cancelado":
+        r.cancelados += 1;
+        break;
+      case "reembolsado":
+        r.reembolsados += 1;
+        r.valorReembolsado += valor;
+        break;
+      case "chargeback":
+        r.chargebacks += 1;
+        r.valorChargeback += valor;
+        break;
+    }
+  }
+
+  const imposto = r.faturamento * impostoPct;
+  const lucro = r.liquido - gasto;
+
+  const tabela = [...linhas.values()]
+    .map((l) => {
+      const lucroL = l.liquido - l.gasto;
+      return {
+        ...l,
+        gasto: r2(l.gasto),
+        faturamento: r2(l.faturamento),
+        liquido: r2(l.liquido),
+        valorPendente: r2(l.valorPendente),
+        lucro: r2(lucroL),
+        roas: div(l.faturamento, l.gasto),
+        roi: div(lucroL, l.gasto),
+        cpa: div(l.gasto, l.vendas),
+        cpc: div(l.gasto, l.cliquesLink || l.cliques),
+        ctr: div(l.cliquesLink || l.cliques, l.impressoes),
+        custoCheckout: div(l.gasto, l.checkouts),
+      };
+    })
+    .sort((a, b) => b.gasto - a.gasto || b.faturamento - a.faturamento);
+
+  const ultimas = [...pedidos]
+    .sort((a: any, b: any) => b.ref.getTime() - a.ref.getTime())
+    .slice(0, 25)
+    .map((p: any) => ({
+      quando: p.ref,
+      status: p.status,
+      valor: p.valor,
+      metodo: p.metodo,
+      produto: p.produto,
+      tipoOferta: p.tipoOferta,
+      fonte: p.utm_source,
+      campanha: p.campanhaNome || p.campanhaId,
+      anuncio: p.anuncioNome || p.anuncioId,
+    }));
+
+  const decididos = r.vendas + r.recusados + r.cancelados + r.reembolsados + r.chargebacks;
+  return {
+    periodo: { de, ate, nivel },
+    resumo: {
+      faturamento: r2(r.faturamento),
+      liquido: r2(r.liquido),
+      taxas: r2(r.taxas),
+      imposto: r2(imposto),
+      gasto: r2(gasto),
+      lucro: r2(lucro),
+      roas: div(r.faturamento, gasto),
+      roi: div(lucro, gasto),
+      margem: div(lucro, r.faturamento),
+      vendas: r.vendas,
+      ticketMedio: div(r.faturamento, r.vendas),
+      cpa: div(gasto, r.vendas),
+      pendentes: r.pendentes,
+      valorPendente: r2(r.valorPendente),
+      recusados: r.recusados,
+      cancelados: r.cancelados,
+      reembolsados: r.reembolsados,
+      valorReembolsado: r2(r.valorReembolsado),
+      chargebacks: r.chargebacks,
+      valorChargeback: r2(r.valorChargeback),
+      taxaAprovacao: div(r.vendas + r.reembolsados + r.chargebacks, decididos),
+      impressoes,
+      cliques: cliquesLink || cliques,
+      cpc: div(gasto, cliquesLink || cliques),
+      ctr: div(cliquesLink || cliques, impressoes),
+      checkouts,
+    },
+    diario: [...diario.values()]
+      .sort((a, b) => a.data.localeCompare(b.data))
+      .map((d) => ({ ...d, faturamento: r2(d.faturamento), gasto: r2(d.gasto), lucro: r2(d.liquido - d.gasto) })),
+    tabela,
+    semOrigem: { vendas: semOrigem.vendas, faturamento: r2(semOrigem.faturamento) },
+    porMetodo: [...porMetodo.values()].map((m) => ({ ...m, faturamento: r2(m.faturamento), conversao: div(m.aprovadas, m.geradas) })),
+    porFonte: [...porFonte.values()].sort((a, b) => b.faturamento - a.faturamento),
+    porProduto: [...porProduto.values()].sort((a, b) => b.faturamento - a.faturamento),
+    ultimas,
+  };
+}

@@ -18,6 +18,10 @@ This example starts an [ExpressJS](https://expressjs.com/) server that connects 
 
 Este servidor agora roda o **JARVIS**, o agente-chefe da operação de infoprodutos. Veja [`jarvis/README.md`](jarvis/README.md).
 
+## 📊 Rastreio de vendas
+
+Painel de rastreamento (UTMs → vendas → lucro/ROAS por campanha, conjunto e anúncio) em `/r/painel`. Veja [`rastreio/README.md`](rastreio/README.md).
+
 ## ✨ Features
 
 - Express

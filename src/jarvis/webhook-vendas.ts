@@ -10,6 +10,7 @@ export type VendaNormalizada = {
   plataforma: "cakto" | "generica";
   evento?: string; // ex.: pix_gerado, purchase_approved (Cakto)
   pedidoId?: string; // chave para não processar o mesmo evento duas vezes
+  orderId?: string; // id do pedido no gateway (igual em todos os eventos do mesmo pedido)
   status: string;
   metodo: string;
   valorReais: number;
@@ -79,6 +80,7 @@ function deCakto(body: any): VendaNormalizada[] {
       plataforma: "cakto" as const,
       evento: body.event,
       pedidoId: d.id ? `${d.id}:${body.event}` : undefined,
+      orderId: d.id ? `cakto:${d.id}` : undefined,
       status: String(d.status || ""),
       metodo: String(d.paymentMethod || ""),
       valorReais: numero(d.amount ?? d.baseAmount), // Cakto já manda em reais
@@ -106,6 +108,7 @@ function generica(body: any): VendaNormalizada {
   return {
     plataforma: "generica",
     pedidoId: id ? `${id}:${body.status || ""}` : undefined,
+    orderId: id ? `gen:${id}` : undefined,
     status: String(body.status || ""),
     metodo: String(body.payment_method || ""),
     // Algumas plataformas mandam centavos (3700 = R$37,00): mantém o comportamento que já existia.

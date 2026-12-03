@@ -9,6 +9,9 @@ import { iniciarAgendador } from "./jarvis/scheduler";
 import { iniciarBotTelegram } from "./jarvis/telegram-bot";
 import { normalizarTelefone } from "./jarvis/integrations/whatsapp";
 import { classificarTransacao, registrarPagamento, registrarPixExpirado, registrarPixPendente } from "./jarvis/recovery";
+import rastreioRoutes from "./rastreio/routes";
+import { registrarPedido } from "./rastreio/pedidos";
+import { iniciarSincronizacaoGastos } from "./rastreio/meta-gastos";
 import { caktoAutentico, ehCakto, normalizarWebhook, resumoParaLog, VendaNormalizada } from "./jarvis/webhook-vendas";
 
 const app = express();
@@ -33,6 +36,7 @@ app.get("/", async (req, res) => {
 
 app.use("/countries", countryRoutes);
 app.use("/jarvis", jarvisRoutes);
+app.use("/r", rastreioRoutes); // rastreio de vendas: script, coleta e painel
 
 // Webhook de vendas: Cakto (formato oficial) e Ticto/outras (formato achatado).
 app.post("/webhook", async (req, res) => {
@@ -58,6 +62,12 @@ app.post("/webhook", async (req, res) => {
 
 async function processarVenda(v: VendaNormalizada) {
   console.log("🔥 WEBHOOK RECEBIDO:", JSON.stringify(resumoParaLog(v)));
+
+  // Rastreio: guarda o pedido com a origem (UTMs) para o painel. Nunca derruba o webhook.
+  const rastreio = await registrarPedido(v).catch((err) => {
+    console.error("❌ Rastreio não conseguiu registrar o pedido:", err);
+    return null;
+  });
 
   // As plataformas reenviam o mesmo evento quando a resposta demora: processa uma vez só.
   if (v.pedidoId && (await SaleModel.exists({ pedidoId: v.pedidoId }).catch(() => null))) {
@@ -117,6 +127,11 @@ async function processarVenda(v: VendaNormalizada) {
           ct: v.cliente.cidade ? [sha256(v.cliente.cidade)] : undefined,
           st: v.cliente.estado ? [sha256(v.cliente.estado)] : undefined,
           country: [sha256("br")],
+          // Dados do visitante que melhoram a correspondência do evento com o clique no anúncio.
+          fbc: rastreio?.origem.fbc || undefined,
+          fbp: rastreio?.origem.fbp || undefined,
+          client_ip_address: rastreio?.visita?.ip || undefined,
+          client_user_agent: rastreio?.visita?.userAgent || undefined,
         },
         custom_data: {
           currency: "BRL",
@@ -150,6 +165,7 @@ async function processarVenda(v: VendaNormalizada) {
 
 app.listen(port, () => {
   console.log(`Example app listening at http://localhost:${port}`);
+  iniciarSincronizacaoGastos();
   iniciarAgendador()
     .then(() => (process.env.ANTHROPIC_API_KEY ? iniciarBotTelegram() : undefined))
     .catch((err) => console.error("❌ Falha ao iniciar o JARVIS:", err));
