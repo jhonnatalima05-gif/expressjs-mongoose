@@ -53,6 +53,7 @@ export async function registrarPedido(v: VendaNormalizada, contaId: string | nul
     if (status === "aprovado" && !campos.pagoEm) campos.pagoEm = new Date();
   }
   if (!existente?.pais) Object.assign(campos, localDaVenda(raw, v.cliente));
+  if (visita?.canal === "whatsapp" && !existente?.canal) campos.canal = "whatsapp";
   // Origem: grava só o que ainda não existe (o primeiro evento com UTM manda).
   const temOrigem = Object.values(origem).some(Boolean);
   if (temOrigem && !existente?.utm_source && !existente?.utm_campaign) {
@@ -60,5 +61,5 @@ export async function registrarPedido(v: VendaNormalizada, contaId: string | nul
   }
 
   await PedidoModel.updateOne({ pedidoId: v.orderId, contaId }, { $set: campos }, { upsert: true });
-  return { origem, visita, jaAprovado: existente?.status === "aprovado" };
+  return { origem, visita, jaAprovado: existente?.status === "aprovado", novoStatus: trocar ? status : existente?.status, campanha: campos.campanhaNome || existente?.campanhaNome };
 }

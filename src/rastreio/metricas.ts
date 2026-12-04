@@ -2,6 +2,14 @@ import { GastoModel, PedidoModel, VisitaModel } from "./models";
 
 export type Nivel = "campanha" | "conjunto" | "anuncio";
 
+export type Custos = {
+  impostoPct: number; // %
+  taxaGatewayPct: number; // % quando a plataforma não informa a taxa
+  custoPorVenda: number; // R$
+  coproducaoPct: number; // % de comissão de coprodutor/afiliado
+  produtos: Record<string, number>; // custo em R$ por produto (nome exato)
+};
+
 function num(name: string, fallback: number) {
   const n = Number(process.env[name]);
   return Number.isFinite(n) && process.env[name] !== "" && process.env[name] !== undefined ? n : fallback;
@@ -40,17 +48,62 @@ type Linha = {
   liquido: number;
   pendentes: number;
   valorPendente: number;
+  reembolsos: number;
+  valorReembolsado: number;
+  plataforma?: string;
 };
 
 function linhaVazia(chave: string, nome: string, id?: string): Linha {
-  return { chave, id, nome, gasto: 0, impressoes: 0, cliques: 0, cliquesLink: 0, visualizacoes: 0, iniciadas: 0, checkouts: 0, vendas: 0, faturamento: 0, liquido: 0, pendentes: 0, valorPendente: 0 };
+  return { chave, id, nome, gasto: 0, impressoes: 0, cliques: 0, cliquesLink: 0, visualizacoes: 0, iniciadas: 0, checkouts: 0, vendas: 0, faturamento: 0, liquido: 0, pendentes: 0, valorPendente: 0, reembolsos: 0, valorReembolsado: 0 };
+}
+
+// Custos do cliente (Minha conta) ou, para o dono, das variáveis RASTREIO_*.
+export function custosDe(conta?: any): Custos {
+  if (conta) {
+    const c = conta.custos || {};
+    return {
+      impostoPct: Number(c.impostoPct) || 0,
+      taxaGatewayPct: Number(c.taxaGatewayPct) || 0,
+      custoPorVenda: Number(c.custoPorVenda) || 0,
+      coproducaoPct: Number(c.coproducaoPct) || 0,
+      produtos: c.produtos && typeof c.produtos === "object" ? c.produtos : {},
+    };
+  }
+  let produtos: Record<string, number> = {};
+  try {
+    produtos = JSON.parse(process.env.RASTREIO_CUSTO_PRODUTOS || "{}");
+  } catch {
+    /* ignora JSON inválido */
+  }
+  return {
+    impostoPct: num("RASTREIO_IMPOSTO_PCT", 0),
+    taxaGatewayPct: num("RASTREIO_TAXA_GATEWAY_PCT", 0),
+    custoPorVenda: num("RASTREIO_CUSTO_POR_VENDA", 0),
+    coproducaoPct: num("RASTREIO_COPRODUCAO_PCT", 0),
+    produtos,
+  };
+}
+
+// De onde veio a venda, para separar por plataforma de anúncio.
+export function plataformaDaFonte(p: any): string {
+  if (p.canal === "whatsapp") return "whatsapp";
+  const f = String(p.utm_source || "").toLowerCase();
+  if (!f) return p.campanhaId || p.campanhaNome ? "meta" : "sem_rastreio";
+  if (/^(fb|facebook|ig|instagram|meta|an|msg)/.test(f)) return "meta";
+  if (/google|gads|adwords|youtube|yt/.test(f)) return "google";
+  if (/tiktok|tt/.test(f)) return "tiktok";
+  if (/whats|wa\b|zap/.test(f)) return "whatsapp";
+  return "outros";
 }
 
 // contaId nulo = dados do dono do servidor; senão, só os dados daquele cliente.
-export async function resumo(de: string, ate: string, nivel: Nivel = "campanha", contaId: string | null = null) {
-  const impostoPct = num("RASTREIO_IMPOSTO_PCT", 0) / 100;
-  const taxaPadraoPct = num("RASTREIO_TAXA_GATEWAY_PCT", 0) / 100; // quando o gateway não informa a taxa
-  const custoPorVenda = num("RASTREIO_CUSTO_POR_VENDA", 0); // ex.: entrega física, comissão fixa
+export async function resumo(de: string, ate: string, nivel: Nivel = "campanha", contaId: string | null = null, custos?: Custos) {
+  const cu = custos || custosDe();
+  const impostoPct = cu.impostoPct / 100;
+  const taxaPadraoPct = cu.taxaGatewayPct / 100; // quando o gateway não informa a taxa
+  const custoPorVenda = cu.custoPorVenda; // ex.: entrega física, comissão fixa
+  const coproducaoPct = cu.coproducaoPct / 100;
+  const custoProduto = (nome?: string) => (nome && Number(cu.produtos?.[nome])) || 0;
 
   const inicio = new Date(`${de}T00:00:00${OFFSET}`);
   const fim = new Date(new Date(`${ate}T00:00:00${OFFSET}`).getTime() + 86_400_000);
@@ -86,6 +139,7 @@ export async function resumo(de: string, ate: string, nivel: Nivel = "campanha",
   };
   for (let t = inicio.getTime(); t < fim.getTime(); t += 86_400_000) dia(diaLocal(new Date(t)));
 
+  const gastoPlat = new Map<string, number>();
   let gasto = 0, impressoes = 0, cliques = 0, cliquesLink = 0, checkouts = 0, visualizacoes = 0;
   for (const g of gastos as any[]) {
     gasto += g.gasto || 0;
@@ -106,6 +160,8 @@ export async function resumo(de: string, ate: string, nivel: Nivel = "campanha",
     }
     const l = linhas.get(id)!;
     l.nome = nome; // nome mais recente
+    l.plataforma = g.plataforma || "meta";
+    gastoPlat.set(l.plataforma!, (gastoPlat.get(l.plataforma!) || 0) + (g.gasto || 0));
     l.gasto += g.gasto || 0;
     l.impressoes += g.impressoes || 0;
     l.cliques += g.cliques || 0;
@@ -124,6 +180,7 @@ export async function resumo(de: string, ate: string, nivel: Nivel = "campanha",
   const porLocal = new Map<string, { pais: string; uf?: string; vendas: number; faturamento: number }>();
   const porHora = Array.from({ length: 24 }, (_, h) => ({ hora: h, vendas: 0, faturamento: 0 }));
   const porProduto = new Map<string, { produto: string; vendas: number; faturamento: number }>();
+  const porPlataforma = new Map<string, { plataforma: string; vendas: number; faturamento: number; liquido: number }>();
   const semOrigem = { vendas: 0, faturamento: 0 };
 
   // Pedido -> linha da tabela (pelo id da UTM, ou pelo nome casado com o gasto).
@@ -156,7 +213,12 @@ export async function resumo(de: string, ate: string, nivel: Nivel = "campanha",
     switch (p.status) {
       case "aprovado": {
         const taxas = p.taxas ?? valor * taxaPadraoPct;
-        const liquido = valor - taxas - valor * impostoPct - custoPorVenda;
+        const liquido = valor - taxas - valor * impostoPct - custoPorVenda - valor * coproducaoPct - custoProduto(p.produto);
+        const plat = plataformaDaFonte(p);
+        if (!porPlataforma.has(plat)) porPlataforma.set(plat, { plataforma: plat, vendas: 0, faturamento: 0, liquido: 0 });
+        porPlataforma.get(plat)!.vendas += 1;
+        porPlataforma.get(plat)!.faturamento += valor;
+        porPlataforma.get(plat)!.liquido += liquido;
         r.faturamento += valor;
         r.taxas += taxas;
         r.liquido += liquido;
@@ -211,10 +273,18 @@ export async function resumo(de: string, ate: string, nivel: Nivel = "campanha",
       case "reembolsado":
         r.reembolsados += 1;
         r.valorReembolsado += valor;
+        if (l) {
+          l.reembolsos += 1;
+          l.valorReembolsado += valor;
+        }
         break;
       case "chargeback":
         r.chargebacks += 1;
         r.valorChargeback += valor;
+        if (l) {
+          l.reembolsos += 1;
+          l.valorReembolsado += valor;
+        }
         break;
     }
   }
@@ -238,6 +308,8 @@ export async function resumo(de: string, ate: string, nivel: Nivel = "campanha",
         cpc: div(l.gasto, l.cliquesLink || l.cliques),
         ctr: div(l.cliquesLink || l.cliques, l.impressoes),
         custoCheckout: div(l.gasto, l.checkouts),
+        valorReembolsado: r2(l.valorReembolsado),
+        taxaReembolso: div(l.reembolsos, l.vendas + l.reembolsos),
       };
     })
     .sort((a, b) => b.gasto - a.gasto || b.faturamento - a.faturamento);
@@ -313,6 +385,18 @@ export async function resumo(de: string, ate: string, nivel: Nivel = "campanha",
     porLocal: [...porLocal.values()].map((l) => ({ ...l, faturamento: r2(l.faturamento) })).sort((a, b) => b.faturamento - a.faturamento),
     porHora: porHora.map((h) => ({ ...h, faturamento: r2(h.faturamento) })),
     porProduto: [...porProduto.values()].sort((a, b) => b.faturamento - a.faturamento),
+    // Gasto e vendas por plataforma de anúncio (Meta, Google, TikTok, WhatsApp...).
+    porPlataforma: (() => {
+      const nomes = new Set([...gastoPlat.keys(), ...porPlataforma.keys()]);
+      return [...nomes]
+        .map((p) => {
+          const v = porPlataforma.get(p) || { vendas: 0, faturamento: 0, liquido: 0 };
+          const g = gastoPlat.get(p) || 0;
+          return { plataforma: p, gasto: r2(g), vendas: v.vendas, faturamento: r2(v.faturamento), lucro: r2(v.liquido - g), roas: div(v.faturamento, g), cpa: div(g, v.vendas) };
+        })
+        .sort((a, b) => b.faturamento - a.faturamento || b.gasto - a.gasto);
+    })(),
+    custos: cu,
     ultimas,
   };
 }

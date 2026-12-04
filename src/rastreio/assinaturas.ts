@@ -24,14 +24,16 @@ const lista = (v?: string) => (v || "").split(",").map((s) => s.trim()).filter(B
 // aceita só produto com "trackcash" no nome, para não confundir com outras vendas da mesma conta Cakto.
 export function planoDaVenda(d: any): Plano | null {
   const ids = [d?.product?.id, d?.product?.short_id, d?.offer?.id, d?.offer?.short_id].filter(Boolean).map(String);
+  const escala = lista(process.env.TRACKCASH_PRODUTO_ESCALA);
   const pro = lista(process.env.TRACKCASH_PRODUTO_PRO);
   const essencial = lista(process.env.TRACKCASH_PRODUTO_ESSENCIAL);
+  if (ids.some((i) => escala.includes(i))) return "escala";
   if (ids.some((i) => pro.includes(i))) return "pro";
   if (ids.some((i) => essencial.includes(i))) return "essencial";
-  if (pro.length || essencial.length) return null;
+  if (escala.length || pro.length || essencial.length) return null;
   const nome = `${d?.product?.name || ""} ${d?.offer?.name || ""}`;
   if (!/trackcash/i.test(nome)) return null;
-  return /\bpro\b/i.test(nome) ? "pro" : "essencial";
+  return /\bescala\b/i.test(nome) ? "escala" : /\bpro\b/i.test(nome) ? "pro" : "essencial";
 }
 
 function idDaAssinatura(d: any): string | undefined {
@@ -120,6 +122,8 @@ export async function aplicarEventoAssinatura(evento: string, d: any, base: stri
   if (!conta.nome && d?.customer?.name) set.nome = d.customer.name;
   await ContaModel.updateOne({ _id: conta._id }, { $set: set });
   esquecerChave(conta.chave);
+  // Projetos (plano Escala) seguem a situação e o plano da assinatura principal.
+  await ContaModel.updateMany({ donoId: String(conta._id) }, { $set: { status, ...(set.plano ? { plano: set.plano } : {}) } }).catch(() => undefined);
   // purchase_approved e subscription_created chegam juntos: não troca um convite ainda válido.
   const conviteValido = conta.conviteExpira && conta.conviteExpira > new Date();
   if (status === "ativa" && !conviteValido && (estavaParada || !conta.senhaHash)) {

@@ -23,10 +23,14 @@ const VisitaSchema = new Schema(
     referrer: String,
     paginas: { type: Number, default: 0 },
     cliquesCheckout: { type: Number, default: 0 },
+    // Rastreio de WhatsApp: código curto que vai na mensagem ("#TC4F2K") e liga a conversa à venda.
+    canal: String, // "whatsapp" quando a visita veio do link rastreado de WhatsApp
+    codigo: String,
   },
   { timestamps: true }
 );
 VisitaSchema.index({ vid: 1, contaId: 1 }, { unique: true });
+VisitaSchema.index({ contaId: 1, codigo: 1 }, { sparse: true });
 export const VisitaModel = model("RastreioVisita", VisitaSchema);
 
 export const STATUS_PEDIDO = ["pendente", "aprovado", "recusado", "cancelado", "reembolsado", "chargeback"] as const;
@@ -56,6 +60,7 @@ const PedidoSchema = new Schema(
     src: String,
     fbc: String,
     fbp: String,
+    canal: String, // "whatsapp" para venda fechada na conversa
     // Ids/nomes extraídos do padrão "nome|id" das UTMs dinâmicas da Meta
     campanhaId: { type: String, index: true },
     campanhaNome: String,
@@ -98,6 +103,8 @@ const GastoSchema = new Schema(
     cliquesLink: Number,
     checkouts: Number, // initiate_checkout segundo a Meta
     visualizacoes: Number, // landing_page_view segundo a Meta
+    alcance: Number,
+    frequencia: Number, // média de vezes que cada pessoa viu o anúncio no dia (fadiga de criativo)
   },
   { timestamps: true }
 );
@@ -106,7 +113,8 @@ export const GastoModel = model("RastreioGasto", GastoSchema);
 
 // Os índices únicos passaram a incluir a conta (multi-cliente): troca os antigos pelos novos.
 export async function migrarIndices() {
-  for (const m of [VisitaModel, PedidoModel, GastoModel] as any[]) {
+  const { ContaModel } = await import("./contas");
+  for (const m of [VisitaModel, PedidoModel, GastoModel, ContaModel] as any[]) {
     await m.syncIndexes().catch((err: Error) => console.error(`❌ Rastreio: índices de ${m.modelName}:`, err.message));
   }
 }

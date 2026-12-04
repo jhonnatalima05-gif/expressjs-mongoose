@@ -14,7 +14,10 @@ import rastreioRoutes from "./rastreio/routes";
 import { registrarPedido } from "./rastreio/pedidos";
 import { iniciarSincronizacaoGastos } from "./rastreio/meta-gastos";
 import { migrarIndices } from "./rastreio/models";
-import { Conta, ContaModel, contaDaChave, RECURSOS } from "./rastreio/contas";
+import { Conta, ContaModel, contaDaChave, recursosDe } from "./rastreio/contas";
+import { enviarPush } from "./rastreio/notificar";
+import { enviarCompraTikTok } from "./rastreio/tiktok-ads";
+import { enviarConversaoGoogle } from "./rastreio/google-ads";
 import { webhookAssinatura } from "./rastreio/assinaturas";
 import { caktoAutentico, ehCakto, normalizarWebhook, resumoParaLog, VendaNormalizada } from "./jarvis/webhook-vendas";
 import { detectarPlataforma, NOMES, Plataforma, PLATAFORMAS, webhookAutentico } from "./jarvis/plataformas";
@@ -98,7 +101,40 @@ app.post("/webhook/:plataforma/:chave", receberWebhook);
 // Cobrança das assinaturas do Trackcash (Cakto).
 app.post("/assinatura/cakto", webhookAssinatura);
 
-// Venda de um cliente Trackcash: só o rastreio e, no plano Pro, a compra no Pixel dele.
+// Notificação no celular a cada venda (e, se o cliente quiser, a cada Pix gerado).
+async function pushDaVenda(contaId: string | null, avisos: any, v: VendaNormalizada, rastreio: Awaited<ReturnType<typeof registrarPedido>>, aprovada: boolean) {
+  if (!rastreio || rastreio.jaAprovado) return;
+  const valor = (v.valorReais || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  const metodo = /pix/i.test(v.metodo || "") ? "no Pix" : /boleto|billet/i.test(v.metodo || "") ? "no boleto" : /card|cart/i.test(v.metodo || "") ? "no cartão" : "";
+  if (aprovada && avisos?.vendaPush !== false) {
+    await enviarPush(contaId, { titulo: `Venda aprovada ${metodo}!`.replace("  ", " "), texto: `Sua comissão: ${valor}${rastreio.campanha ? ` · ${rastreio.campanha}` : ""}`, tag: `venda:${v.orderId}` });
+  } else if (!aprovada && avisos?.pixPush && rastreio.novoStatus === "pendente" && /pix/i.test(v.metodo || "")) {
+    await enviarPush(contaId, { titulo: "Pix gerado!", texto: `Valor: ${valor}${v.produto ? ` · ${v.produto}` : ""}`, tag: `pix:${v.orderId}` });
+  }
+}
+
+// Envia a compra para o TikTok (Events API) e para o Google (conversão pelo gclid), quando configurados.
+async function enviarCompraOutras(conta: Conta | null, v: VendaNormalizada, rastreio: Awaited<ReturnType<typeof registrarPedido>>) {
+  const visita: any = rastreio?.visita;
+  const pedidoId = v.orderId ? v.orderId.split(":").slice(1).join(":") || v.orderId : String(v.pedidoId || "");
+  await Promise.all([
+    enviarCompraTikTok(conta, {
+      pedidoId,
+      valor: v.valorReais || 0,
+      email: v.cliente.email || undefined,
+      telefone: normalizarTelefone(v.cliente.telefone) || undefined,
+      ttclid: visita?.ttclid,
+      ip: visita?.ip,
+      userAgent: visita?.userAgent,
+      pagina: visita?.ultimaPagina,
+    }).catch((err) => console.warn(`⚠️ TikTok Events API: ${err.message}`)),
+    visita?.gclid
+      ? enviarConversaoGoogle(conta, { gclid: visita.gclid, valor: v.valorReais || 0, quando: new Date(), pedidoId }).catch((err) => console.warn(`⚠️ Google conversão: ${err.message}`))
+      : null,
+  ]);
+}
+
+// Venda de um cliente Trackcash: rastreio, notificação e, nos planos com envio de compras, Pixel/TikTok/Google.
 // (A recuperação de Pix e os alertas do JARVIS são só do dono do servidor.)
 async function processarVendaCliente(v: VendaNormalizada, conta: Conta) {
   const contaId = String(conta._id);
@@ -107,12 +143,15 @@ async function processarVendaCliente(v: VendaNormalizada, conta: Conta) {
     return null;
   });
   const aprovada = classificarTransacao(v.status.toLowerCase(), v.metodo) === "aprovada";
-  const capi = RECURSOS[conta.plano as "essencial" | "pro"]?.capi;
-  const pixel = conta.meta?.pixelId;
-  const tokenCapi = conta.meta?.capiToken || conta.meta?.accessToken;
-  if (!aprovada || !capi || !pixel || !tokenCapi || rastreio?.jaAprovado) {
+  pushDaVenda(contaId, conta.avisos, v, rastreio, aprovada).catch(() => undefined);
+  const recursos = recursosDe(conta);
+  if (!aprovada || !recursos.capi || rastreio?.jaAprovado) {
     return { ok: true, registrado: Boolean(rastreio), evento: v.evento };
   }
+  enviarCompraOutras(conta, v, rastreio).catch(() => undefined);
+  const pixel = conta.meta?.pixelId;
+  const tokenCapi = conta.meta?.capiToken || conta.meta?.accessToken;
+  if (!pixel || !tokenCapi) return { ok: true, registrado: Boolean(rastreio), evento: v.evento };
   const envio = await enviarCompraMeta(v, rastreio, pixel, tokenCapi).catch((err) => ({ ok: false, json: { error: err.message } }));
   await ContaModel.updateOne(
     { _id: conta._id },
@@ -138,6 +177,8 @@ async function processarVenda(v: VendaNormalizada) {
 
   const tipo = classificarTransacao(v.status.toLowerCase(), v.metodo);
   const aprovada = tipo === "aprovada";
+  pushDaVenda(null, { vendaPush: process.env.TRACKCASH_PUSH_VENDA !== "false", pixPush: process.env.TRACKCASH_PUSH_PIX === "true" }, v, rastreio, aprovada).catch(() => undefined);
+  if (aprovada && !rastreio?.jaAprovado) enviarCompraOutras(null, v, rastreio).catch(() => undefined);
   const telefone = normalizarTelefone(v.cliente.telefone) || undefined;
   const email = v.cliente.email ? String(v.cliente.email).toLowerCase().trim() : undefined;
 
