@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050B24">
+<title>Trackcash · Saiba qual anúncio te dá lucro</title>
+<meta name="description" content="Trackcash rastreia cada venda até a campanha, o conjunto e o anúncio que vendeu. Lucro real, ROAS, CPA, mapa de vendas e notificação de cada venda no celular.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%0A%3Cdefs%3E%3CradialGradient%20id%3D%22b%22%20cx%3D%22.3%22%20cy%3D%22.2%22%20r%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2316246B%22/%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%230A1442%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23050B24%22/%3E%3C/radialGradient%3E%3C/defs%3E%0A%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22url%28%23b%29%22/%3E%0A%3Cg%20transform%3D%22translate%288%206.4%29%20scale%28.8%29%22%3E%0A%20%20%3Cpath%20d%3D%22M11.5%208H54L46.7%2019H11.5A5.5%205.5%200%200%201%2011.5%208Z%22%20fill%3D%22%23FFFFFF%22/%3E%0A%20%20%3Crect%20x%3D%2226%22%20y%3D%2215%22%20width%3D%2211%22%20height%3D%2241%22%20rx%3D%223%22%20fill%3D%22%23FFFFFF%22/%3E%0A%20%20%3Crect%20x%3D%226%22%20y%3D%2241%22%20width%3D%227%22%20height%3D%2215%22%20rx%3D%222.6%22%20fill%3D%22%232F6BFF%22/%3E%0A%20%20%3Crect%20x%3D%2215.5%22%20y%3D%2230%22%20width%3D%227%22%20height%3D%2226%22%20rx%3D%222.6%22%20fill%3D%22%232F6BFF%22/%3E%0A%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --fundo: #040920; --fundo2: #070F33; --cartao: rgba(14, 26, 68, .62); --borda: rgba(110,150,255,.14); --borda-forte: rgba(110,150,255,.28);
+    --texto: #EAF0FF; --suave: #A3B2D6; --apagado: #6E7FA8; --azul: #2F6BFF; --azul-claro: #6F9BFF; --ciano: #22D3EE; --verde: #34D399; --vermelho: #FB7185;
+    --titulo: "Outfit", "Inter", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--fundo); color: var(--texto); font: 16px/1.6 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  img { max-width: 100%; display: block; }
+  a { color: inherit; text-decoration: none; }
+  .wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+  h1, h2, h3 { font-family: var(--titulo); letter-spacing: -.02em; margin: 0; }
+  h2 { font-size: clamp(30px, 4.2vw, 46px); line-height: 1.1; font-weight: 600; }
+  h2 em, h1 em { font-style: normal; color: var(--azul-claro); }
+  .rotulo { display: inline-flex; align-items: center; gap: 8px; font: 600 13px/1 Inter; letter-spacing: .12em; text-transform: uppercase; color: var(--azul-claro); margin-bottom: 16px; }
+  .rotulo::before { content: ""; width: 18px; height: 2px; border-radius: 2px; background: var(--azul); }
+  .sub { color: var(--suave); font-size: 18px; max-width: 640px; margin: 16px 0 0; }
+  section { padding: 110px 0; position: relative; }
+  .centro { text-align: center; } .centro .sub { margin-left: auto; margin-right: auto; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 15px 26px; border-radius: 14px; font-weight: 600; font-size: 16px; transition: transform .15s, box-shadow .15s, background .15s; cursor: pointer; border: 0; }
+  .btn-pri { color: #fff; background: linear-gradient(135deg, #4B82FF, var(--azul)); box-shadow: 0 14px 34px -12px rgba(47,107,255,.8), inset 0 1px 0 rgba(255,255,255,.25); }
+  .btn-pri:hover { transform: translateY(-2px); box-shadow: 0 18px 40px -12px rgba(47,107,255,.95), inset 0 1px 0 rgba(255,255,255,.25); }
+  .btn-sec { color: var(--texto); background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px var(--borda-forte); }
+  .btn-sec:hover { background: rgba(255,255,255,.09); }
+  .btn svg { width: 18px; height: 18px; }
+
+  /* Topo */
+  header { position: sticky; top: 0; z-index: 20; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); background: rgba(4,9,32,.72); border-bottom: 1px solid transparent; transition: border-color .2s; }
+  header.rolou { border-color: var(--borda); }
+  .barra { display: flex; align-items: center; justify-content: space-between; height: 72px; gap: 20px; }
+  .logo svg { height: 30px; width: auto; display: block; color: #fff; }
+  nav.menu { display: flex; gap: 30px; color: var(--suave); font-size: 15px; }
+  nav.menu a:hover { color: #fff; }
+  .barra .acoes { display: flex; gap: 10px; align-items: center; }
+  .barra .btn { padding: 10px 18px; font-size: 15px; border-radius: 12px; }
+  .entrar { color: var(--suave); font-size: 15px; padding: 10px 8px; } .entrar:hover { color: #fff; }
+
+  /* Herói */
+  .heroi { padding: 90px 0 0; text-align: center; overflow: hidden; }
+  .heroi::before { content: ""; position: absolute; inset: -200px 0 auto; height: 900px; pointer-events: none;
+    background: radial-gradient(700px 420px at 50% 20%, rgba(47,107,255,.35), transparent 70%), radial-gradient(500px 300px at 85% 40%, rgba(34,211,238,.12), transparent 70%); }
+  .grade-fundo { position: absolute; inset: 0; pointer-events: none; opacity: .5;
+    background-image: linear-gradient(rgba(110,150,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(110,150,255,.06) 1px, transparent 1px); background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse at 50% 0%, #000 20%, transparent 70%); -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 20%, transparent 70%); }
+  .selo { position: relative; display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px 7px 8px; border-radius: 999px; background: rgba(47,107,255,.12); box-shadow: inset 0 0 0 1px var(--borda-forte); font-size: 14px; color: #CFE0FF; margin-bottom: 26px; }
+  .selo b { background: var(--azul); color: #fff; font-size: 12px; padding: 3px 9px; border-radius: 999px; font-weight: 600; }
+  .heroi h1 { position: relative; font-size: clamp(40px, 6.4vw, 76px); line-height: 1.02; font-weight: 700; max-width: 980px; margin: 0 auto; }
+  .heroi .sub { position: relative; margin: 24px auto 0; font-size: 19px; max-width: 700px; }
+  .heroi .ctas { position: relative; display: flex; gap: 12px; justify-content: center; margin-top: 34px; flex-wrap: wrap; }
+  .garantias { position: relative; display: flex; gap: 22px; justify-content: center; margin-top: 22px; color: var(--apagado); font-size: 14px; flex-wrap: wrap; }
+  .garantias span { display: inline-flex; align-items: center; gap: 7px; }
+  .garantias svg { width: 16px; height: 16px; color: var(--verde); }
+
+  .vitrine { position: relative; margin: 70px auto 0; max-width: 1120px; }
+  .vitrine .tela { border-radius: 18px; overflow: hidden; box-shadow: 0 0 0 1px var(--borda-forte), 0 50px 120px -30px rgba(47,107,255,.55), 0 30px 60px -30px rgba(0,0,0,.8); transform: perspective(1800px) rotateX(8deg); transform-origin: 50% 0; background: #050B24; }
+  .vitrine::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 45%; background: linear-gradient(transparent, var(--fundo)); pointer-events: none; }
+  .flutua { position: absolute; z-index: 2; }
+  .n { display: flex; align-items: center; gap: 12px; padding: 12px 16px 12px 12px; border-radius: 20px; text-align: left; position: relative; min-width: 290px;
+    background: rgba(52,56,72,.72); backdrop-filter: blur(20px) saturate(1.4); -webkit-backdrop-filter: blur(20px) saturate(1.4); border: 1px solid rgba(255,255,255,.16); box-shadow: 0 24px 60px -18px rgba(0,0,0,.7); }
+  .n .ic { width: 42px; height: 42px; border-radius: 11px; overflow: hidden; flex: none; }
+  .n .ic svg { width: 100%; height: 100%; display: block; }
+  .n b { display: block; font-size: 15px; padding-right: 50px; white-space: nowrap; }
+  .n span { font-size: 14.5px; color: rgba(255,255,255,.85); }
+  .n small { position: absolute; top: 11px; right: 14px; font-size: 12.5px; color: rgba(255,255,255,.55); }
+  .f1 { left: -30px; top: 22%; animation: boia 6s ease-in-out infinite; }
+  .f2 { right: -30px; top: 48%; animation: boia 6s ease-in-out 1.5s infinite; }
+  @keyframes boia { 50% { transform: translateY(-10px); } }
+
+  /* Integrações */
+  .faixa { padding: 10px 0 70px; text-align: center; color: var(--apagado); font-size: 14px; }
+  .faixa .itens { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-top: 16px; }
+  .faixa .itens span { padding: 10px 18px; border-radius: 12px; background: rgba(255,255,255,.03); box-shadow: inset 0 0 0 1px var(--borda); color: var(--suave); font-weight: 500; font-size: 15px; }
+
+  /* Problema */
+  .dor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 60px; align-items: center; }
+  .comparar { display: grid; gap: 14px; }
+  .linha-c { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 16px; padding: 18px 20px; border-radius: 16px; background: var(--cartao); box-shadow: inset 0 0 0 1px var(--borda); }
+  .linha-c small { color: var(--apagado); display: block; font-size: 13px; }
+  .linha-c strong { font: 600 18px var(--titulo); }
+  .linha-c .v { font: 700 26px var(--titulo); }
+  .linha-c.ruim .v { color: var(--vermelho); } .linha-c.bom { box-shadow: inset 0 0 0 1px rgba(47,107,255,.55), 0 20px 50px -25px rgba(47,107,255,.7); } .linha-c.bom .v { color: var(--verde); }
+  .lista { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 14px; }
+  .lista li { display: flex; gap: 12px; color: var(--suave); }
+  .lista li svg { flex: none; width: 22px; height: 22px; color: var(--azul-claro); margin-top: 1px; }
+  .lista li b { color: var(--texto); font-weight: 600; }
+
+  /* Recursos */
+  .recursos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 56px; }
+  .rec { padding: 28px; border-radius: 20px; background: var(--cartao); box-shadow: inset 0 0 0 1px var(--borda); transition: transform .2s, box-shadow .2s; }
+  .rec:hover { transform: translateY(-4px); box-shadow: inset 0 0 0 1px var(--borda-forte), 0 30px 60px -30px rgba(47,107,255,.6); }
+  .rec .ico { width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; background: linear-gradient(135deg, rgba(47,107,255,.28), rgba(34,211,238,.12)); box-shadow: inset 0 0 0 1px rgba(110,150,255,.3); margin-bottom: 20px; }
+  .rec .ico svg { width: 22px; height: 22px; color: #BFD3FF; }
+  .rec h3 { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+  .rec p { color: var(--suave); margin: 0; font-size: 15.5px; }
+
+  /* Destaques com imagem */
+  .destaque { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 64px; align-items: center; }
+  .destaque.inv { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+  .destaque.inv .texto { order: 2; }
+  .quadro { border-radius: 20px; overflow: hidden; box-shadow: 0 0 0 1px var(--borda-forte), 0 40px 90px -30px rgba(47,107,255,.5); background: #050B24; }
+  .metricas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 30px; }
+  .metricas div { padding: 16px; border-radius: 14px; background: rgba(255,255,255,.03); box-shadow: inset 0 0 0 1px var(--borda); }
+  .metricas b { display: block; font: 700 22px var(--titulo); color: #fff; }
+  .metricas span { font-size: 13.5px; color: var(--apagado); }
+
+  /* Celular */
+  .celular-sec { overflow: hidden; }
+  .cel { width: 330px; height: 660px; margin: 0 auto; border-radius: 52px; padding: 12px; background: #0b0f1c; box-shadow: 0 0 0 2px #2a3352, 0 40px 120px -20px rgba(47,107,255,.6); position: relative; }
+  .cel .vidro { width: 100%; height: 100%; border-radius: 42px; overflow: hidden; position: relative;
+    background: radial-gradient(400px 340px at 70% 12%, #2F6BFF 0%, transparent 60%), radial-gradient(340px 300px at 10% 88%, rgba(34,211,238,.35) 0%, transparent 60%), linear-gradient(170deg, #0a1650, #050B24 70%); }
+  .cel .ilha { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 100px; height: 29px; border-radius: 18px; background: #000; }
+  .cel .data { text-align: center; margin-top: 66px; font: 500 16px var(--titulo); opacity: .9; }
+  .cel .hora { text-align: center; font: 600 76px/1 var(--titulo); letter-spacing: -2px; }
+  .cel .pilha { position: absolute; left: 10px; right: 10px; bottom: 70px; display: grid; gap: 8px; }
+  .cel .n { min-width: 0; padding: 10px 12px 10px 10px; border-radius: 18px; box-shadow: none; }
+  .cel .n .ic { width: 38px; height: 38px; border-radius: 10px; }
+  .cel .n b { font-size: 14px; } .cel .n span { font-size: 13.5px; } .cel .n small { font-size: 11.5px; top: 9px; right: 12px; }
+  .cel .n.nova { animation: entra .7s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes entra { from { opacity: 0; transform: translateY(-16px) scale(.97); } }
+
+  /* Passos */
+  .passos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 56px; counter-reset: p; }
+  .passo { padding: 30px 28px; border-radius: 20px; background: var(--cartao); box-shadow: inset 0 0 0 1px var(--borda); position: relative; }
+  .passo::before { counter-increment: p; content: counter(p); display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; font: 700 18px var(--titulo); color: #fff; background: var(--azul); box-shadow: 0 10px 24px -8px rgba(47,107,255,.9); margin-bottom: 20px; }
+  .passo h3 { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+  .passo p { color: var(--suave); margin: 0; font-size: 15.5px; }
+  .passo code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; color: #A5F3FC; background: rgba(5,8,15,.6); padding: 2px 6px; border-radius: 6px; }
+
+  /* Planos */
+  .planos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 56px; align-items: stretch; }
+  .plano { padding: 32px 28px; border-radius: 22px; background: var(--cartao); box-shadow: inset 0 0 0 1px var(--borda); display: flex; flex-direction: column; position: relative; }
+  .plano.top { background: linear-gradient(180deg, rgba(47,107,255,.22), rgba(14,26,68,.7) 55%); box-shadow: inset 0 0 0 1.5px rgba(47,107,255,.7), 0 40px 90px -35px rgba(47,107,255,.8); }
+  .plano .tag { position: absolute; top: -13px; left: 50%; transform: translateX(-50%); background: var(--azul); color: #fff; font-size: 12.5px; font-weight: 600; padding: 5px 12px; border-radius: 999px; white-space: nowrap; }
+  .plano h3 { font-size: 22px; font-weight: 600; }
+  .plano .para { color: var(--apagado); font-size: 14.5px; margin: 4px 0 22px; }
+  .preco { font: 700 46px/1 var(--titulo); letter-spacing: -.03em; }
+  .preco small { font: 500 16px Inter; color: var(--apagado); letter-spacing: 0; }
+  .preco sup { font-size: 20px; vertical-align: 18px; margin-right: 4px; font-weight: 600; }
+  .plano ul { list-style: none; padding: 0; margin: 24px 0 28px; display: grid; gap: 11px; flex: 1; }
+  .plano li { display: flex; gap: 10px; font-size: 15px; color: var(--suave); }
+  .plano li svg { width: 18px; height: 18px; flex: none; color: var(--azul-claro); margin-top: 3px; }
+  .plano .btn { width: 100%; }
+
+  /* FAQ */
+  .faq { max-width: 820px; margin: 50px auto 0; display: grid; gap: 12px; }
+  .faq details { border-radius: 16px; background: var(--cartao); box-shadow: inset 0 0 0 1px var(--borda); padding: 0 22px; }
+  .faq summary { list-style: none; cursor: pointer; padding: 20px 0; font-weight: 600; font-size: 17px; display: flex; justify-content: space-between; gap: 16px; align-items: center; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: "+"; font: 400 26px/1 var(--titulo); color: var(--azul-claro); transition: transform .2s; }
+  .faq details[open] summary::after { transform: rotate(45deg); }
+  .faq details p { margin: 0 0 20px; color: var(--suave); }
+
+  /* Chamada final */
+  .final { margin: 0 24px; }
+  .final .caixa { max-width: 1132px; margin: 0 auto; border-radius: 28px; padding: 70px 40px; text-align: center; position: relative; overflow: hidden;
+    background: radial-gradient(600px 300px at 50% 0%, rgba(111,155,255,.45), transparent 70%), linear-gradient(160deg, #1A3FBF, #0B1A66 60%, #081248); box-shadow: inset 0 0 0 1px rgba(150,180,255,.3); }
+  .final .simbolo { width: 64px; height: 64px; margin: 0 auto 22px; }
+  .final .simbolo svg { width: 100%; height: 100%; display: block; border-radius: 16px; box-shadow: 0 14px 34px -10px rgba(0,0,0,.6); }
+  .final .sub { margin-left: auto; margin-right: auto; }
+  .final .sub { color: #C9D7FF; }
+  .final .btn-pri { background: #fff; color: #0B1640; box-shadow: 0 16px 40px -14px rgba(0,0,0,.6); margin-top: 32px; }
+
+  footer { padding: 60px 0 40px; color: var(--apagado); font-size: 14px; }
+  footer .barra { height: auto; flex-wrap: wrap; }
+  footer .logo svg { height: 26px; }
+  footer nav { display: flex; gap: 22px; flex-wrap: wrap; }
+  footer nav a:hover { color: #fff; }
+
+  .aparece { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+  .aparece.visivel { opacity: 1; transform: none; }
+
+  @media (max-width: 980px) {
+    nav.menu { display: none; }
+    .dor, .destaque, .destaque.inv { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+    .destaque.inv .texto { order: 0; }
+    .recursos, .passos, .planos { grid-template-columns: minmax(0, 1fr); }
+    .planos { max-width: 460px; margin-left: auto; margin-right: auto; }
+    .f1, .f2 { display: none; }
+  }
+  @media (min-width: 620px) and (max-width: 980px) { .recursos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 620px) {
+    .wrap { padding: 0 16px; }
+    section { padding: 76px 0; }
+    .heroi { padding-top: 56px; }
+    .heroi .sub { font-size: 17px; }
+    .heroi .ctas .btn { width: 100%; }
+    .vitrine { margin-top: 44px; }
+    .vitrine .tela { transform: none; border-radius: 12px; }
+    .entrar { display: none; }
+    .barra { height: 64px; } .logo svg { height: 26px; }
+    .metricas { grid-template-columns: minmax(0, 1fr); }
+    .final { margin: 0 16px; } .final .caixa { padding: 54px 22px; }
+    .cel { transform: scale(.92); transform-origin: top center; margin-bottom: -50px; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .aparece { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  </defs>
+</svg>
+
+<header id="topo">
+  <div class="wrap barra">
+    <a href="#" class="logo" aria-label="Trackcash"><svg viewBox="-24.00 -27.20 393.68 100.00" role="img" aria-label="Trackcash"><g transform="translate(-9.10 -24.93) scale(1.5167)">
+  <path d="M11.5 8H54L46.7 19H11.5A5.5 5.5 0 0 1 11.5 8Z" fill="currentColor"/>
+  <rect x="26" y="15" width="11" height="41" rx="3" fill="currentColor"/>
+  <rect x="6" y="41" width="7" height="15" rx="2.6" fill="#2F6BFF"/>
+  <rect x="15.5" y="30" width="7" height="26" rx="2.6" fill="#2F6BFF"/>
+</g><path d="M51.8246325272641 60.0V24.27311522048364H61.51453295400663V60.0ZM61.51453295400663 40.250355618776666 57.74212897107634 37.73541963015647Q58.407847321005214 31.15220483641536 61.5885016595543 27.342816500711237Q64.76915599810337 23.53342816500711 70.76062114746325 23.53342816500711Q73.3495258416311 23.53342816500711 75.42064959696539 24.38406827880512Q77.49177335229967 25.23470839260313 79.19305357989569 27.157894736842103L73.12761972498814 34.11095305832148Q72.31396396396396 33.22332859174964 71.16744902797534 32.779516358463724Q70.02093409198672 32.33570412517781 68.54155998103366 32.33570412517781Q65.43487434803224 32.33570412517781 63.47470365101944 34.29587482219061Q61.51453295400663 36.25604551920341 61.51453295400663 40.250355618776666Z" fill="currentColor"/><path d="M98.06872925557136 60.73968705547653Q93.18679468942626 60.73968705547653 89.26645329540065 58.298719772403985Q85.34611190137505 55.85775248933144 83.12705073494547 51.64153627311522Q80.90798956851589 47.425320056899004 80.90798956851589 42.17354196301565Q80.90798956851589 36.847795163584635 83.12705073494547 32.63157894736842Q85.34611190137505 28.415362731152204 89.26645329540065 25.974395448079655Q93.18679468942626 23.53342816500711 98.06872925557136 23.53342816500711Q101.91510194404931 23.53342816500711 104.94781887150307 25.086770981507822Q107.98053579895685 26.640113798008535 109.79276908487435 29.413940256045517Q111.60500237079185 32.1877667140825 111.75293978188715 35.66429587482219V48.534850640113795Q111.60500237079185 52.08534850640114 109.79276908487435 54.8221906116643Q107.98053579895685 57.559032716927454 104.94781887150307 59.14935988620199Q101.91510194404931 60.73968705547653 98.06872925557136 60.73968705547653ZM99.84397818871503 51.78947368421053Q103.91225699383594 51.78947368421053 106.42719298245615 49.0896159317212Q108.94212897107634 46.38975817923186 108.94212897107634 42.099573257467995Q108.94212897107634 39.28876244665719 107.79561403508772 37.106685633001426Q106.6490990990991 34.924608819345664 104.61495969653865 33.70412517780939Q102.58082029397819 32.48364153627311 99.84397818871503 32.48364153627311Q97.18110478899953 32.48364153627311 95.14696538643908 33.70412517780939Q93.11282598387862 34.924608819345664 91.96631104789 37.106685633001426Q90.81979611190138 39.28876244665719 90.81979611190138 42.099573257467995Q90.81979611190138 44.98435277382646 91.96631104789 47.16642958748222Q93.11282598387862 49.34850640113798 95.14696538643908 50.56899004267426Q97.18110478899953 51.78947368421053 99.84397818871503 51.78947368421053ZM108.42434803224278 60.0V50.38406827880512L109.97769084874348 41.65576102418208L108.42434803224278 33.075391180654336V24.27311522048364H118.04027975343766V60.0Z" fill="currentColor"/><path d="M142.68551446183025 60.73968705547653Q137.21183025130395 60.73968705547653 132.8476766239924 58.298719772403985Q128.4835229966809 55.85775248933144 125.9685870080607 51.64153627311522Q123.4536510194405 47.425320056899004 123.4536510194405 42.17354196301565Q123.4536510194405 36.847795163584635 125.9685870080607 32.63157894736842Q128.4835229966809 28.415362731152204 132.88466097676627 25.937411095305833Q137.2857989568516 23.45945945945946 142.68551446183025 23.45945945945946Q146.90173067804648 23.45945945945946 150.45222854433382 25.01280227596017Q154.00272641062116 26.56614509246088 156.591631104789 29.450924608819346L150.37825983878616 35.738264580369844Q148.97285443338075 34.18492176386913 147.01268373636793 33.37126600284495Q145.05251303935515 32.55761024182077 142.68551446183025 32.55761024182077Q140.02264106211476 32.55761024182077 137.91453295400663 33.778093883357045Q135.80642484589853 34.998577524893314 134.58594120436226 37.10668563300142Q133.365457562826 39.21479374110953 133.365457562826 42.099573257467995Q133.365457562826 44.9103840682788 134.58594120436226 47.092460881934564Q135.80642484589853 49.274537695590325 137.91453295400663 50.4950213371266Q140.02264106211476 51.71550497866287 142.68551446183025 51.71550497866287Q145.1264817449028 51.71550497866287 147.0866524419156 50.86486486486486Q149.0468231389284 50.014224751066855 150.45222854433382 48.38691322901849L156.73956851588432 54.67425320056899Q154.00272641062116 57.633001422475104 150.45222854433382 59.18634423897582Q146.90173067804648 60.73968705547653 142.68551446183025 60.73968705547653Z" fill="currentColor"/><path d="M184.19561403508774 60.0 170.36346609767665 41.58179231863443 184.1216453295401 24.27311522048364H195.2909198672357L179.16574205784735 43.80085348506401L179.5355855855856 39.066856330014225L196.03060692271222 60.0ZM161.41325272641066 60.0V6.52062588904694H171.1031531531532V60.0Z" fill="currentColor"/><path d="M215.73359412043624 60.73968705547653Q210.25990990990994 60.73968705547653 205.89575628259843 58.298719772403985Q201.5316026552869 55.85775248933144 199.0166666666667 51.64153627311522Q196.5017306780465 47.425320056899004 196.5017306780465 42.17354196301565Q196.5017306780465 36.847795163584635 199.0166666666667 32.63157894736842Q201.5316026552869 28.415362731152204 205.93274063537223 25.937411095305833Q210.3338786154576 23.45945945945946 215.73359412043624 23.45945945945946Q219.94981033665246 23.45945945945946 223.5003082029398 25.01280227596017Q227.05080606922715 26.56614509246088 229.639710763395 29.450924608819346L223.42633949739215 35.738264580369844Q222.02093409198676 34.18492176386913 220.06076339497395 33.37126600284495Q218.10059269796113 32.55761024182077 215.73359412043624 32.55761024182077Q213.07072072072074 32.55761024182077 210.96261261261265 33.778093883357045Q208.85450450450452 34.998577524893314 207.63402086296824 37.10668563300142Q206.41353722143197 39.21479374110953 206.41353722143197 42.099573257467995Q206.41353722143197 44.9103840682788 207.63402086296824 47.092460881934564Q208.85450450450452 49.274537695590325 210.96261261261265 50.4950213371266Q213.07072072072074 51.71550497866287 215.73359412043624 51.71550497866287Q218.1745614035088 51.71550497866287 220.1347321005216 50.86486486486486Q222.0949027975344 50.014224751066855 223.5003082029398 48.38691322901849L229.7876481744903 54.67425320056899Q227.05080606922715 57.633001422475104 223.5003082029398 59.18634423897582Q219.94981033665246 60.73968705547653 215.73359412043624 60.73968705547653Z" fill="#2F6BFF"/><path d="M249.4030109056425 60.73968705547653Q244.5210763394974 60.73968705547653 240.6007349454718 58.298719772403985Q236.6803935514462 55.85775248933144 234.4613323850166 51.64153627311522Q232.242271218587 47.425320056899004 232.242271218587 42.17354196301565Q232.242271218587 36.847795163584635 234.4613323850166 32.63157894736842Q236.6803935514462 28.415362731152204 240.6007349454718 25.974395448079655Q244.5210763394974 23.53342816500711 249.4030109056425 23.53342816500711Q253.24938359412045 23.53342816500711 256.2821005215742 25.086770981507822Q259.314817449028 26.640113798008535 261.1270507349455 29.413940256045517Q262.939284020863 32.1877667140825 263.08722143195826 35.66429587482219V48.534850640113795Q262.939284020863 52.08534850640114 261.1270507349455 54.8221906116643Q259.314817449028 57.559032716927454 256.2821005215742 59.14935988620199Q253.24938359412045 60.73968705547653 249.4030109056425 60.73968705547653ZM251.17825983878618 51.78947368421053Q255.2465386439071 51.78947368421053 257.76147463252727 49.0896159317212Q260.2764106211475 46.38975817923186 260.2764106211475 42.099573257467995Q260.2764106211475 39.28876244665719 259.1298956851589 37.106685633001426Q257.98338074917024 34.924608819345664 255.94924134660977 33.70412517780939Q253.91510194404933 32.48364153627311 251.17825983878618 32.48364153627311Q248.51538643907065 32.48364153627311 246.48124703651018 33.70412517780939Q244.44710763394974 34.924608819345664 243.30059269796112 37.106685633001426Q242.1540777619725 39.28876244665719 242.1540777619725 42.099573257467995Q242.1540777619725 44.98435277382646 243.30059269796112 47.16642958748222Q244.44710763394974 49.34850640113798 246.48124703651018 50.56899004267426Q248.51538643907065 51.78947368421053 251.17825983878618 51.78947368421053ZM259.7586296823139 60.0V50.38406827880512L261.3119724988146 41.65576102418208L259.7586296823139 33.075391180654336V24.27311522048364H269.3745614035088V60.0Z" fill="#2F6BFF"/><path d="M289.43373636794695 60.81365576102418Q286.40101944049314 60.81365576102418 283.47925557136085 60.0Q280.55749170222856 59.18634423897582 278.116524419156 57.74395448079659Q275.6755571360835 56.30156472261736 273.9003082029398 54.23044096728307L279.66986723565674 48.38691322901849Q281.5190848743481 50.45803698435277 283.9600521574206 51.493598862019915Q286.40101944049314 52.52916073968706 289.3597676623993 52.52916073968706Q291.7267662399242 52.52916073968706 292.9472498814605 51.86344238975818Q294.16773352299674 51.1977240398293 294.16773352299674 49.86628733997155Q294.16773352299674 48.38691322901849 292.8732811759128 47.57325746799431Q291.5788288288289 46.75960170697013 289.50770507349455 46.204836415362735Q287.4365813181603 45.65007112375533 285.18053579895684 44.94736842105263Q282.92449027975346 44.24466571834993 280.8533665244192 43.09815078236131Q278.7822427690849 41.95163584637269 277.487790422001 39.91749644381223Q276.19333807491705 37.88335704125178 276.19333807491705 34.62873399715505Q276.19333807491705 31.226173541963014 277.85763394973924 28.711237553342816Q279.5219298245614 26.196301564722617 282.6286154575629 24.79089615931721Q285.7353010905643 23.385490753911803 289.9515173067805 23.385490753911803Q294.38963963963965 23.385490753911803 297.9771218587008 24.938833570412516Q301.564604077762 26.49217638691323 303.9316026552869 29.59886201991465L298.0880749170223 35.44238975817923Q296.460763394974 33.445234708392604 294.4266239924135 32.55761024182077Q292.39248458985304 31.669985775248932 290.02548601232814 31.669985775248932Q287.8803935514462 31.669985775248932 286.73387861545757 32.33570412517781Q285.587363679469 33.001422475106686 285.587363679469 34.18492176386913Q285.587363679469 35.51635846372689 286.8818160265529 36.25604551920341Q288.17626837363684 36.99573257467994 290.2473921289711 37.550497866287344Q292.3185158843054 38.10526315789474 294.5745614035088 38.80796586059744Q296.8306069227122 39.51066856330014 298.8647463252727 40.76813655761024Q300.89888572783315 42.02560455192034 302.19333807491705 44.09672830725462Q303.487790422001 46.167852062588906 303.487790422001 49.42247510668563Q303.487790422001 54.67425320056899 299.7153864390707 57.74395448079659Q295.9429824561404 60.81365576102418 289.43373636794695 60.81365576102418Z" fill="#2F6BFF"/><path d="M333.2368658131817 60.0V39.51066856330014Q333.2368658131817 36.33001422475107 331.239710763395 34.33285917496444Q329.2425557136084 32.33570412517781 326.06190137505934 32.33570412517781Q323.990777619725 32.33570412517781 322.3634660976767 33.22332859174965Q320.7361545756283 34.11095305832148 319.8115457562826 35.738264580369844Q318.886936936937 37.3655761024182 318.886936936937 39.51066856330014L315.1145329540067 37.587482219061165Q315.1145329540067 33.37126600284495 316.8897818871503 30.2275960170697Q318.665030820294 27.083926031294453 321.8087008060693 25.30867709815078Q324.95237079184454 23.53342816500711 329.0206495969654 23.53342816500711Q333.08892840208637 23.53342816500711 336.2325983878616 25.30867709815078Q339.37626837363683 27.083926031294453 341.15151730678053 30.190611664295872Q342.9267662399242 33.29729729729729 342.9267662399242 37.3655761024182V60.0ZM309.19703651019444 60.0V6.52062588904694H318.886936936937V60.0Z" fill="#2F6BFF"/></svg></a>
+    <nav class="menu" aria-label="Seções">
+      <a href="#recursos">Recursos</a>
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#planos">Planos</a>
+      <a href="#duvidas">Dúvidas</a>
+    </nav>
+    <div class="acoes">
+      <a class="entrar" href="/r/painel">Entrar</a>
+      <a class="btn btn-pri" href="#planos">Começar agora</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="heroi">
+    <div class="grade-fundo"></div>
+    <div class="wrap">
+      <div class="selo"><b>Novo</b> Feito para quem vende com Meta Ads e Cakto</div>
+      <h1>Saiba exatamente qual anúncio está te dando <em>lucro</em>.</h1>
+      <p class="sub">O Trackcash liga cada venda à campanha, ao conjunto e ao anúncio que vendeu. Você vê o lucro real, o ROAS e o CPA de verdade, em tempo real, e para de escalar no escuro.</p>
+      <div class="ctas">
+        <a class="btn btn-pri" href="#planos">Quero rastrear minhas vendas <svg><use href="#seta"/></svg></a>
+        <a class="btn btn-sec" href="#como-funciona">Ver como funciona</a>
+      </div>
+      <div class="garantias">
+        <span><svg><use href="#ok"/></svg>Instala em 5 minutos</span>
+        <span><svg><use href="#ok"/></svg>Sem cartão para testar</span>
+        <span><svg><use href="#ok"/></svg>Cancele quando quiser</span>
+      </div>
+
+      <div class="vitrine">
+        <div class="flutua f1"><div class="n"><div class="ic"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs><radialGradient id="b" cx=".3" cy=".2" r="1"><stop offset="0" stop-color="#16246B"/><stop offset=".55" stop-color="#0A1442"/><stop offset="1" stop-color="#050B24"/></radialGradient></defs>
+<rect width="64" height="64" rx="14" fill="url(#b)"/>
+<g transform="translate(8 6.4) scale(.8)">
+  <path d="M11.5 8H54L46.7 19H11.5A5.5 5.5 0 0 1 11.5 8Z" fill="#FFFFFF"/>
+  <rect x="26" y="15" width="11" height="41" rx="3" fill="#FFFFFF"/>
+  <rect x="6" y="41" width="7" height="15" rx="2.6" fill="#2F6BFF"/>
+  <rect x="15.5" y="30" width="7" height="26" rx="2.6" fill="#2F6BFF"/>
+</g></svg></div><div><b>Venda aprovada no Pix!</b><span>Sua comissão: R$ 197,00</span></div><small>agora</small></div></div>
+        <div class="flutua f2"><div class="n"><div class="ic"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs><radialGradient id="b" cx=".3" cy=".2" r="1"><stop offset="0" stop-color="#16246B"/><stop offset=".55" stop-color="#0A1442"/><stop offset="1" stop-color="#050B24"/></radialGradient></defs>
+<rect width="64" height="64" rx="14" fill="url(#b)"/>
+<g transform="translate(8 6.4) scale(.8)">
+  <path d="M11.5 8H54L46.7 19H11.5A5.5 5.5 0 0 1 11.5 8Z" fill="#FFFFFF"/>
+  <rect x="26" y="15" width="11" height="41" rx="3" fill="#FFFFFF"/>
+  <rect x="6" y="41" width="7" height="15" rx="2.6" fill="#2F6BFF"/>
+  <rect x="15.5" y="30" width="7" height="26" rx="2.6" fill="#2F6BFF"/>
+</g></svg></div><div><b>Pix gerado!</b><span>Sua comissão: R$ 97,00</span></div><small>há 2m</small></div></div>
+        <div class="tela"><img src="/site/painel.webp" width="1800" height="1125" alt="Painel do Trackcash com faturamento, lucro, ROAS, CPA e o globo mostrando de onde vêm as vendas"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="faixa wrap">
+    Conecta com as ferramentas que você já usa
+    <div class="itens"><span>Meta Ads</span><span>Pixel + API de Conversões</span><span>Cakto</span><span>Pix e cartão</span><span>Qualquer página de vendas</span></div>
+  </div>
+
+  <section>
+    <div class="wrap dor">
+      <div class="aparece">
+        <div class="rotulo">O problema</div>
+        <h2>O Gerenciador de Anúncios <em>não conta</em> todas as suas vendas.</h2>
+        <p class="sub">Bloqueio de cookies, iOS, navegador do Instagram, Pix pago horas depois… A Meta perde parte das conversões, e você acaba desligando o anúncio que vendia e escalando o que dava prejuízo.</p>
+        <ul class="lista">
+          <li><svg><use href="#ok"/></svg><span><b>Atribuição pela venda real</b>, que vem direto do seu checkout, e não pela estimativa da Meta.</span></li>
+          <li><svg><use href="#ok"/></svg><span><b>Lucro de verdade</b>: tira taxas do gateway, imposto e custo por venda.</span></li>
+          <li><svg><use href="#ok"/></svg><span><b>Devolve as vendas para o Pixel</b> pela API de Conversões, para a Meta otimizar melhor.</span></li>
+        </ul>
+      </div>
+      <div class="comparar aparece">
+        <div class="linha-c ruim"><div><small>O Gerenciador mostra</small><strong>Campanha [CBO] Black Friday</strong></div><div class="v">ROAS 1,4</div></div>
+        <div class="linha-c bom"><div><small>O Trackcash mostra</small><strong>Campanha [CBO] Black Friday</strong></div><div class="v">ROAS 2,7</div></div>
+        <div class="linha-c"><div><small>Vendas que o Gerenciador não viu</small><strong>Pix pago depois · navegador do Instagram</strong></div><div class="v" style="color:var(--azul-claro)">+ 23</div></div>
+        <p style="color:var(--apagado);font-size:13px;margin:4px 0 0">Exemplo ilustrativo.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="recursos">
+    <div class="wrap">
+      <div class="centro aparece">
+        <div class="rotulo">Recursos</div>
+        <h2>Tudo o que você precisa para <em>escalar com segurança</em></h2>
+        <p class="sub">Um painel só, feito para quem vive de tráfego pago.</p>
+      </div>
+      <div class="recursos">
+        <div class="rec aparece"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></div><h3>Rastreio por anúncio</h3><p>Cada venda ligada à campanha, ao conjunto e ao anúncio certo, pelas UTMs e pelo código do visitante.</p></div>
+        <div class="rec aparece"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div><h3>Lucro, ROAS e CPA reais</h3><p>Faturamento, gasto, lucro, margem, ROI e custo por venda, por dia e por anúncio, já descontando taxas.</p></div>
+        <div class="rec aparece"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg></div><h3>Mapa de vendas em 3D</h3><p>Um globo mostra de onde vêm as vendas, por estado e cidade, com ranking por região.</p></div>
+        <div class="rec aparece"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></svg></div><h3>Funil de conversão</h3><p>Cliques, visualizações da página, checkouts, vendas iniciadas e aprovadas, com filtro por campanha.</p></div>
+        <div class="rec aparece"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></div><h3>Notificação de cada venda</h3><p>Venda aprovada, Pix gerado e reembolso com a sua comissão, na hora, no celular.</p></div>
+        <div class="rec aparece"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></div><h3>Gasto importado sozinho</h3><p>O investimento de cada anúncio vem da Meta a cada 15 minutos. Nada de planilha.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap destaque">
+      <div class="texto aparece">
+        <div class="rotulo">Mapa de vendas</div>
+        <h2>Veja o mundo <em>comprando</em> de você.</h2>
+        <p class="sub">Cada venda acende no globo, com o estado e a cidade do comprador. Descubra onde seu público está e onde vale investir mais.</p>
+        <div class="metricas">
+          <div><b>Por estado</b><span>pelo endereço ou DDD</span></div>
+          <div><b>Ao vivo</b><span>atualiza a cada minuto</span></div>
+          <div><b>Ranking</b><span>das regiões que mais faturam</span></div>
+        </div>
+      </div>
+      <div class="quadro aparece"><img src="/site/globo.webp" width="1100" height="896" loading="lazy" alt="Globo 3D do Trackcash marcando as vendas por estado no Brasil"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="centro aparece">
+        <div class="rotulo">Funil</div>
+        <h2>Descubra onde você está <em>perdendo dinheiro</em>.</h2>
+        <p class="sub">Do clique no anúncio até a venda aprovada, etapa por etapa. Se a página não converte ou o checkout trava, você vê na hora. Clique em uma campanha e o funil mostra só ela.</p>
+      </div>
+      <div class="quadro aparece" style="margin-top:48px"><img src="/site/funil.webp" width="1300" height="326" alt="Funil de conversão: cliques, visualizações de página, checkouts, vendas iniciadas e aprovadas"></div>
+    </div>
+  </section>
+
+  <section class="celular-sec">
+    <div class="wrap destaque">
+      <div class="texto aparece">
+        <div class="rotulo">Notificações</div>
+        <h2>Cada venda, <em>no seu bolso</em>.</h2>
+        <p class="sub">Receba no celular cada venda aprovada, Pix gerado e reembolso, com a sua comissão. Aquele barulhinho que todo produtor gosta de ouvir.</p>
+        <ul class="lista">
+          <li><svg><use href="#ok"/></svg><span><b>Venda aprovada no Pix ou no cartão</b>, com a sua comissão</span></li>
+          <li><svg><use href="#ok"/></svg><span><b>Pix gerado</b>, para você acompanhar quem ainda vai pagar</span></li>
+          <li><svg><use href="#ok"/></svg><span><b>Resumo do dia</b> com faturamento, lucro e ROAS</span></li>
+        </ul>
+      </div>
+      <div class="aparece">
+        <div class="cel"><div class="vidro"><div class="ilha"></div>
+          <div class="data">sexta-feira, 4 de dezembro</div><div class="hora" id="hora">14:32</div>
+          <div class="pilha" id="pilha">
+            <div class="n"><div class="ic"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs><radialGradient id="b" cx=".3" cy=".2" r="1"><stop offset="0" stop-color="#16246B"/><stop offset=".55" stop-color="#0A1442"/><stop offset="1" stop-color="#050B24"/></radialGradient></defs>
+<rect width="64" height="64" rx="14" fill="url(#b)"/>
+<g transform="translate(8 6.4) scale(.8)">
+  <path d="M11.5 8H54L46.7 19H11.5A5.5 5.5 0 0 1 11.5 8Z" fill="#FFFFFF"/>
+  <rect x="26" y="15" width="11" height="41" rx="3" fill="#FFFFFF"/>
+  <rect x="6" y="41" width="7" height="15" rx="2.6" fill="#2F6BFF"/>
+  <rect x="15.5" y="30" width="7" height="26" rx="2.6" fill="#2F6BFF"/>
+</g></svg></div><div><b>Venda aprovada no Pix!</b><span>Sua comissão: R$ 19,51</span></div><small>agora</small></div>
+            <div class="n"><div class="ic"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs><radialGradient id="b" cx=".3" cy=".2" r="1"><stop offset="0" stop-color="#16246B"/><stop offset=".55" stop-color="#0A1442"/><stop offset="1" stop-color="#050B24"/></radialGradient></defs>
+<rect width="64" height="64" rx="14" fill="url(#b)"/>
+<g transform="translate(8 6.4) scale(.8)">
+  <path d="M11.5 8H54L46.7 19H11.5A5.5 5.5 0 0 1 11.5 8Z" fill="#FFFFFF"/>
+  <rect x="26" y="15" width="11" height="41" rx="3" fill="#FFFFFF"/>
+  <rect x="6" y="41" width="7" height="15" rx="2.6" fill="#2F6BFF"/>
+  <rect x="15.5" y="30" width="7" height="26" rx="2.6" fill="#2F6BFF"/>
+</g></svg></div><div><b>Pix gerado!</b><span>Sua comissão: R$ 11,51</span></div><small>há 23m</small></div>
+            <div class="n"><div class="ic"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs><radialGradient id="b" cx=".3" cy=".2" r="1"><stop offset="0" stop-color="#16246B"/><stop offset=".55" stop-color="#0A1442"/><stop offset="1" stop-color="#050B24"/></radialGradient></defs>
+<rect width="64" height="64" rx="14" fill="url(#b)"/>
+<g transform="translate(8 6.4) scale(.8)">
+  <path d="M11.5 8H54L46.7 19H11.5A5.5 5.5 0 0 1 11.5 8Z" fill="#FFFFFF"/>
+  <rect x="26" y="15" width="11" height="41" rx="3" fill="#FFFFFF"/>
+  <rect x="6" y="41" width="7" height="15" rx="2.6" fill="#2F6BFF"/>
+  <rect x="15.5" y="30" width="7" height="26" rx="2.6" fill="#2F6BFF"/>
+</g></svg></div><div><b>Venda aprovada!</b><span>Sua comissão: R$ 97,00</span></div><small>há 51m</small></div>
+          </div>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="como-funciona">
+    <div class="wrap">
+      <div class="centro aparece">
+        <div class="rotulo">Como funciona</div>
+        <h2>Pronto em <em>3 passos</em></h2>
+        <p class="sub">Sem programador e sem mexer no seu checkout.</p>
+      </div>
+      <div class="passos">
+        <div class="passo aparece"><h3>Cole o script na página</h3><p>Uma linha no <code>&lt;head&gt;</code> da sua página de vendas. Ela guarda a origem do visitante e leva até o checkout.</p></div>
+        <div class="passo aparece"><h3>Conecte a Meta e a Cakto</h3><p>Cole o webhook na Cakto e o token da sua conta de anúncios. O gasto passa a ser importado sozinho.</p></div>
+        <div class="passo aparece"><h3>Veja o lucro de cada anúncio</h3><p>Pronto: cada venda aparece no painel, no globo e no funil, ligada ao anúncio que vendeu.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="planos">
+    <div class="wrap">
+      <div class="centro aparece">
+        <div class="rotulo">Planos</div>
+        <h2>Comece hoje. <em>Pague pelo que vende.</em></h2>
+        <p class="sub">Teste grátis por 7 dias em qualquer plano.</p>
+      </div>
+      <div class="planos">
+        <div class="plano aparece">
+          <h3>Start</h3><div class="para">Para quem está começando a anunciar</div>
+          <div class="preco"><sup>R$</sup>97<small> /mês</small></div>
+          <ul>
+            <li><svg><use href="#ok"/></svg>Até 300 vendas por mês</li>
+            <li><svg><use href="#ok"/></svg>1 conta de anúncios</li>
+            <li><svg><use href="#ok"/></svg>Painel com lucro, ROAS e CPA</li>
+            <li><svg><use href="#ok"/></svg>Notificação de vendas</li>
+          </ul>
+          <a class="btn btn-sec" href="#planos" data-plano="start">Começar teste grátis</a>
+        </div>
+        <div class="plano top aparece">
+          <span class="tag">Mais escolhido</span>
+          <h3>Pro</h3><div class="para">Para quem já escala todos os dias</div>
+          <div class="preco"><sup>R$</sup>197<small> /mês</small></div>
+          <ul>
+            <li><svg><use href="#ok"/></svg>Até 2.000 vendas por mês</li>
+            <li><svg><use href="#ok"/></svg>3 contas de anúncios</li>
+            <li><svg><use href="#ok"/></svg>Tudo do Start</li>
+            <li><svg><use href="#ok"/></svg>Mapa de vendas e funil por campanha</li>
+            <li><svg><use href="#ok"/></svg>Envio de vendas para o Pixel (API de Conversões)</li>
+          </ul>
+          <a class="btn btn-pri" href="#planos" data-plano="pro">Começar teste grátis</a>
+        </div>
+        <div class="plano aparece">
+          <h3>Escala</h3><div class="para">Para operações e agências</div>
+          <div class="preco"><sup>R$</sup>397<small> /mês</small></div>
+          <ul>
+            <li><svg><use href="#ok"/></svg>Vendas ilimitadas</li>
+            <li><svg><use href="#ok"/></svg>Contas de anúncios ilimitadas</li>
+            <li><svg><use href="#ok"/></svg>Tudo do Pro</li>
+            <li><svg><use href="#ok"/></svg>Suporte prioritário no WhatsApp</li>
+          </ul>
+          <a class="btn btn-sec" href="#planos" data-plano="escala">Começar teste grátis</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="duvidas">
+    <div class="wrap">
+      <div class="centro aparece">
+        <div class="rotulo">Dúvidas</div>
+        <h2>Perguntas frequentes</h2>
+      </div>
+      <div class="faq">
+        <details class="aparece"><summary>Preciso saber programar?</summary><p>Não. Você só cola uma linha de código na sua página de vendas (como faz com o Pixel) e configura o webhook na Cakto. A gente te mostra o passo a passo dentro do painel.</p></details>
+        <details class="aparece"><summary>Quais plataformas funcionam?</summary><p>Hoje o Trackcash funciona com anúncios na Meta (Facebook e Instagram) e vendas pela Cakto, com Pix e cartão.</p></details>
+        <details class="aparece"><summary>Por que os números são diferentes do Gerenciador de Anúncios?</summary><p>O Gerenciador estima as conversões pelo Pixel, que perde vendas por bloqueio de cookies, iOS e pagamentos feitos mais tarde. O Trackcash usa a venda que vem do seu checkout, então mostra o que realmente entrou.</p></details>
+        <details class="aparece"><summary>O Trackcash melhora as minhas campanhas?</summary><p>Sim. Além de mostrar o que vende, ele envia as vendas de volta para a Meta pela API de Conversões, com os dados do clique. Isso ajuda o algoritmo a encontrar mais compradores.</p></details>
+        <details class="aparece"><summary>Posso cancelar quando quiser?</summary><p>Pode. Não tem fidelidade: você cancela a qualquer momento e não é cobrado no mês seguinte.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <div class="final aparece">
+    <div class="caixa">
+      <div class="simbolo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs><radialGradient id="b" cx=".3" cy=".2" r="1"><stop offset="0" stop-color="#16246B"/><stop offset=".55" stop-color="#0A1442"/><stop offset="1" stop-color="#050B24"/></radialGradient></defs>
+<rect width="64" height="64" rx="14" fill="url(#b)"/>
+<g transform="translate(8 6.4) scale(.8)">
+  <path d="M11.5 8H54L46.7 19H11.5A5.5 5.5 0 0 1 11.5 8Z" fill="#FFFFFF"/>
+  <rect x="26" y="15" width="11" height="41" rx="3" fill="#FFFFFF"/>
+  <rect x="6" y="41" width="7" height="15" rx="2.6" fill="#2F6BFF"/>
+  <rect x="15.5" y="30" width="7" height="26" rx="2.6" fill="#2F6BFF"/>
+</g></svg></div>
+      <h2>Pare de adivinhar. <br>Comece a <em style="color:#fff;text-decoration:underline;text-decoration-color:rgba(255,255,255,.4);text-underline-offset:6px">rastrear</em>.</h2>
+      <p class="sub">Em 5 minutos você descobre quais anúncios dão lucro e quais estão queimando o seu dinheiro.</p>
+      <a class="btn btn-pri" href="#planos">Começar meu teste grátis <svg><use href="#seta"/></svg></a>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap barra">
+    <a href="#" class="logo" aria-label="Trackcash"><svg viewBox="-24.00 -27.20 393.68 100.00" role="img" aria-label="Trackcash"><g transform="translate(-9.10 -24.93) scale(1.5167)">
+  <path d="M11.5 8H54L46.7 19H11.5A5.5 5.5 0 0 1 11.5 8Z" fill="currentColor"/>
+  <rect x="26" y="15" width="11" height="41" rx="3" fill="currentColor"/>
+  <rect x="6" y="41" width="7" height="15" rx="2.6" fill="#2F6BFF"/>
+  <rect x="15.5" y="30" width="7" height="26" rx="2.6" fill="#2F6BFF"/>
+</g><path d="M51.8246325272641 60.0V24.27311522048364H61.51453295400663V60.0ZM61.51453295400663 40.250355618776666 57.74212897107634 37.73541963015647Q58.407847321005214 31.15220483641536 61.5885016595543 27.342816500711237Q64.76915599810337 23.53342816500711 70.76062114746325 23.53342816500711Q73.3495258416311 23.53342816500711 75.42064959696539 24.38406827880512Q77.49177335229967 25.23470839260313 79.19305357989569 27.157894736842103L73.12761972498814 34.11095305832148Q72.31396396396396 33.22332859174964 71.16744902797534 32.779516358463724Q70.02093409198672 32.33570412517781 68.54155998103366 32.33570412517781Q65.43487434803224 32.33570412517781 63.47470365101944 34.29587482219061Q61.51453295400663 36.25604551920341 61.51453295400663 40.250355618776666Z" fill="currentColor"/><path d="M98.06872925557136 60.73968705547653Q93.18679468942626 60.73968705547653 89.26645329540065 58.298719772403985Q85.34611190137505 55.85775248933144 83.12705073494547 51.64153627311522Q80.90798956851589 47.425320056899004 80.90798956851589 42.17354196301565Q80.90798956851589 36.847795163584635 83.12705073494547 32.63157894736842Q85.34611190137505 28.415362731152204 89.26645329540065 25.974395448079655Q93.18679468942626 23.53342816500711 98.06872925557136 23.53342816500711Q101.91510194404931 23.53342816500711 104.94781887150307 25.086770981507822Q107.98053579895685 26.640113798008535 109.79276908487435 29.413940256045517Q111.60500237079185 32.1877667140825 111.75293978188715 35.66429587482219V48.534850640113795Q111.60500237079185 52.08534850640114 109.79276908487435 54.8221906116643Q107.98053579895685 57.559032716927454 104.94781887150307 59.14935988620199Q101.91510194404931 60.73968705547653 98.06872925557136 60.73968705547653ZM99.84397818871503 51.78947368421053Q103.91225699383594 51.78947368421053 106.42719298245615 49.0896159317212Q108.94212897107634 46.38975817923186 108.94212897107634 42.099573257467995Q108.94212897107634 39.28876244665719 107.79561403508772 37.106685633001426Q106.6490990990991 34.924608819345664 104.61495969653865 33.70412517780939Q102.58082029397819 32.48364153627311 99.84397818871503 32.48364153627311Q97.18110478899953 32.48364153627311 95.14696538643908 33.70412517780939Q93.11282598387862 34.924608819345664 91.96631104789 37.106685633001426Q90.81979611190138 39.28876244665719 90.81979611190138 42.099573257467995Q90.81979611190138 44.98435277382646 91.96631104789 47.16642958748222Q93.11282598387862 49.34850640113798 95.14696538643908 50.56899004267426Q97.18110478899953 51.78947368421053 99.84397818871503 51.78947368421053ZM108.42434803224278 60.0V50.38406827880512L109.97769084874348 41.65576102418208L108.42434803224278 33.075391180654336V24.27311522048364H118.04027975343766V60.0Z" fill="currentColor"/><path d="M142.68551446183025 60.73968705547653Q137.21183025130395 60.73968705547653 132.8476766239924 58.298719772403985Q128.4835229966809 55.85775248933144 125.9685870080607 51.64153627311522Q123.4536510194405 47.425320056899004 123.4536510194405 42.17354196301565Q123.4536510194405 36.847795163584635 125.9685870080607 32.63157894736842Q128.4835229966809 28.415362731152204 132.88466097676627 25.937411095305833Q137.2857989568516 23.45945945945946 142.68551446183025 23.45945945945946Q146.90173067804648 23.45945945945946 150.45222854433382 25.01280227596017Q154.00272641062116 26.56614509246088 156.591631104789 29.450924608819346L150.37825983878616 35.738264580369844Q148.97285443338075 34.18492176386913 147.01268373636793 33.37126600284495Q145.05251303935515 32.55761024182077 142.68551446183025 32.55761024182077Q140.02264106211476 32.55761024182077 137.91453295400663 33.778093883357045Q135.80642484589853 34.998577524893314 134.58594120436226 37.10668563300142Q133.365457562826 39.21479374110953 133.365457562826 42.099573257467995Q133.365457562826 44.9103840682788 134.58594120436226 47.092460881934564Q135.80642484589853 49.274537695590325 137.91453295400663 50.4950213371266Q140.02264106211476 51.71550497866287 142.68551446183025 51.71550497866287Q145.1264817449028 51.71550497866287 147.0866524419156 50.86486486486486Q149.0468231389284 50.014224751066855 150.45222854433382 48.38691322901849L156.73956851588432 54.67425320056899Q154.00272641062116 57.633001422475104 150.45222854433382 59.18634423897582Q146.90173067804648 60.73968705547653 142.68551446183025 60.73968705547653Z" fill="currentColor"/><path d="M184.19561403508774 60.0 170.36346609767665 41.58179231863443 184.1216453295401 24.27311522048364H195.2909198672357L179.16574205784735 43.80085348506401L179.5355855855856 39.066856330014225L196.03060692271222 60.0ZM161.41325272641066 60.0V6.52062588904694H171.1031531531532V60.0Z" fill="currentColor"/><path d="M215.73359412043624 60.73968705547653Q210.25990990990994 60.73968705547653 205.89575628259843 58.298719772403985Q201.5316026552869 55.85775248933144 199.0166666666667 51.64153627311522Q196.5017306780465 47.425320056899004 196.5017306780465 42.17354196301565Q196.5017306780465 36.847795163584635 199.0166666666667 32.63157894736842Q201.5316026552869 28.415362731152204 205.93274063537223 25.937411095305833Q210.3338786154576 23.45945945945946 215.73359412043624 23.45945945945946Q219.94981033665246 23.45945945945946 223.5003082029398 25.01280227596017Q227.05080606922715 26.56614509246088 229.639710763395 29.450924608819346L223.42633949739215 35.738264580369844Q222.02093409198676 34.18492176386913 220.06076339497395 33.37126600284495Q218.10059269796113 32.55761024182077 215.73359412043624 32.55761024182077Q213.07072072072074 32.55761024182077 210.96261261261265 33.778093883357045Q208.85450450450452 34.998577524893314 207.63402086296824 37.10668563300142Q206.41353722143197 39.21479374110953 206.41353722143197 42.099573257467995Q206.41353722143197 44.9103840682788 207.63402086296824 47.092460881934564Q208.85450450450452 49.274537695590325 210.96261261261265 50.4950213371266Q213.07072072072074 51.71550497866287 215.73359412043624 51.71550497866287Q218.1745614035088 51.71550497866287 220.1347321005216 50.86486486486486Q222.0949027975344 50.014224751066855 223.5003082029398 48.38691322901849L229.7876481744903 54.67425320056899Q227.05080606922715 57.633001422475104 223.5003082029398 59.18634423897582Q219.94981033665246 60.73968705547653 215.73359412043624 60.73968705547653Z" fill="#2F6BFF"/><path d="M249.4030109056425 60.73968705547653Q244.5210763394974 60.73968705547653 240.6007349454718 58.298719772403985Q236.6803935514462 55.85775248933144 234.4613323850166 51.64153627311522Q232.242271218587 47.425320056899004 232.242271218587 42.17354196301565Q232.242271218587 36.847795163584635 234.4613323850166 32.63157894736842Q236.6803935514462 28.415362731152204 240.6007349454718 25.974395448079655Q244.5210763394974 23.53342816500711 249.4030109056425 23.53342816500711Q253.24938359412045 23.53342816500711 256.2821005215742 25.086770981507822Q259.314817449028 26.640113798008535 261.1270507349455 29.413940256045517Q262.939284020863 32.1877667140825 263.08722143195826 35.66429587482219V48.534850640113795Q262.939284020863 52.08534850640114 261.1270507349455 54.8221906116643Q259.314817449028 57.559032716927454 256.2821005215742 59.14935988620199Q253.24938359412045 60.73968705547653 249.4030109056425 60.73968705547653ZM251.17825983878618 51.78947368421053Q255.2465386439071 51.78947368421053 257.76147463252727 49.0896159317212Q260.2764106211475 46.38975817923186 260.2764106211475 42.099573257467995Q260.2764106211475 39.28876244665719 259.1298956851589 37.106685633001426Q257.98338074917024 34.924608819345664 255.94924134660977 33.70412517780939Q253.91510194404933 32.48364153627311 251.17825983878618 32.48364153627311Q248.51538643907065 32.48364153627311 246.48124703651018 33.70412517780939Q244.44710763394974 34.924608819345664 243.30059269796112 37.106685633001426Q242.1540777619725 39.28876244665719 242.1540777619725 42.099573257467995Q242.1540777619725 44.98435277382646 243.30059269796112 47.16642958748222Q244.44710763394974 49.34850640113798 246.48124703651018 50.56899004267426Q248.51538643907065 51.78947368421053 251.17825983878618 51.78947368421053ZM259.7586296823139 60.0V50.38406827880512L261.3119724988146 41.65576102418208L259.7586296823139 33.075391180654336V24.27311522048364H269.3745614035088V60.0Z" fill="#2F6BFF"/><path d="M289.43373636794695 60.81365576102418Q286.40101944049314 60.81365576102418 283.47925557136085 60.0Q280.55749170222856 59.18634423897582 278.116524419156 57.74395448079659Q275.6755571360835 56.30156472261736 273.9003082029398 54.23044096728307L279.66986723565674 48.38691322901849Q281.5190848743481 50.45803698435277 283.9600521574206 51.493598862019915Q286.40101944049314 52.52916073968706 289.3597676623993 52.52916073968706Q291.7267662399242 52.52916073968706 292.9472498814605 51.86344238975818Q294.16773352299674 51.1977240398293 294.16773352299674 49.86628733997155Q294.16773352299674 48.38691322901849 292.8732811759128 47.57325746799431Q291.5788288288289 46.75960170697013 289.50770507349455 46.204836415362735Q287.4365813181603 45.65007112375533 285.18053579895684 44.94736842105263Q282.92449027975346 44.24466571834993 280.8533665244192 43.09815078236131Q278.7822427690849 41.95163584637269 277.487790422001 39.91749644381223Q276.19333807491705 37.88335704125178 276.19333807491705 34.62873399715505Q276.19333807491705 31.226173541963014 277.85763394973924 28.711237553342816Q279.5219298245614 26.196301564722617 282.6286154575629 24.79089615931721Q285.7353010905643 23.385490753911803 289.9515173067805 23.385490753911803Q294.38963963963965 23.385490753911803 297.9771218587008 24.938833570412516Q301.564604077762 26.49217638691323 303.9316026552869 29.59886201991465L298.0880749170223 35.44238975817923Q296.460763394974 33.445234708392604 294.4266239924135 32.55761024182077Q292.39248458985304 31.669985775248932 290.02548601232814 31.669985775248932Q287.8803935514462 31.669985775248932 286.73387861545757 32.33570412517781Q285.587363679469 33.001422475106686 285.587363679469 34.18492176386913Q285.587363679469 35.51635846372689 286.8818160265529 36.25604551920341Q288.17626837363684 36.99573257467994 290.2473921289711 37.550497866287344Q292.3185158843054 38.10526315789474 294.5745614035088 38.80796586059744Q296.8306069227122 39.51066856330014 298.8647463252727 40.76813655761024Q300.89888572783315 42.02560455192034 302.19333807491705 44.09672830725462Q303.487790422001 46.167852062588906 303.487790422001 49.42247510668563Q303.487790422001 54.67425320056899 299.7153864390707 57.74395448079659Q295.9429824561404 60.81365576102418 289.43373636794695 60.81365576102418Z" fill="#2F6BFF"/><path d="M333.2368658131817 60.0V39.51066856330014Q333.2368658131817 36.33001422475107 331.239710763395 34.33285917496444Q329.2425557136084 32.33570412517781 326.06190137505934 32.33570412517781Q323.990777619725 32.33570412517781 322.3634660976767 33.22332859174965Q320.7361545756283 34.11095305832148 319.8115457562826 35.738264580369844Q318.886936936937 37.3655761024182 318.886936936937 39.51066856330014L315.1145329540067 37.587482219061165Q315.1145329540067 33.37126600284495 316.8897818871503 30.2275960170697Q318.665030820294 27.083926031294453 321.8087008060693 25.30867709815078Q324.95237079184454 23.53342816500711 329.0206495969654 23.53342816500711Q333.08892840208637 23.53342816500711 336.2325983878616 25.30867709815078Q339.37626837363683 27.083926031294453 341.15151730678053 30.190611664295872Q342.9267662399242 33.29729729729729 342.9267662399242 37.3655761024182V60.0ZM309.19703651019444 60.0V6.52062588904694H318.886936936937V60.0Z" fill="#2F6BFF"/></svg></a>
+    <nav aria-label="Rodapé"><a href="#recursos">Recursos</a><a href="#planos">Planos</a><a href="#duvidas">Dúvidas</a><a href="/r/painel">Entrar no painel</a></nav>
+    <span>© <span id="ano">2026</span> Trackcash. Todos os direitos reservados.</span>
+  </div>
+</footer>
+
+<script>
+  // Links de checkout de cada plano: cole aqui o link da Cakto (ou outro checkout) de cada plano.
+  var LINKS_DOS_PLANOS = { start: "", pro: "", escala: "" };
+  document.querySelectorAll("[data-plano]").forEach(function (a) { var l = LINKS_DOS_PLANOS[a.dataset.plano]; if (l) a.href = l; });
+  document.getElementById("ano").textContent = new Date().getFullYear();
+  var topo = document.getElementById("topo");
+  addEventListener("scroll", function () { topo.classList.toggle("rolou", scrollY > 10); }, { passive: true });
+
+  // Animação de entrada das seções
+  var els = document.querySelectorAll(".aparece");
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("visivel"); io.unobserve(e.target); } }); }, { threshold: .12 });
+    els.forEach(function (el) { io.observe(el); });
+  } else els.forEach(function (el) { el.classList.add("visivel"); });
+
+  // Celular: hora atual e uma nova notificação de tempos em tempos
+  var hora = document.getElementById("hora"), pilha = document.getElementById("pilha");
+  function relogio() { var d = new Date(); hora.textContent = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
+  relogio(); setInterval(relogio, 30000);
+  var modelos = [["Venda aprovada no Pix!", "19,51"], ["Pix gerado!", "11,51"], ["Venda aprovada!", "97,00"], ["Venda aprovada no Pix!", "47,00"], ["Pix gerado!", "197,00"]], i = 0;
+  var icone = pilha.querySelector(".ic").innerHTML;
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(function () {
+    var m = modelos[i++ % modelos.length], n = document.createElement("div");
+    n.className = "n nova";
+    n.innerHTML = '<div class="ic">' + icone + '</div><div><b>' + m[0] + '</b><span>Sua comissão: R$ ' + m[1] + '</span></div><small>agora</small>';
+    var antigas = pilha.querySelectorAll(".n small"); if (antigas[0]) antigas[0].textContent = "há 1m";
+    pilha.insertBefore(n, pilha.firstChild);
+    while (pilha.children.length > 3) pilha.removeChild(pilha.lastChild);
+  }, 4000);
+</script>
+</body>
+</html>

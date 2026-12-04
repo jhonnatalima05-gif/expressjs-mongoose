@@ -1,3 +1,4 @@
+import path from "path";
 import "./lib/db";
 import express from "express";
 import crypto from "crypto";
@@ -30,9 +31,9 @@ function onlyDigits(value: string) {
   return (value || "").replace(/\D/g, "");
 }
 
-app.get("/", async (req, res) => {
-  res.json({ message: "Please visit /countries to view all the countries" });
-});
+// Página de vendas do Trackcash (imagens em /site)
+app.get("/", (_req, res) => res.sendFile(path.resolve("rastreio/web/site/index.html")));
+app.use("/site", express.static(path.resolve("rastreio/web/site"), { maxAge: "1d", index: false }));
 
 app.use("/countries", countryRoutes);
 app.use("/jarvis", jarvisRoutes);
