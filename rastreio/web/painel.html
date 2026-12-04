@@ -648,6 +648,144 @@
     main { padding-bottom: 80px; }
   }
 
+  /* ---------- Polimento visual (layout, formulários, estados) ---------- */
+  :focus-visible { outline: 2px solid rgba(91,135,255,.85); outline-offset: 2px; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offset: 0; }
+  .link, .link-btn { border-radius: 4px; }
+  .link-btn { font-weight: 500; }
+  ::selection { background: rgba(47,107,255,.35); }
+
+  /* Topo: marca e atalhos na 1ª linha, período na 2ª */
+  header.topo { gap: 0 16px; }
+  header.topo .titulo { flex: 1 1 auto; min-width: 0; }
+  header.topo .controles { display: contents; }
+  header.topo .grupo-topo { order: 1; margin-left: auto; gap: 6px; }
+  header.topo::after { content: ""; order: 2; flex-basis: 100%; height: 0; }
+  header.topo #periodos, header.topo .datas { order: 3; margin-top: 14px; }
+  header.topo #periodos { margin-right: 8px; }
+  .titulo p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .seletor { height: 34px; max-width: 220px; font-weight: 500; }
+  #seloPlano .selo { display: inline-flex; align-items: center; height: 24px; }
+  .btn-sino .contador { top: 1px; right: 0; box-shadow: 0 0 0 2px var(--fundo); }
+
+  /* Cabeçalhos de seção com descrição */
+  .cab { align-items: flex-start; }
+  .cab > small { padding-top: 2px; }
+  .cab .acoes-cab, .cab .segmentado, .cab .ferramentas, .cab .filtro-funil, .cab .legenda { align-self: center; }
+  .cab-tit { min-width: 0; }
+  .cab-tit h2 { margin: 0; }
+  .cab-tit p { margin: 3px 0 0; color: var(--suave); font-size: 12.5px; line-height: 1.45; }
+  .sub-sep { margin-top: 24px !important; padding-top: 20px; border-top: 1px solid var(--borda); }
+  .sub-h { font-size: 13px; }
+
+  /* Formulários: altura única, rótulos alinhados e seta própria nos selects */
+  .form-grid input, .form-grid select, .form-linha input, .form-linha select, .linha-produto input { height: 40px; }
+  .form-grid label { align-content: end; }
+  .form-grid label:has(#gIds) { align-content: start; }
+  .form-grid label > span { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; }
+  .form-grid label small, .form-linha label small { font-size: 11.5px; }
+  select.seletor, .form-grid select, .form-linha select, #tabClientes select {
+    -webkit-appearance: none; appearance: none; padding-right: 32px; cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2398A1B0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 10px center; background-size: 14px;
+  }
+  .form-grid select:disabled, .form-linha select:disabled { cursor: default; }
+  input::placeholder, textarea::placeholder { color: var(--apagado); opacity: 1; }
+  .form-grid input:hover:not(:disabled):not(:focus), .form-grid select:hover:not(:disabled):not(:focus), .form-linha input:hover:not(:disabled):not(:focus), .form-linha select:hover:not(:disabled):not(:focus) { border-color: #38414F; }
+  .form-linha .btn { height: 40px; padding-top: 0; padding-bottom: 0; }
+  .btn-auto, .btn-sec { min-height: 38px; }
+  .btn-mini { min-height: 32px; }
+  .acoes { margin-top: 4px; }
+  #conta .aba > h3:not(:first-child) { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--borda); }
+  #conta .aba > h3:first-child { margin-top: 20px; }
+  #conta .nota { margin-top: 6px; }
+  .abas { margin-top: 16px; }
+  .abas button { min-height: 32px; }
+
+  /* Tabelas: texto à esquerda, números à direita */
+  #tabWppRecentes th, #tabWppRecentes td, #tabEquipe th, #tabEquipe td { text-align: left; }
+  #tabEquipe td:last-child, #tabEquipe th:last-child { text-align: right; }
+  #tabela th:first-child, #tabela td:first-child { position: sticky; left: 0; z-index: 1; background: var(--painel); }
+  #tabela tbody tr:hover td:first-child { background: #13171F; }
+  #tabela tbody tr.selecionada td:first-child { background: #141A28; }
+  .rolagem { overscroll-behavior-x: contain; }
+
+  /* Diagnóstico e previsão */
+  .sugestao { padding: 14px 0; }
+  .sugestao > div:last-child { display: flex; justify-content: flex-end; }
+  .acao-tag { vertical-align: 1px; }
+  .diag-resumo { color: var(--texto); }
+  #previsao { container-type: inline-size; }
+  @container (max-width: 470px) {
+    .prev-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .prev-bloco + .prev-bloco { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--borda); }
+  }
+  .prev-bloco .linhas span { white-space: nowrap; }
+
+  /* Plataformas e Pix */
+  .plat-card { transition: border-color .15s; }
+  .plat-card:hover { border-color: var(--borda-forte); }
+  .plat-card .linhas { padding-top: 10px; border-top: 1px solid var(--borda); }
+  .pix-faixa > span b { font-weight: 600; }
+
+  /* Gavetas, chat e estados */
+  .gaveta { box-shadow: -24px 0 48px -24px rgba(0,0,0,.6); }
+  .gaveta-cab { align-items: flex-start; min-height: 64px; }
+  .gaveta-cab .cab-tit p { font-size: 12px; color: var(--apagado); }
+  .gaveta-cab .acoes-cab { padding-top: 2px; }
+  .fechar { display: grid; place-items: center; }
+  .fechar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .alerta .rodape .link-btn { padding: 4px 0; }
+  .estado-vazio { display: grid; justify-items: center; gap: 6px; padding: 40px 16px; text-align: center; color: var(--suave); }
+  .estado-vazio svg { width: 28px; height: 28px; color: var(--apagado); fill: none; margin-bottom: 4px; }
+  .estado-vazio b { color: var(--texto); font-weight: 600; font-size: 14px; }
+  .estado-vazio p { margin: 0; font-size: 13px; max-width: 320px; }
+  .bolha.a b { color: #fff; }
+  .bolha.pensando::after { content: ""; display: inline-block; width: 12px; height: 12px; margin-left: 8px; vertical-align: -2px; border-radius: 50%; border: 2px solid var(--borda-forte); border-top-color: var(--ciano); animation: girar .8s linear infinite; }
+  .form-chat textarea { height: 44px; line-height: 1.45; }
+  .form-chat .btn { height: 44px; }
+  .cota { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+  .chips-ia button { min-height: 32px; }
+  .carregando { display: flex; align-items: center; gap: 10px; }
+  .carregando::before { content: ""; flex: none; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--borda-forte); border-top-color: var(--ciano); animation: girar .8s linear infinite; }
+  .vazio-box { background: rgba(255,255,255,.012); line-height: 1.55; }
+  .upgrade-box { border-style: dashed; padding: 14px 16px; }
+  .upgrade-box p { color: var(--suave); }
+  .upgrade-box .link { font-weight: 600; }
+  .leitura-aviso { display: flex; gap: 8px; align-items: flex-start; }
+  .modal { backdrop-filter: blur(2px); }
+  .modal .card { box-shadow: 0 24px 60px -20px rgba(0,0,0,.8); border-color: var(--borda-forte); }
+  .modal #modalTexto p:first-child { color: var(--texto); }
+  .modal .acoes { gap: 10px; }
+  .fab-ia { box-shadow: 0 10px 28px -8px rgba(47,107,255,.55), 0 2px 6px rgba(0,0,0,.4); }
+  .projeto-item { padding: 11px 0; }
+  .ideia q { quotes: "“" "”"; }
+
+  @media (max-width: 760px) {
+    header.topo .titulo { flex-basis: 100%; }
+    header.topo .grupo-topo { flex-wrap: nowrap; width: 100%; justify-content: flex-end; margin-top: 12px; }
+    header.topo .grupo-topo .seletor:not(.oculto) { flex: 1 1 auto; min-width: 0; max-width: none; margin-right: auto; }
+    header.topo #periodos { width: 100%; margin-right: 0; margin-top: 12px; }
+    header.topo #periodos button { flex: 1 1 0; padding: 8px 4px; min-height: 36px; }
+    header.topo .datas { margin-top: 8px; }
+    .titulo { gap: 10px; }
+    .titulo p { white-space: normal; font-size: 12px; }
+    .btn-icone { width: 40px; height: 40px; }
+    .seletor { height: 40px; }
+    .vivo { display: none; }
+    .cab-tit p { font-size: 12px; }
+    .cab > small { display: none; }
+    .sugestao > div:last-child { justify-content: flex-start; }
+    .abas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .abas button { padding: 8px 4px; font-size: 12.5px; }
+    .form-chat textarea { font-size: 16px; }
+    .form-grid input, .form-grid select, .form-linha input, .form-linha select, .linha-produto input, .campo-copiar input { font-size: 16px; }
+    .link-btn { padding: 6px 0; }
+    .regra .botoes { gap: 18px; }
+    .gaveta-cab { padding: 14px 16px; }
+    .gaveta-corpo { padding: 14px 16px; }
+  }
+
 </style>
 </head>
 <body>
@@ -779,7 +917,7 @@
     <section class="duas" id="linhaDiag">
       <div class="card" id="diagnostico">
         <div class="cab">
-          <h2>Diagnóstico do <b>dia</b></h2>
+          <div class="cab-tit"><h2>Diagnóstico do <b>dia</b></h2><p>Resumo do dia feito pela IA, com ações que você aplica nos anúncios.</p></div>
           <div class="acoes-cab">
             <input type="date" id="diagDia" class="campo-mini" aria-label="Dia do diagnóstico" title="Dia (vazio = mais recente)">
             <button class="btn btn-sec btn-mini" id="diagGerar" data-edicao>Gerar agora</button>
@@ -788,7 +926,7 @@
         <div id="diagCorpo"><p class="carregando">Carregando…</p></div>
       </div>
       <div class="card" id="previsao">
-        <div class="cab"><h2>Previsão</h2><small id="prevQuando"></small></div>
+        <div class="cab"><div class="cab-tit"><h2>Previsão</h2><p>Onde o dia e o mês devem fechar no ritmo atual.</p></div><small id="prevQuando"></small></div>
         <div id="prevCorpo"><p class="carregando">Carregando…</p></div>
       </div>
     </section>
@@ -846,7 +984,7 @@
 
     <!-- Resultado por plataforma de anúncio + conversão do Pix -->
     <section class="card" id="plataformas">
-      <div class="cab"><h2>Resultado por <b>plataforma</b></h2><small>vendas atribuídas pela origem do clique</small></div>
+      <div class="cab"><div class="cab-tit"><h2>Resultado por <b>plataforma</b></h2><p>Vendas atribuídas à origem do clique em cada rede de anúncios.</p></div></div>
       <div class="plats" id="plats"></div>
       <div id="pixFaixa"></div>
     </section>
@@ -884,27 +1022,27 @@
 
     <!-- Criativos: fadiga e análise da IA -->
     <section class="card" id="criativos">
-      <div class="cab"><h2><b>Criativos</b></h2><small>últimos 14 dias</small></div>
+      <div class="cab"><div class="cab-tit"><h2><b>Criativos</b></h2><p>Anúncios que estão cansando e o que os vencedores têm em comum.</p></div><small>Últimos 14 dias</small></div>
       <div data-recurso="fadiga" data-plano="pro" data-msg="O detector de criativo cansado faz parte do plano Pro.">
         <h3 class="sub-h">Fadiga dos anúncios</h3>
-        <p class="nota" style="margin:0 0 10px">Compara CTR, frequência e CPA dos últimos 3 dias com os dias anteriores do mesmo anúncio.</p>
+        <p class="nota" style="margin:0 0 10px">Compara CTR, frequência e CPA dos últimos 3 dias com os dias anteriores de cada anúncio.</p>
         <div id="fadigaCorpo"><p class="carregando">Carregando…</p></div>
       </div>
       <div data-recurso="ia" data-plano="pro" data-msg="A análise de criativos com IA faz parte do plano Pro.">
-        <div class="cab cab-sub"><h3>Análise dos criativos com IA</h3><button class="btn btn-sec btn-mini" id="criGerar">Gerar nova análise</button></div>
+        <div class="cab cab-sub sub-sep"><h3>Análise dos criativos com IA</h3><button class="btn btn-sec btn-mini" id="criGerar">Gerar nova análise</button></div>
         <div id="criCorpo"><p class="carregando">Carregando…</p></div>
       </div>
     </section>
 
     <!-- Regras automáticas e histórico de ações -->
     <section class="card" id="regras">
-      <div class="cab"><h2>Regras <b>automáticas</b></h2><small>verificadas a cada 15 minutos</small></div>
+      <div class="cab"><div class="cab-tit"><h2>Regras <b>automáticas</b></h2><p>Avisam, pausam ou ajustam o orçamento quando uma métrica passa do limite.</p></div><small>Verificadas a cada 15 min</small></div>
       <div data-recurso="regras" data-plano="pro" data-msg="Regras automáticas (avisar e pausar anúncios) fazem parte do plano Pro.">
         <div id="regrasLista"><p class="carregando">Carregando…</p></div>
         <div class="acoes" style="margin-top:12px"><button class="btn btn-sec btn-mini" id="novaRegra" data-edicao>Nova regra</button></div>
         <form class="form-regra oculto" id="formRegra" novalidate>
           <div class="form-grid">
-            <label>Nome <small>(opcional)</small><input id="rgNome" maxlength="80" autocomplete="off" placeholder="Ex.: Corta CPA alto"></label>
+            <label><span>Nome <small>(opcional)</small></span><input id="rgNome" maxlength="80" autocomplete="off" placeholder="Ex.: Corta CPA alto"></label>
             <label>Aplicar em<select id="rgNivel"><option value="anuncio">Anúncio</option><option value="conjunto">Conjunto</option><option value="campanha">Campanha</option></select></label>
             <label>Métrica<select id="rgMetrica"><option value="cpa">CPA</option><option value="roas">ROAS</option><option value="gasto">Gasto</option><option value="vendas">Vendas</option><option value="lucro">Lucro</option><option value="ctr">CTR</option></select></label>
             <label>Condição<select id="rgOperador"><option value=">">maior que</option><option value=">=">maior ou igual a</option><option value="<">menor que</option><option value="<=">menor ou igual a</option></select></label>
@@ -919,13 +1057,13 @@
           <div class="acoes"><button class="btn btn-auto" type="submit" id="rgSalvar" data-edicao>Salvar regra</button><button class="btn btn-sec" type="button" id="rgCancelar">Cancelar</button><span id="rgMsg"></span></div>
         </form>
       </div>
-      <h3 class="sub-h" style="margin-top:24px">Histórico de ações nos anúncios</h3>
+      <h3 class="sub-h sub-sep">Histórico de ações nos anúncios</h3>
       <div class="rolagem"><table class="compacta" id="tabAcoes"></table></div>
     </section>
 
     <!-- Rastreio de vendas pelo WhatsApp -->
     <section class="card" id="whatsapp">
-      <div class="cab"><h2>Vendas pelo <b>WhatsApp</b></h2><small>últimos 7 dias</small></div>
+      <div class="cab"><div class="cab-tit"><h2>Vendas pelo <b>WhatsApp</b></h2><p>Rastreie conversas iniciadas pelo anúncio e as vendas fechadas nelas.</p></div><small>Últimos 7 dias</small></div>
       <div data-recurso="whatsapp" data-plano="pro" data-msg="O rastreio de vendas pelo WhatsApp faz parte do plano Pro.">
         <div class="mini-kpis" id="wppNums"></div>
         <div class="duas-iguais">
@@ -945,10 +1083,10 @@
           </div>
           <div>
             <h3 class="sub-h">Registrar venda fechada na conversa</h3>
-            <p class="nota" style="margin:0 0 10px">Para vendas pagas fora de uma plataforma integrada (Pix direto, link avulso). Com o código, a venda é atribuída à campanha do clique.</p>
+            <p class="nota" style="margin:0 0 10px">Para vendas pagas fora de uma plataforma integrada (Pix direto, link avulso). Com o código da conversa, a venda vai para a campanha do clique.</p>
             <form id="formVendaW" novalidate>
               <div class="form-grid">
-                <label>Código da conversa <small>(opcional)</small><input id="vwCodigo" autocomplete="off" placeholder="TCAB12CD" maxlength="12"></label>
+                <label><span>Código da conversa <small>(opcional)</small></span><input id="vwCodigo" autocomplete="off" placeholder="TCAB12CD" maxlength="12"></label>
                 <label>Valor (R$)<input id="vwValor" inputmode="decimal" autocomplete="off" placeholder="197,00"></label>
                 <label>Produto<input id="vwProduto" autocomplete="off" maxlength="200" placeholder="Venda pelo WhatsApp" list="listaProdutos"></label>
                 <label>Forma de pagamento<select id="vwMetodo"><option value="pix">Pix</option><option value="credit_card">Cartão</option><option value="boleto">Boleto</option></select></label>
@@ -957,7 +1095,7 @@
             </form>
           </div>
         </div>
-        <h3 class="sub-h" style="margin-top:22px">Por campanha</h3>
+        <h3 class="sub-h sub-sep">Por campanha</h3>
         <div class="rolagem"><table class="compacta" id="tabWppCamp"></table></div>
         <h3 class="sub-h" style="margin-top:22px">Conversas recentes</h3>
         <div class="rolagem"><table class="compacta" id="tabWppRecentes"></table></div>
@@ -1163,20 +1301,20 @@
 <div class="veu oculto" id="veu"></div>
 <aside class="gaveta" id="gavetaAlertas" role="dialog" aria-modal="true" aria-labelledby="tituloAlertas" aria-hidden="true">
   <div class="gaveta-cab">
-    <h2 id="tituloAlertas">Alertas</h2>
-    <div class="acoes-cab"><button class="link-btn" id="alertasLidos">Marcar todos como lidos</button><button class="fechar" data-fechar aria-label="Fechar">✕</button></div>
+    <div class="cab-tit"><h2 id="tituloAlertas">Alertas</h2><p>Verificados a cada 15 minutos.</p></div>
+    <div class="acoes-cab"><button class="link-btn" id="alertasLidos">Marcar todos como lidos</button><button class="fechar" data-fechar aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   </div>
   <div class="gaveta-corpo" id="listaAlertas"><p class="carregando">Carregando…</p></div>
 </aside>
 <aside class="gaveta" id="gavetaIA" role="dialog" aria-modal="true" aria-labelledby="tituloIA" aria-hidden="true">
   <div class="gaveta-cab">
-    <h2 id="tituloIA">Assistente Trackcash</h2>
-    <div class="acoes-cab"><button class="link-btn" id="iaLimpar">Nova conversa</button><button class="fechar" data-fechar aria-label="Fechar">✕</button></div>
+    <div class="cab-tit"><h2 id="tituloIA">Assistente Trackcash</h2><p>Responde com os números da sua conta.</p></div>
+    <div class="acoes-cab"><button class="link-btn" id="iaLimpar">Nova conversa</button><button class="fechar" data-fechar aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   </div>
   <div class="gaveta-corpo"><div class="chat" id="chatIA" aria-live="polite"></div></div>
   <div class="gaveta-pe" id="peIA">
     <form class="form-chat" id="formIA" novalidate>
-      <textarea id="iaPergunta" rows="1" maxlength="2000" placeholder="Pergunte sobre vendas, campanhas, anúncios…" aria-label="Pergunta"></textarea>
+      <textarea id="iaPergunta" rows="1" maxlength="2000" placeholder="Pergunte sobre suas vendas…" aria-label="Pergunta"></textarea>
       <button class="btn btn-auto" type="submit" id="iaEnviar">Enviar</button>
     </form>
     <div class="cota" id="iaCota"></div>
@@ -1335,6 +1473,7 @@
         var r = (4 + 16 * Math.sqrt(m.parte)) * Math.max(.7, zoom * .9);
         var h = 1 + .28 * Math.sqrt(m.parte) * p.v;       // "coluna" saindo do globo
         var tx = cx + (p.x - cx) * h - 0, ty = cy + (p.y - cy) * h - 46 * Math.sqrt(m.parte) * (1 - Math.abs(p.y - cy) / raio * .2);
+        if (!isFinite(tx + ty + r + p.x + p.y)) return;   // globo ainda sem tamanho (layout em curso)
         var c = cor(m.t);
         // pulso
         var fase = ((t / 1000 + idx * .37) % 2.2) / 2.2;
@@ -1445,7 +1584,8 @@
         var max = regioes.reduce(function (a, r) { return Math.max(a, r.faturamento); }, 0) || 1;
         var total = regioes.reduce(function (a, r) { return a + r.faturamento; }, 0) || 1;
         marcadores = regioes.map(function (r, i) {
-          return Object.assign({}, r, { parte: r.faturamento / max, parteReal: r.faturamento / total, t: Math.sqrt(r.faturamento / max), rank: i });
+          var f = Math.max(0, Number(r.faturamento) || 0);   // reembolso pode deixar a região negativa
+          return Object.assign({}, r, { parte: f / max, parteReal: f / total, t: Math.sqrt(f / max), rank: i });
         });
       },
       ping: function (lat, lon) { pings.push({ lat: lat, lon: lon, t0: performance.now() }); },
@@ -2158,7 +2298,7 @@
       return '<div class="alerta ' + nivel + (a.resolvidoEm ? " resolvido" : !a.lido ? " nao-lido" : "") + '"><b>' + esc(a.titulo) + "</b>" + (a.detalhe ? "<p>" + esc(a.detalhe) + "</p>" : "") +
         '<div class="rodape"><span>' + NIVEL_ALERTA[nivel] + " · " + quando(a.criadoEm) + (a.resolvidoEm ? " · resolvido" : "") + "</span>" +
         (a.resolvidoEm ? "" : '<button class="link-btn" data-resolver="' + esc(a.id) + '"' + (pode ? "" : SO_LEITURA) + ">Resolver</button>") + "</div></div>";
-    }).join("") : '<p class="vazio">Nenhum alerta. O Trackcash confere gasto sem venda, webhook, script, Pix e criativos a cada 15 minutos.</p>';
+    }).join("") : '<div class="estado-vazio"><svg aria-hidden="true"><use href="#i-sino"/></svg><b>Tudo em ordem</b><p>Nenhum alerta. O Trackcash confere gasto sem venda, webhook, script, Pix e criativos a cada 15 minutos.</p></div>';
   }
   $("btnAlertas").onclick = function () { abrirGaveta("gavetaAlertas"); carregarAlertas(); };
   $("alertasLidos").onclick = function () {
@@ -2544,6 +2684,8 @@
         renderChat(); return;
       }
       if (r.status === 401) return sair("Sua sessão expirou. Entre de novo.");
+      var resta2 = r.dados && r.dados.restantes;
+      if (resta2 != null) $("iaCota").textContent = N(resta2) + (resta2 === 1 ? " pergunta restante hoje." : " perguntas restantes hoje.");
       renderChat(minha + (r.status === 403 && r.dados.upgrade ? caixaUpgrade(r.dados.error, r.dados.upgrade) : '<div class="bolha a erro">' + esc(r.dados.error || "Não consegui responder agora.") + "</div>"));
       $("iaPergunta").value = texto;
     });
@@ -2682,13 +2824,11 @@
   // Equipe
   function renderEquipe(c) {
     var ms = c.membros || [], max = (c.recursos && c.recursos.membros) || 0;
-    if (c.projeto) {
-      $("eqNota").textContent = "A equipe pertence à assinatura principal. Troque para a conta principal no seletor do topo para convidar ou remover pessoas.";
-      $("formEquipe").classList.add("oculto"); $("tabEquipe").innerHTML = ""; return;
-    }
-    $("formEquipe").classList.remove("oculto");
-    $("eqNota").textContent = "Cada pessoa entra com o próprio e-mail e senha (" + ms.length + " de " + max + "). “Só leitura” vê os números, mas não muda configurações nem mexe nos anúncios.";
-    var pode = podeEditar(), euId = c.membro && c.membro.id;
+    $("formEquipe").classList.toggle("oculto", !!c.projeto);
+    $("eqNota").textContent = c.projeto
+      ? "A equipe é da assinatura principal e vale para todos os projetos. Para convidar ou remover pessoas, abra a conta principal no seletor do topo."
+      : "Cada pessoa entra com o próprio e-mail e senha (" + ms.length + " de " + max + "). “Só leitura” vê os números, mas não muda configurações nem mexe nos anúncios.";
+    var pode = podeEditar() && !c.projeto, euId = c.membro && c.membro.id;
     $("tabEquipe").innerHTML = ms.length ? "<thead><tr><th>Pessoa</th><th>Acesso</th><th>Situação</th><th></th></tr></thead><tbody>" + ms.map(function (m) {
       return '<tr><td class="nome"><b>' + esc(m.nome || m.email) + "</b><small>" + esc(m.nome ? m.email : "") + "</small></td><td>" + (m.papel === "admin" ? "Administrador" : "Só leitura") + "</td><td>" +
         (m.ativo ? '<span class="badge ok">Ativo</span>' : '<span class="badge cansando">Convite pendente</span>') + '</td><td><button class="link-btn perigo" data-remover-membro="' + esc(m.id) + '"' + (pode && m.id !== euId ? "" : " disabled") + ">Remover</button></td></tr>";
