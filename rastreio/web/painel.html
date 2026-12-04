@@ -221,8 +221,6 @@
   .funil-rolagem { overflow-x: auto; margin: 0 -18px; padding: 0 18px; scrollbar-width: thin; }
   .funil { position: relative; height: 270px; min-width: 680px; }
   .funil svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .funil .fluxo { stroke-dasharray: 2 14; animation: fluir 1.6s linear infinite; }
-  @keyframes fluir { to { stroke-dashoffset: -32; } }
   .funil .colunas { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .funil .col { position: relative; display: grid; grid-template-rows: 44px 1fr 52px; text-align: center; }
   .funil .col + .col::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 1px;
@@ -886,8 +884,7 @@
       '<path d="' + forma + '" fill="url(#fg)" opacity=".55" filter="url(#fb)"/>' +
       '<path d="' + forma + '" fill="url(#fg)" opacity=".92"/>' +
       '<path d="' + forma + '" fill="url(#fv)"/>' +
-      '<path d="' + cima + '" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.2" vector-effect="non-scaling-stroke"/>' +
-      '<line class="fluxo" x1="0" x2="' + W + '" y1="' + cy + '" y2="' + cy + '" stroke="rgba(255,255,255,.75)" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
+      '<path d="' + cima + '" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.2" vector-effect="non-scaling-stroke"/>' + '</svg>';
     var cols = etapas.map(function (e, i) {
       var v = e[2] || 0, pct = v / topo;
       var ant = i ? etapas[i - 1][2] || 0 : 0, taxa = i && ant ? v / ant : null;
