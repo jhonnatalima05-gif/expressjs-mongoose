@@ -55,6 +55,37 @@ Sem a variável do token, o aviso é aceito e o log mostra um alerta. Status e m
 
 Se uma plataforma mudar o formato do aviso, ajuste o tradutor dela em `plataformas.ts`: cada um tenta os caminhos conhecidos e, se não achar, procura o campo pelo nome em qualquer lugar do corpo.
 
+## Assinaturas (vender o Trackcash para outras pessoas)
+
+Cada cliente tem uma **conta** com os próprios dados: visitas, pedidos, gasto da Meta e Pixel. O dono do servidor
+continua entrando com o `JARVIS_API_TOKEN` e vê os dados dele, separados dos clientes.
+
+| Plano | Preço | O que libera |
+|---|---|---|
+| Essencial | R$ 57,90/mês | 1 conta de anúncios, todas as plataformas, painel (lucro, ROAS, CPA), notificações |
+| Pro | R$ 97,90/mês | até 5 contas de anúncios, globo de vendas, funil por campanha, compra no Pixel do cliente (CAPI) |
+
+Os limites ficam em `RECURSOS` (`src/rastreio/contas.ts`) e são aplicados no servidor.
+
+**Cobrança pela Cakto.** Crie dois produtos de assinatura mensal (Essencial e Pro) e um webhook só desses produtos
+apontando para `POST /assinatura/cakto`, marcando os eventos de compra aprovada, reembolso, chargeback e todos os
+`subscription_*`. Salve o segredo em `TRACKCASH_CAKTO_SECRET` e os ids em `TRACKCASH_PRODUTO_ESSENCIAL`/`TRACKCASH_PRODUTO_PRO`.
+
+| Evento da Cakto | Conta |
+|---|---|
+| `purchase_approved`, `subscription_created`, `subscription_renewed`, `subscription_late_recovered`, `subscription_resumed` | **ativa** (cria a conta e manda o convite por e-mail na primeira vez; troca o plano) |
+| `subscription_late`, `subscription_renewal_refused` | **atrasada**: painel bloqueado, dados continuam chegando |
+| `subscription_paused`, `subscription_canceled`, `refund`, `chargeback` | **cancelada**: painel bloqueado e coleta parada |
+
+Upgrade/downgrade é uma assinatura nova: atraso ou cancelamento da assinatura antiga não mexe na conta.
+
+**O que o cliente faz:** abre o link do e-mail, cria a senha em `/r/painel`, e em *Minha conta* cola o token da Meta e o
+id da conta de anúncios. O script (`/r/t.js?c=CHAVE`) e os webhooks (`/webhook/<plataforma>/CHAVE`) já aparecem com a
+chave dele em *Como instalar*. Sem e-mail configurado, o dono gera o link na seção *Clientes* do painel.
+
+> Para ler contas de anúncio de terceiros com um app só seu, a Meta exige Verificação da Empresa e Revisão do App
+> (`ads_read`). Até lá, cada cliente cola um token próprio (usuário do sistema do Gerenciador de Negócios dele).
+
 ## Métricas
 
 | Métrica | Conta |
@@ -69,5 +100,9 @@ Venda aprovada conta no dia em que foi paga; as demais, no dia em que foram cria
 
 ## API
 
-- `GET /r/api/resumo?de=AAAA-MM-DD&ate=AAAA-MM-DD&nivel=campanha|conjunto|anuncio` (header `x-jarvis-token`)
+- `GET /r/api/resumo?de=AAAA-MM-DD&ate=AAAA-MM-DD&nivel=campanha|conjunto|anuncio` (header `x-jarvis-token` do dono ou `Authorization: Bearer <sessão>` do cliente)
 - `POST /r/api/sincronizar` com `{ "de": "...", "ate": "..." }` — reimporta o gasto de um período (ex.: histórico).
+- `POST /r/api/login` `{ email, senha }`, `POST /r/api/senha` `{ convite, senha }`, `POST /r/api/esqueci` `{ email }`
+- `GET`/`PUT /r/api/conta` — dados do cliente (token da Meta, contas de anúncio, Pixel, tokens das plataformas, troca de senha)
+- `GET`/`POST /r/api/admin/contas`, `PUT /r/api/admin/contas/:id`, `POST /r/api/admin/contas/:id/convite` — só o dono
+- `POST /assinatura/cakto` — webhook de cobrança das assinaturas

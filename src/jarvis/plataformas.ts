@@ -437,11 +437,12 @@ export function variavelDoToken(p: Plataforma) {
 
 export function webhookAutentico(
   p: Exclude<Plataforma, "cakto">,
-  req: { headers: Record<string, any>; query: Record<string, any>; body: any; rawBody?: Buffer }
+  req: { headers: Record<string, any>; query: Record<string, any>; body: any; rawBody?: Buffer },
+  segredoInformado?: string | null // undefined = variável do servidor; ""/null = conta sem token (aceita)
 ): boolean {
-  const segredo = process.env[variavelDoToken(p)];
+  const segredo = segredoInformado === undefined ? process.env[variavelDoToken(p)] : segredoInformado;
   if (!segredo) {
-    if (!avisado.has(p)) {
+    if (segredoInformado === undefined && !avisado.has(p)) {
       console.warn(`⚠️ ${variavelDoToken(p)} não configurado: webhook da ${NOMES[p]} aceito sem validar a origem.`);
       avisado.add(p);
     }

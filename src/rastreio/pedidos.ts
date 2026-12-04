@@ -17,14 +17,15 @@ function numero(v: any): number | undefined {
 
 // Grava/atualiza o pedido no rastreio a partir de qualquer evento de venda.
 // Retorna a visita ligada ao pedido (se houver) para enriquecer o evento de compra da Meta.
-export async function registrarPedido(v: VendaNormalizada) {
+// contaId nulo = venda do dono do servidor; senão, do cliente Trackcash dono da chave do webhook.
+export async function registrarPedido(v: VendaNormalizada, contaId: string | null = null) {
   if (!v.orderId || v.evento === "checkout_abandonment") return null;
   const raw = v.raw || {};
   // O que o tradutor da plataforma já achou vale mais que a busca genérica no payload.
   const origem = { ...extrairOrigem(raw), ...(v.origem || {}) };
 
   // O sck é o id do visitante que o script colocou no link do checkout: completa o que faltar.
-  const visita = origem.sck ? await VisitaModel.findOne({ vid: origem.sck }).lean() : null;
+  const visita = origem.sck ? await VisitaModel.findOne({ vid: origem.sck, contaId }).lean() : null;
   if (visita) {
     for (const k of ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "fbc", "fbp"] as const) {
       if (!origem[k] && (visita as any)[k]) origem[k] = (visita as any)[k];
@@ -32,7 +33,7 @@ export async function registrarPedido(v: VendaNormalizada) {
   }
 
   const status = statusDoPedido(v.status, v.evento);
-  const existente = await PedidoModel.findOne({ pedidoId: v.orderId }).lean();
+  const existente = await PedidoModel.findOne({ pedidoId: v.orderId, contaId }).lean();
   const trocar = podeTrocarStatus(existente?.status ?? undefined, status);
 
   const campos: Record<string, any> = {
@@ -58,6 +59,6 @@ export async function registrarPedido(v: VendaNormalizada) {
     Object.assign(campos, origem, destrinchar(origem));
   }
 
-  await PedidoModel.updateOne({ pedidoId: v.orderId }, { $set: campos }, { upsert: true });
-  return { origem, visita };
+  await PedidoModel.updateOne({ pedidoId: v.orderId, contaId }, { $set: campos }, { upsert: true });
+  return { origem, visita, jaAprovado: existente?.status === "aprovado" };
 }

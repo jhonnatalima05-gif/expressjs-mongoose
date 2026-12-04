@@ -13,6 +13,9 @@ import { classificarTransacao, registrarPagamento, registrarPixExpirado, registr
 import rastreioRoutes from "./rastreio/routes";
 import { registrarPedido } from "./rastreio/pedidos";
 import { iniciarSincronizacaoGastos } from "./rastreio/meta-gastos";
+import { migrarIndices } from "./rastreio/models";
+import { Conta, ContaModel, contaDaChave, RECURSOS } from "./rastreio/contas";
+import { webhookAssinatura } from "./rastreio/assinaturas";
 import { caktoAutentico, ehCakto, normalizarWebhook, resumoParaLog, VendaNormalizada } from "./jarvis/webhook-vendas";
 import { detectarPlataforma, NOMES, Plataforma, PLATAFORMAS, webhookAutentico } from "./jarvis/plataformas";
 
@@ -53,11 +56,21 @@ async function receberWebhook(req: express.Request, res: express.Response) {
     }
     const plataforma = informada || detectarPlataforma(body);
 
+    // /webhook/:plataforma/:chave = venda de um cliente Trackcash (a chave identifica a conta).
+    let conta: Conta | null = null;
+    if (req.params.chave) {
+      conta = await contaDaChave(req.params.chave.toLowerCase());
+      if (!conta) return res.status(404).json({ ok: false, error: "conta_desconhecida" });
+      if (conta.status === "cancelada") return res.json({ ok: true, ignorado: "assinatura_cancelada" });
+    }
+    // Cliente: token que ele salvou em "Minha conta" (sem token, a chave secreta do endereço basta).
+    const segredo = conta ? (plataforma ? conta.tokens?.[plataforma] || null : null) : undefined;
+
     const autentico =
       plataforma === "cakto" || (!plataforma && ehCakto(body))
-        ? caktoAutentico((req as any).rawBody, req.headers, body)
+        ? caktoAutentico((req as any).rawBody, req.headers, body, segredo)
         : plataforma
-          ? webhookAutentico(plataforma, { headers: req.headers, query: req.query as any, body, rawBody: (req as any).rawBody })
+          ? webhookAutentico(plataforma, { headers: req.headers, query: req.query as any, body, rawBody: (req as any).rawBody }, segredo)
           : true;
     if (!autentico) {
       console.warn(`⚠️ Webhook ${plataforma ? NOMES[plataforma] : ""} com token/assinatura inválido recusado.`);
@@ -65,7 +78,9 @@ async function receberWebhook(req: express.Request, res: express.Response) {
     }
 
     const resultados = [];
-    for (const venda of normalizarWebhook(body, plataforma)) resultados.push(await processarVenda(venda));
+    for (const venda of normalizarWebhook(body, plataforma)) {
+      resultados.push(conta ? await processarVendaCliente(venda, conta) : await processarVenda(venda));
+    }
     const falhouMeta = resultados.some((r: any) => r.meta_error);
     return res.status(falhouMeta ? 500 : 200).json({ ok: !falhouMeta, plataforma: plataforma || "generica", resultados });
   } catch (error: any) {
@@ -78,6 +93,34 @@ async function receberWebhook(req: express.Request, res: express.Response) {
 }
 app.post("/webhook", receberWebhook);
 app.post("/webhook/:plataforma", receberWebhook);
+app.post("/webhook/:plataforma/:chave", receberWebhook);
+
+// Cobrança das assinaturas do Trackcash (Cakto).
+app.post("/assinatura/cakto", webhookAssinatura);
+
+// Venda de um cliente Trackcash: só o rastreio e, no plano Pro, a compra no Pixel dele.
+// (A recuperação de Pix e os alertas do JARVIS são só do dono do servidor.)
+async function processarVendaCliente(v: VendaNormalizada, conta: Conta) {
+  const contaId = String(conta._id);
+  const rastreio = await registrarPedido(v, contaId).catch((err) => {
+    console.error(`❌ Rastreio (conta ${contaId}) não registrou o pedido:`, err);
+    return null;
+  });
+  const aprovada = classificarTransacao(v.status.toLowerCase(), v.metodo) === "aprovada";
+  const capi = RECURSOS[conta.plano as "essencial" | "pro"]?.capi;
+  const pixel = conta.meta?.pixelId;
+  const tokenCapi = conta.meta?.capiToken || conta.meta?.accessToken;
+  if (!aprovada || !capi || !pixel || !tokenCapi || rastreio?.jaAprovado) {
+    return { ok: true, registrado: Boolean(rastreio), evento: v.evento };
+  }
+  const envio = await enviarCompraMeta(v, rastreio, pixel, tokenCapi).catch((err) => ({ ok: false, json: { error: err.message } }));
+  await ContaModel.updateOne(
+    { _id: conta._id },
+    { $set: { "meta.ultimoErroCapi": envio.ok ? "" : JSON.stringify(envio.json).slice(0, 300) } }
+  ).catch(() => undefined);
+  // Erro da Meta do cliente não volta como 500: a plataforma reenviaria sem resolver nada.
+  return { ok: true, registrado: Boolean(rastreio), sent_to_meta: envio.ok };
+}
 
 async function processarVenda(v: VendaNormalizada) {
   console.log("🔥 WEBHOOK RECEBIDO:", JSON.stringify(resumoParaLog(v)));
@@ -129,7 +172,30 @@ async function processarVenda(v: VendaNormalizada) {
     return { ok: true, skipped: true, reason: "status_not_purchase", status: v.status, payment_method: v.metodo };
   }
 
-  // Evento de compra para a Meta (API de Conversões).
+  const { ok: metaOk, json: metaJson } = await enviarCompraMeta(v, rastreio, process.env.META_PIXEL_ID || "", process.env.META_ACCESS_TOKEN || "");
+
+  if (!metaOk) {
+    await alertar({
+      chave: "meta-capi-erro",
+      nivel: "critico",
+      area: "rastreamento",
+      titulo: "Evento de compra NÃO chegou na Meta (CAPI)",
+      detalhe: JSON.stringify(metaJson).slice(0, 500),
+    }).catch(() => undefined);
+    return { ok: false, meta_error: metaJson };
+  }
+  return { ok: true, sent_to_meta: true, meta: metaJson };
+}
+
+// Evento de compra para a Meta (API de Conversões).
+async function enviarCompraMeta(
+  v: VendaNormalizada,
+  rastreio: Awaited<ReturnType<typeof registrarPedido>>,
+  pixelId: string,
+  token: string
+) {
+  const telefone = normalizarTelefone(v.cliente.telefone) || undefined;
+  const email = v.cliente.email ? String(v.cliente.email).toLowerCase().trim() : undefined;
   const nome = String(v.cliente.nome || "").trim();
   const payload = {
     data: [
@@ -161,7 +227,7 @@ async function processarVenda(v: VendaNormalizada) {
     ],
   };
 
-  const url = `https://graph.facebook.com/v25.0/${process.env.META_PIXEL_ID}/events?access_token=${process.env.META_ACCESS_TOKEN}`;
+  const url = `https://graph.facebook.com/v25.0/${pixelId}/events?access_token=${encodeURIComponent(token)}`;
   const metaResp = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -169,23 +235,12 @@ async function processarVenda(v: VendaNormalizada) {
   });
   const metaJson = await metaResp.json();
   console.log("📤 RESPOSTA META:", JSON.stringify(metaJson));
-
-  if (!metaResp.ok) {
-    await alertar({
-      chave: "meta-capi-erro",
-      nivel: "critico",
-      area: "rastreamento",
-      titulo: "Evento de compra NÃO chegou na Meta (CAPI)",
-      detalhe: JSON.stringify(metaJson).slice(0, 500),
-    }).catch(() => undefined);
-    return { ok: false, meta_error: metaJson };
-  }
-  return { ok: true, sent_to_meta: true, meta: metaJson };
+  return { ok: metaResp.ok, json: metaJson };
 }
 
 app.listen(port, () => {
   console.log(`Example app listening at http://localhost:${port}`);
-  iniciarSincronizacaoGastos();
+  migrarIndices().then(iniciarSincronizacaoGastos);
   iniciarAgendador()
     .then(() => (process.env.ANTHROPIC_API_KEY ? iniciarBotTelegram() : undefined))
     .catch((err) => console.error("❌ Falha ao iniciar o JARVIS:", err));

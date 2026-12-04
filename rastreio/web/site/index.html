@@ -152,7 +152,8 @@
   .passo code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; color: #A5F3FC; background: rgba(5,8,15,.6); padding: 2px 6px; border-radius: 6px; }
 
   /* Planos */
-  .planos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 56px; align-items: stretch; }
+  .planos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 56px; align-items: stretch; max-width: 860px; margin-left: auto; margin-right: auto; }
+  .preco .cent { font-size: 24px; letter-spacing: -.01em; }
   .plano { padding: 32px 28px; border-radius: 22px; background: var(--cartao); box-shadow: inset 0 0 0 1px var(--borda); display: flex; flex-direction: column; position: relative; }
   .plano.top { background: linear-gradient(180deg, rgba(47,107,255,.22), rgba(14,26,68,.7) 55%); box-shadow: inset 0 0 0 1.5px rgba(47,107,255,.7), 0 40px 90px -35px rgba(47,107,255,.8); }
   .plano .tag { position: absolute; top: -13px; left: 50%; transform: translateX(-50%); background: var(--azul); color: #fff; font-size: 12.5px; font-weight: 600; padding: 5px 12px; border-radius: 999px; white-space: nowrap; }
@@ -434,43 +435,33 @@
       <div class="centro aparece">
         <div class="rotulo">Planos</div>
         <h2>Comece hoje. <em>Pague pelo que vende.</em></h2>
-        <p class="sub">Teste grátis por 7 dias em qualquer plano.</p>
+        <p class="sub">Sem fidelidade e sem taxa por venda. Cancele quando quiser.</p>
       </div>
       <div class="planos">
         <div class="plano aparece">
-          <h3>Start</h3><div class="para">Para quem está começando a anunciar</div>
-          <div class="preco"><sup>R$</sup>97<small> /mês</small></div>
+          <h3>Essencial</h3><div class="para">Para quem está começando a anunciar</div>
+          <div class="preco"><sup>R$</sup>57<span class="cent">,90</span><small> /mês</small></div>
           <ul>
-            <li><svg><use href="#ok"/></svg>Até 300 vendas por mês</li>
-            <li><svg><use href="#ok"/></svg>1 conta de anúncios</li>
-            <li><svg><use href="#ok"/></svg>Painel com lucro, ROAS e CPA</li>
+            <li><svg><use href="#ok"/></svg>1 conta de anúncios da Meta</li>
+            <li><svg><use href="#ok"/></svg>Todas as plataformas de venda</li>
+            <li><svg><use href="#ok"/></svg>Painel com lucro, ROAS e CPA por campanha</li>
             <li><svg><use href="#ok"/></svg>Notificação de vendas</li>
+            <li><svg><use href="#ok"/></svg>Suporte por e-mail</li>
           </ul>
-          <a class="btn btn-sec" href="#planos" data-plano="start">Começar teste grátis</a>
+          <a class="btn btn-sec" href="#planos" data-plano="essencial">Assinar o Essencial</a>
         </div>
         <div class="plano top aparece">
           <span class="tag">Mais escolhido</span>
           <h3>Pro</h3><div class="para">Para quem já escala todos os dias</div>
-          <div class="preco"><sup>R$</sup>197<small> /mês</small></div>
+          <div class="preco"><sup>R$</sup>97<span class="cent">,90</span><small> /mês</small></div>
           <ul>
-            <li><svg><use href="#ok"/></svg>Até 2.000 vendas por mês</li>
-            <li><svg><use href="#ok"/></svg>3 contas de anúncios</li>
-            <li><svg><use href="#ok"/></svg>Tudo do Start</li>
-            <li><svg><use href="#ok"/></svg>Mapa de vendas e funil por campanha</li>
-            <li><svg><use href="#ok"/></svg>Envio de vendas para o Pixel (API de Conversões)</li>
+            <li><svg><use href="#ok"/></svg>Até 5 contas de anúncios da Meta</li>
+            <li><svg><use href="#ok"/></svg>Tudo do Essencial</li>
+            <li><svg><use href="#ok"/></svg>Globo de vendas e funil por campanha, conjunto e anúncio</li>
+            <li><svg><use href="#ok"/></svg>Envio das vendas para o seu Pixel (API de Conversões)</li>
+            <li><svg><use href="#ok"/></svg>Suporte no WhatsApp</li>
           </ul>
-          <a class="btn btn-pri" href="#planos" data-plano="pro">Começar teste grátis</a>
-        </div>
-        <div class="plano aparece">
-          <h3>Escala</h3><div class="para">Para operações e agências</div>
-          <div class="preco"><sup>R$</sup>397<small> /mês</small></div>
-          <ul>
-            <li><svg><use href="#ok"/></svg>Vendas ilimitadas</li>
-            <li><svg><use href="#ok"/></svg>Contas de anúncios ilimitadas</li>
-            <li><svg><use href="#ok"/></svg>Tudo do Pro</li>
-            <li><svg><use href="#ok"/></svg>Suporte prioritário no WhatsApp</li>
-          </ul>
-          <a class="btn btn-sec" href="#planos" data-plano="escala">Começar teste grátis</a>
+          <a class="btn btn-pri" href="#planos" data-plano="pro">Assinar o Pro</a>
         </div>
       </div>
     </div>
@@ -486,8 +477,8 @@
         <details class="aparece"><summary>Preciso saber programar?</summary><p>Não. Você só cola uma linha de código na sua página de vendas (como faz com o Pixel) e configura o webhook na sua plataforma de vendas. A gente te mostra o passo a passo dentro do painel.</p></details>
         <details class="aparece"><summary>Quais plataformas funcionam?</summary><p>Anúncios na Meta (Facebook e Instagram) e vendas pela Hotmart, Kiwify, Eduzz, Monetizze, Braip, Perfect Pay, Ticto e Cakto, no Pix, cartão e boleto.</p></details>
         <details class="aparece"><summary>Por que os números são diferentes do Gerenciador de Anúncios?</summary><p>O Gerenciador estima as conversões pelo Pixel, que perde vendas por bloqueio de cookies, iOS e pagamentos feitos mais tarde. O Trackcash usa a venda que vem do seu checkout, então mostra o que realmente entrou.</p></details>
-        <details class="aparece"><summary>O Trackcash melhora as minhas campanhas?</summary><p>Sim. Além de mostrar o que vende, ele envia as vendas de volta para a Meta pela API de Conversões, com os dados do clique. Isso ajuda o algoritmo a encontrar mais compradores.</p></details>
-        <details class="aparece"><summary>Posso cancelar quando quiser?</summary><p>Pode. Não tem fidelidade: você cancela a qualquer momento e não é cobrado no mês seguinte.</p></details>
+        <details class="aparece"><summary>O Trackcash melhora as minhas campanhas?</summary><p>Sim. Além de mostrar o que vende, ele envia as vendas de volta para a Meta pela API de Conversões, com os dados do clique. Isso ajuda o algoritmo a encontrar mais compradores (plano Pro).</p></details>
+        <details class="aparece"><summary>Posso cancelar quando quiser?</summary><p>Pode. Não tem fidelidade: você cancela a qualquer momento e não é cobrado no mês seguinte. Também dá para trocar de plano quando quiser.</p></details>
       </div>
     </div>
   </section>
@@ -504,7 +495,7 @@
 </g></svg></div>
       <h2>Pare de adivinhar. <br>Comece a <em style="color:#fff;text-decoration:underline;text-decoration-color:rgba(255,255,255,.4);text-underline-offset:6px">rastrear</em>.</h2>
       <p class="sub">Em 5 minutos você descobre quais anúncios dão lucro e quais estão queimando o seu dinheiro.</p>
-      <a class="btn btn-pri" href="#planos">Começar meu teste grátis <svg><use href="#seta"/></svg></a>
+      <a class="btn btn-pri" href="#planos">Ver os planos <svg><use href="#seta"/></svg></a>
     </div>
   </div>
 </main>
@@ -524,7 +515,7 @@
 
 <script>
   // Links de checkout de cada plano: cole aqui o link da Cakto (ou outro checkout) de cada plano.
-  var LINKS_DOS_PLANOS = { start: "", pro: "", escala: "" };
+  var LINKS_DOS_PLANOS = { essencial: "", pro: "" };
   document.querySelectorAll("[data-plano]").forEach(function (a) { var l = LINKS_DOS_PLANOS[a.dataset.plano]; if (l) a.href = l; });
   document.getElementById("ano").textContent = new Date().getFullYear();
   var topo = document.getElementById("topo");

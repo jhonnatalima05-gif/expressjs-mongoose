@@ -46,7 +46,8 @@ function linhaVazia(chave: string, nome: string, id?: string): Linha {
   return { chave, id, nome, gasto: 0, impressoes: 0, cliques: 0, cliquesLink: 0, visualizacoes: 0, iniciadas: 0, checkouts: 0, vendas: 0, faturamento: 0, liquido: 0, pendentes: 0, valorPendente: 0 };
 }
 
-export async function resumo(de: string, ate: string, nivel: Nivel = "campanha") {
+// contaId nulo = dados do dono do servidor; senão, só os dados daquele cliente.
+export async function resumo(de: string, ate: string, nivel: Nivel = "campanha", contaId: string | null = null) {
   const impostoPct = num("RASTREIO_IMPOSTO_PCT", 0) / 100;
   const taxaPadraoPct = num("RASTREIO_TAXA_GATEWAY_PCT", 0) / 100; // quando o gateway não informa a taxa
   const custoPorVenda = num("RASTREIO_CUSTO_POR_VENDA", 0); // ex.: entrega física, comissão fixa
@@ -55,13 +56,13 @@ export async function resumo(de: string, ate: string, nivel: Nivel = "campanha")
   const fim = new Date(new Date(`${ate}T00:00:00${OFFSET}`).getTime() + 86_400_000);
 
   const [pedidosBrutos, gastos, visitas] = await Promise.all([
-    PedidoModel.find({ $or: [{ criadoEm: { $gte: inicio, $lt: fim } }, { pagoEm: { $gte: inicio, $lt: fim } }] })
+    PedidoModel.find({ contaId, $or: [{ criadoEm: { $gte: inicio, $lt: fim } }, { pagoEm: { $gte: inicio, $lt: fim } }] })
       .select("-__v")
       .lean(),
-    GastoModel.find({ data: { $gte: de, $lte: ate } }).lean(),
+    GastoModel.find({ contaId, data: { $gte: de, $lte: ate } }).lean(),
     // Visitas registradas pelo script (usadas no funil quando a Meta não informa).
     VisitaModel.aggregate([
-      { $match: { createdAt: { $gte: inicio, $lt: fim } } },
+      { $match: { contaId, createdAt: { $gte: inicio, $lt: fim } } },
       { $group: { _id: null, visitas: { $sum: 1 }, checkouts: { $sum: { $cond: [{ $gt: ["$cliquesCheckout", 0] }, 1, 0] } } } },
     ]).catch(() => []),
   ]);

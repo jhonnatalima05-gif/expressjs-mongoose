@@ -282,6 +282,41 @@
   .aviso { border-color: rgba(251,191,36,.35); color: #fde68a; font-size: 13px; padding: 12px 16px; }
 
   /* ---------- Responsivo ---------- */
+  /* ---------- Contas ---------- */
+  #login form { margin: 0; }
+  #login select { width: 100%; }
+  .links-login { display: flex; justify-content: space-between; margin-top: 14px; font-size: 13px; }
+  .links-login a, .link { color: var(--ciano); text-decoration: none; cursor: pointer; }
+  .links-login a:hover, .link:hover { text-decoration: underline; }
+  .btn-auto { width: auto; padding: 10px 20px; text-decoration: none; display: inline-block; text-align: center; }
+  .btn-sec { width: auto; padding: 9px 16px; background: rgba(34,211,238,.12); color: var(--ciano); box-shadow: none; }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px 16px; margin: 8px 0 12px; }
+  .form-grid label, .form-linha label { display: grid; gap: 6px; font-size: 12.5px; color: var(--suave); }
+  .form-grid label small { color: var(--apagado); }
+  .campo, .form-grid input, .form-linha input, .form-linha select, #tabClientes select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--borda-forte); background: rgba(5,8,15,.7); color: var(--texto); font: inherit; font-size: 13.5px; }
+  .form-linha { display: grid; grid-template-columns: 2fr 1.5fr 1fr auto; gap: 10px; align-items: end; margin-bottom: 10px; }
+  #conta h3 { font: 600 13px var(--num); letter-spacing: .06em; text-transform: uppercase; color: var(--suave); margin: 22px 0 4px; }
+  .acoes { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .msg-ok { color: #34d399; font-size: 13px; }
+  .msg-erro { color: var(--vermelho); font-size: 13px; }
+  .selo { display: inline-block; padding: 3px 10px; border-radius: 999px; font: 600 11.5px var(--num); letter-spacing: .04em; text-transform: uppercase; background: rgba(47,107,255,.16); color: #9db8ff; }
+  .selo.pro { background: linear-gradient(135deg, rgba(34,211,238,.2), rgba(47,107,255,.28)); color: #a5f3fc; }
+  .selo.atrasada { background: rgba(251,191,36,.16); color: #fde68a; }
+  .selo.cancelada { background: rgba(248,113,113,.16); color: #fca5a5; }
+  .upsell { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; border-color: rgba(34,211,238,.3);
+    background: radial-gradient(120% 140% at 0% 0%, rgba(47,107,255,.18), transparent 60%), var(--fundo-card, rgba(10,16,30,.72)); }
+  .upsell h2 { margin: 0 0 4px; font: 600 17px var(--num); }
+  .upsell p { margin: 0; color: var(--suave); font-size: 13.5px; max-width: 620px; }
+  main.bloqueado > :not(.topo):not(#bloqueio):not(#conta) { display: none !important; }
+  #bloqueio h2 { margin: 0 0 6px; font: 600 17px var(--num); color: #fde68a; }
+  #bloqueio p { margin: 0; }
+  #notif.ligado { background: rgba(52,211,153,.16); color: #34d399; }
+  @media (max-width: 760px) {
+    .form-linha { grid-template-columns: 1fr; }
+    .datas { display: flex; width: 100%; max-width: 100%; box-sizing: border-box; }
+    .datas input { min-width: 0; flex: 1 1 0; width: 0; }
+    .datas .btn-icone { flex: none; }
+  }
   @media (max-width: 1280px) { .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 1100px) { .heroi, .duas { grid-template-columns: minmax(0, 1fr); } .lado { grid-template-rows: none; grid-template-columns: 1fr 1fr; } }
   @media (max-width: 900px) { .tres { grid-template-columns: minmax(0, 1fr); } }
@@ -316,6 +351,9 @@
     <symbol id="i-alvo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></symbol>
     <symbol id="i-funil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></symbol>
     <symbol id="i-lista" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></symbol>
+    <symbol id="i-usuario" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-grupo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></symbol>
+    <symbol id="i-sino" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
     <symbol id="i-codigo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></symbol>
     <symbol id="i-sair" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/></symbol>
     <symbol id="i-atualizar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></symbol>
@@ -337,11 +375,17 @@
   <rect x="6" y="41" width="7" height="15" rx="2.6" fill="#2F6BFF"/>
   <rect x="15.5" y="30" width="7" height="26" rx="2.6" fill="#2F6BFF"/>
 </g><path d="M51.8246325272641 60.0V24.27311522048364H61.51453295400663V60.0ZM61.51453295400663 40.250355618776666 57.74212897107634 37.73541963015647Q58.407847321005214 31.15220483641536 61.5885016595543 27.342816500711237Q64.76915599810337 23.53342816500711 70.76062114746325 23.53342816500711Q73.3495258416311 23.53342816500711 75.42064959696539 24.38406827880512Q77.49177335229967 25.23470839260313 79.19305357989569 27.157894736842103L73.12761972498814 34.11095305832148Q72.31396396396396 33.22332859174964 71.16744902797534 32.779516358463724Q70.02093409198672 32.33570412517781 68.54155998103366 32.33570412517781Q65.43487434803224 32.33570412517781 63.47470365101944 34.29587482219061Q61.51453295400663 36.25604551920341 61.51453295400663 40.250355618776666Z" fill="currentColor"/><path d="M98.06872925557136 60.73968705547653Q93.18679468942626 60.73968705547653 89.26645329540065 58.298719772403985Q85.34611190137505 55.85775248933144 83.12705073494547 51.64153627311522Q80.90798956851589 47.425320056899004 80.90798956851589 42.17354196301565Q80.90798956851589 36.847795163584635 83.12705073494547 32.63157894736842Q85.34611190137505 28.415362731152204 89.26645329540065 25.974395448079655Q93.18679468942626 23.53342816500711 98.06872925557136 23.53342816500711Q101.91510194404931 23.53342816500711 104.94781887150307 25.086770981507822Q107.98053579895685 26.640113798008535 109.79276908487435 29.413940256045517Q111.60500237079185 32.1877667140825 111.75293978188715 35.66429587482219V48.534850640113795Q111.60500237079185 52.08534850640114 109.79276908487435 54.8221906116643Q107.98053579895685 57.559032716927454 104.94781887150307 59.14935988620199Q101.91510194404931 60.73968705547653 98.06872925557136 60.73968705547653ZM99.84397818871503 51.78947368421053Q103.91225699383594 51.78947368421053 106.42719298245615 49.0896159317212Q108.94212897107634 46.38975817923186 108.94212897107634 42.099573257467995Q108.94212897107634 39.28876244665719 107.79561403508772 37.106685633001426Q106.6490990990991 34.924608819345664 104.61495969653865 33.70412517780939Q102.58082029397819 32.48364153627311 99.84397818871503 32.48364153627311Q97.18110478899953 32.48364153627311 95.14696538643908 33.70412517780939Q93.11282598387862 34.924608819345664 91.96631104789 37.106685633001426Q90.81979611190138 39.28876244665719 90.81979611190138 42.099573257467995Q90.81979611190138 44.98435277382646 91.96631104789 47.16642958748222Q93.11282598387862 49.34850640113798 95.14696538643908 50.56899004267426Q97.18110478899953 51.78947368421053 99.84397818871503 51.78947368421053ZM108.42434803224278 60.0V50.38406827880512L109.97769084874348 41.65576102418208L108.42434803224278 33.075391180654336V24.27311522048364H118.04027975343766V60.0Z" fill="currentColor"/><path d="M142.68551446183025 60.73968705547653Q137.21183025130395 60.73968705547653 132.8476766239924 58.298719772403985Q128.4835229966809 55.85775248933144 125.9685870080607 51.64153627311522Q123.4536510194405 47.425320056899004 123.4536510194405 42.17354196301565Q123.4536510194405 36.847795163584635 125.9685870080607 32.63157894736842Q128.4835229966809 28.415362731152204 132.88466097676627 25.937411095305833Q137.2857989568516 23.45945945945946 142.68551446183025 23.45945945945946Q146.90173067804648 23.45945945945946 150.45222854433382 25.01280227596017Q154.00272641062116 26.56614509246088 156.591631104789 29.450924608819346L150.37825983878616 35.738264580369844Q148.97285443338075 34.18492176386913 147.01268373636793 33.37126600284495Q145.05251303935515 32.55761024182077 142.68551446183025 32.55761024182077Q140.02264106211476 32.55761024182077 137.91453295400663 33.778093883357045Q135.80642484589853 34.998577524893314 134.58594120436226 37.10668563300142Q133.365457562826 39.21479374110953 133.365457562826 42.099573257467995Q133.365457562826 44.9103840682788 134.58594120436226 47.092460881934564Q135.80642484589853 49.274537695590325 137.91453295400663 50.4950213371266Q140.02264106211476 51.71550497866287 142.68551446183025 51.71550497866287Q145.1264817449028 51.71550497866287 147.0866524419156 50.86486486486486Q149.0468231389284 50.014224751066855 150.45222854433382 48.38691322901849L156.73956851588432 54.67425320056899Q154.00272641062116 57.633001422475104 150.45222854433382 59.18634423897582Q146.90173067804648 60.73968705547653 142.68551446183025 60.73968705547653Z" fill="currentColor"/><path d="M184.19561403508774 60.0 170.36346609767665 41.58179231863443 184.1216453295401 24.27311522048364H195.2909198672357L179.16574205784735 43.80085348506401L179.5355855855856 39.066856330014225L196.03060692271222 60.0ZM161.41325272641066 60.0V6.52062588904694H171.1031531531532V60.0Z" fill="currentColor"/><path d="M215.73359412043624 60.73968705547653Q210.25990990990994 60.73968705547653 205.89575628259843 58.298719772403985Q201.5316026552869 55.85775248933144 199.0166666666667 51.64153627311522Q196.5017306780465 47.425320056899004 196.5017306780465 42.17354196301565Q196.5017306780465 36.847795163584635 199.0166666666667 32.63157894736842Q201.5316026552869 28.415362731152204 205.93274063537223 25.937411095305833Q210.3338786154576 23.45945945945946 215.73359412043624 23.45945945945946Q219.94981033665246 23.45945945945946 223.5003082029398 25.01280227596017Q227.05080606922715 26.56614509246088 229.639710763395 29.450924608819346L223.42633949739215 35.738264580369844Q222.02093409198676 34.18492176386913 220.06076339497395 33.37126600284495Q218.10059269796113 32.55761024182077 215.73359412043624 32.55761024182077Q213.07072072072074 32.55761024182077 210.96261261261265 33.778093883357045Q208.85450450450452 34.998577524893314 207.63402086296824 37.10668563300142Q206.41353722143197 39.21479374110953 206.41353722143197 42.099573257467995Q206.41353722143197 44.9103840682788 207.63402086296824 47.092460881934564Q208.85450450450452 49.274537695590325 210.96261261261265 50.4950213371266Q213.07072072072074 51.71550497866287 215.73359412043624 51.71550497866287Q218.1745614035088 51.71550497866287 220.1347321005216 50.86486486486486Q222.0949027975344 50.014224751066855 223.5003082029398 48.38691322901849L229.7876481744903 54.67425320056899Q227.05080606922715 57.633001422475104 223.5003082029398 59.18634423897582Q219.94981033665246 60.73968705547653 215.73359412043624 60.73968705547653Z" fill="#2F6BFF"/><path d="M249.4030109056425 60.73968705547653Q244.5210763394974 60.73968705547653 240.6007349454718 58.298719772403985Q236.6803935514462 55.85775248933144 234.4613323850166 51.64153627311522Q232.242271218587 47.425320056899004 232.242271218587 42.17354196301565Q232.242271218587 36.847795163584635 234.4613323850166 32.63157894736842Q236.6803935514462 28.415362731152204 240.6007349454718 25.974395448079655Q244.5210763394974 23.53342816500711 249.4030109056425 23.53342816500711Q253.24938359412045 23.53342816500711 256.2821005215742 25.086770981507822Q259.314817449028 26.640113798008535 261.1270507349455 29.413940256045517Q262.939284020863 32.1877667140825 263.08722143195826 35.66429587482219V48.534850640113795Q262.939284020863 52.08534850640114 261.1270507349455 54.8221906116643Q259.314817449028 57.559032716927454 256.2821005215742 59.14935988620199Q253.24938359412045 60.73968705547653 249.4030109056425 60.73968705547653ZM251.17825983878618 51.78947368421053Q255.2465386439071 51.78947368421053 257.76147463252727 49.0896159317212Q260.2764106211475 46.38975817923186 260.2764106211475 42.099573257467995Q260.2764106211475 39.28876244665719 259.1298956851589 37.106685633001426Q257.98338074917024 34.924608819345664 255.94924134660977 33.70412517780939Q253.91510194404933 32.48364153627311 251.17825983878618 32.48364153627311Q248.51538643907065 32.48364153627311 246.48124703651018 33.70412517780939Q244.44710763394974 34.924608819345664 243.30059269796112 37.106685633001426Q242.1540777619725 39.28876244665719 242.1540777619725 42.099573257467995Q242.1540777619725 44.98435277382646 243.30059269796112 47.16642958748222Q244.44710763394974 49.34850640113798 246.48124703651018 50.56899004267426Q248.51538643907065 51.78947368421053 251.17825983878618 51.78947368421053ZM259.7586296823139 60.0V50.38406827880512L261.3119724988146 41.65576102418208L259.7586296823139 33.075391180654336V24.27311522048364H269.3745614035088V60.0Z" fill="#2F6BFF"/><path d="M289.43373636794695 60.81365576102418Q286.40101944049314 60.81365576102418 283.47925557136085 60.0Q280.55749170222856 59.18634423897582 278.116524419156 57.74395448079659Q275.6755571360835 56.30156472261736 273.9003082029398 54.23044096728307L279.66986723565674 48.38691322901849Q281.5190848743481 50.45803698435277 283.9600521574206 51.493598862019915Q286.40101944049314 52.52916073968706 289.3597676623993 52.52916073968706Q291.7267662399242 52.52916073968706 292.9472498814605 51.86344238975818Q294.16773352299674 51.1977240398293 294.16773352299674 49.86628733997155Q294.16773352299674 48.38691322901849 292.8732811759128 47.57325746799431Q291.5788288288289 46.75960170697013 289.50770507349455 46.204836415362735Q287.4365813181603 45.65007112375533 285.18053579895684 44.94736842105263Q282.92449027975346 44.24466571834993 280.8533665244192 43.09815078236131Q278.7822427690849 41.95163584637269 277.487790422001 39.91749644381223Q276.19333807491705 37.88335704125178 276.19333807491705 34.62873399715505Q276.19333807491705 31.226173541963014 277.85763394973924 28.711237553342816Q279.5219298245614 26.196301564722617 282.6286154575629 24.79089615931721Q285.7353010905643 23.385490753911803 289.9515173067805 23.385490753911803Q294.38963963963965 23.385490753911803 297.9771218587008 24.938833570412516Q301.564604077762 26.49217638691323 303.9316026552869 29.59886201991465L298.0880749170223 35.44238975817923Q296.460763394974 33.445234708392604 294.4266239924135 32.55761024182077Q292.39248458985304 31.669985775248932 290.02548601232814 31.669985775248932Q287.8803935514462 31.669985775248932 286.73387861545757 32.33570412517781Q285.587363679469 33.001422475106686 285.587363679469 34.18492176386913Q285.587363679469 35.51635846372689 286.8818160265529 36.25604551920341Q288.17626837363684 36.99573257467994 290.2473921289711 37.550497866287344Q292.3185158843054 38.10526315789474 294.5745614035088 38.80796586059744Q296.8306069227122 39.51066856330014 298.8647463252727 40.76813655761024Q300.89888572783315 42.02560455192034 302.19333807491705 44.09672830725462Q303.487790422001 46.167852062588906 303.487790422001 49.42247510668563Q303.487790422001 54.67425320056899 299.7153864390707 57.74395448079659Q295.9429824561404 60.81365576102418 289.43373636794695 60.81365576102418Z" fill="#2F6BFF"/><path d="M333.2368658131817 60.0V39.51066856330014Q333.2368658131817 36.33001422475107 331.239710763395 34.33285917496444Q329.2425557136084 32.33570412517781 326.06190137505934 32.33570412517781Q323.990777619725 32.33570412517781 322.3634660976767 33.22332859174965Q320.7361545756283 34.11095305832148 319.8115457562826 35.738264580369844Q318.886936936937 37.3655761024182 318.886936936937 39.51066856330014L315.1145329540067 37.587482219061165Q315.1145329540067 33.37126600284495 316.8897818871503 30.2275960170697Q318.665030820294 27.083926031294453 321.8087008060693 25.30867709815078Q324.95237079184454 23.53342816500711 329.0206495969654 23.53342816500711Q333.08892840208637 23.53342816500711 336.2325983878616 25.30867709815078Q339.37626837363683 27.083926031294453 341.15151730678053 30.190611664295872Q342.9267662399242 33.29729729729729 342.9267662399242 37.3655761024182V60.0ZM309.19703651019444 60.0V6.52062588904694H318.886936936937V60.0Z" fill="#2F6BFF"/></svg>
-    <h1>Painel de Vendas</h1>
-    <p>Saiba de onde vem cada venda, em tempo real</p>
-    <input id="token" type="password" placeholder="Token de acesso" autocomplete="current-password" aria-label="Token de acesso">
-    <button id="entrar" class="btn">Entrar</button>
-    <div id="erroLogin" class="erro"></div>
+    <h1 id="loginTitulo">Painel de Vendas</h1>
+    <p id="loginSub">Entre com o e-mail da sua assinatura</p>
+    <form id="formLogin" novalidate>
+      <input id="email" type="email" placeholder="E-mail" autocomplete="username" aria-label="E-mail">
+      <input id="senha" type="password" placeholder="Senha" autocomplete="current-password" aria-label="Senha">
+      <input id="senhaNova" type="password" placeholder="Crie uma senha (mínimo 8 caracteres)" autocomplete="new-password" aria-label="Nova senha" class="oculto">
+      <input id="token" type="password" placeholder="Token de acesso (JARVIS_API_TOKEN)" autocomplete="current-password" aria-label="Token de acesso" class="oculto">
+      <button id="entrar" class="btn" type="submit">Entrar</button>
+    </form>
+    <div class="links-login"><a href="#" id="linkEsqueci">Esqueci a senha</a><a href="#" id="linkModo">Entrar como dono</a></div>
+    <div id="erroLogin" class="erro" role="alert"></div>
   </div>
 </div>
 
@@ -354,6 +398,8 @@
     <a href="#funil" title="Funil de conversão"><svg><use href="#i-funil"/></svg></a>
     <a href="#pedidos" title="Pedidos"><svg><use href="#i-lista"/></svg></a>
     <a href="#instalacao" title="Instalação"><svg><use href="#i-codigo"/></svg></a>
+    <a href="#conta" id="navConta" class="oculto" title="Minha conta"><svg><use href="#i-usuario"/></svg></a>
+    <a href="#clientes" id="navClientes" class="oculto" title="Clientes"><svg><use href="#i-grupo"/></svg></a>
     <a href="#" id="sair" title="Sair" style="margin-top:auto"><svg><use href="#i-sair"/></svg></a>
   </nav>
 
@@ -384,13 +430,24 @@
         <div class="datas">
           <input type="date" id="de" aria-label="Data inicial"><span>→</span><input type="date" id="ate" aria-label="Data final">
           <button class="btn-icone" id="atualizar" title="Atualizar"><svg><use href="#i-atualizar"/></svg></button>
+          <button class="btn-icone" id="notif" title="Avisar a cada venda aprovada"><svg><use href="#i-sino"/></svg></button>
         </div>
       </div>
     </header>
 
+    <div id="bloqueio" class="card aviso oculto"><h2 id="bloqueioTitulo"></h2><p id="bloqueioTexto"></p></div>
+
     <div id="avisoMeta" class="card aviso oculto">Gasto de anúncios desligado: configure <code>META_ACCESS_TOKEN</code> e <code>META_AD_ACCOUNT_ID</code> no servidor para ver ROAS, CPA e lucro.</div>
 
     <section class="kpis" id="kpis"></section>
+
+    <section class="card upsell oculto" id="upsell">
+      <div>
+        <h2>Veja de onde vem cada venda e onde o funil vaza</h2>
+        <p>O globo de vendas por estado, o funil por campanha, conjunto e anúncio e o envio das vendas para o seu Pixel (API de Conversões) fazem parte do plano <b>Pro</b>.</p>
+      </div>
+      <a class="btn btn-auto" id="linkUpgrade" href="/#planos" target="_blank" rel="noopener">Conhecer o Pro</a>
+    </section>
 
     <section class="heroi" id="mapa">
       <div class="card globo-card">
@@ -486,10 +543,47 @@
       <p><b>2. Parâmetros de URL nos anúncios da Meta</b> (Anúncio → Rastreamento → Parâmetros de URL):</p>
       <pre>utm_source=FB&amp;utm_campaign={{campaign.name}}|{{campaign.id}}&amp;utm_medium={{adset.name}}|{{adset.id}}&amp;utm_content={{ad.name}}|{{ad.id}}&amp;utm_term={{placement}}</pre>
       <p><b>3. Webhook da plataforma de vendas.</b> Cadastre o endereço da sua plataforma e marque todos os eventos de venda (aprovada, Pix/boleto gerado, recusada, reembolso, chargeback):</p>
-      <div class="rolagem"><table class="webhooks"><thead><tr><th>Plataforma</th><th>Endereço do webhook</th><th>Token (variável no servidor)</th></tr></thead><tbody id="snipWebhooks"></tbody></table></div>
-      <p style="font-size:13px">O token é opcional, mas recomendado: copie o token/chave que a plataforma mostra na tela do webhook e salve na variável indicada. Assim o servidor recusa avisos falsos.</p>
+      <div class="rolagem"><table class="webhooks"><thead><tr><th>Plataforma</th><th>Endereço do webhook</th><th id="thToken">Token (variável no servidor)</th></tr></thead><tbody id="snipWebhooks"></tbody></table></div>
+      <p style="font-size:13px" id="notaToken">O token é opcional, mas recomendado: copie o token/chave que a plataforma mostra na tela do webhook e salve na variável indicada. Assim o servidor recusa avisos falsos.</p>
       <p>Botão que abre o checkout por JavaScript? Use <code>location.href = Rastreio.link("https://pay.cakto.com.br/SEU_LINK")</code>.</p>
     </details>
+
+    <section class="card oculto" id="conta">
+      <div class="cab"><h2>Minha <b>conta</b></h2><span id="contaPlano"></span></div>
+      <p class="nota" id="contaEmail"></p>
+      <h3>Meta Ads</h3>
+      <p class="nota">Cole um token de acesso com permissão <code>ads_read</code> (Gerenciador de Negócios → Usuários do sistema → Gerar token) e o id da conta de anúncios (números, sem <code>act_</code>).</p>
+      <div class="form-grid">
+        <label>Token de acesso da Meta<input id="cMetaToken" type="password" autocomplete="off" placeholder="EAAB…"></label>
+        <label><span>Contas de anúncio <small id="cLimite"></small></span><input id="cContas" autocomplete="off" placeholder="1234567890"></label>
+        <label class="so-pro">Id do Pixel<input id="cPixel" autocomplete="off" placeholder="Pixel que recebe as compras"></label>
+        <label class="so-pro"><span>Token da API de Conversões <small>(opcional)</small></span><input id="cCapi" type="password" autocomplete="off" placeholder="Sem ele, usa o token acima"></label>
+      </div>
+      <p class="nota" id="cMetaStatus"></p>
+      <h3>Tokens das plataformas <small style="text-transform:none;letter-spacing:0;color:var(--apagado)">opcional</small></h3>
+      <p class="nota">Copie o token/chave que a plataforma mostra na tela do webhook. Com ele salvo, avisos falsos são recusados.</p>
+      <div class="form-grid" id="cTokens"></div>
+      <div class="acoes"><button class="btn btn-auto" id="cSalvar">Salvar</button><span id="cMsg"></span></div>
+      <h3>Trocar senha</h3>
+      <div class="form-grid">
+        <label>Senha atual<input id="cSenhaAtual" type="password" autocomplete="current-password"></label>
+        <label>Nova senha<input id="cSenhaNova" type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres"></label>
+      </div>
+      <div class="acoes"><button class="btn btn-sec" id="cTrocarSenha">Trocar senha</button><span id="cMsgSenha"></span></div>
+    </section>
+
+    <section class="card oculto" id="clientes">
+      <div class="cab"><h2>Clientes <b>Trackcash</b></h2><small id="clientesTotal"></small></div>
+      <p class="nota">As contas são criadas sozinhas quando a assinatura é paga na Cakto. Aqui você cria contas de cortesia e gera o link para o cliente criar a senha.</p>
+      <div class="form-linha">
+        <label>E-mail<input id="novoEmail" type="email" autocomplete="off"></label>
+        <label>Nome<input id="novoNome" autocomplete="off"></label>
+        <label>Plano<select id="novoPlano"><option value="essencial">Essencial</option><option value="pro">Pro</option></select></label>
+        <button class="btn btn-auto" id="criarConta">Criar conta</button>
+      </div>
+      <p class="nota" id="linkGerado"></p>
+      <div class="rolagem"><table id="tabClientes"></table></div>
+    </section>
   </main>
 </div>
 
@@ -500,7 +594,22 @@
   var $ = function (id) { return document.getElementById(id); };
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
-  var token = lsGet(TOKEN_KEY) || "";
+  var SESSAO_KEY = "trackcash_sessao";
+  var token = lsGet(TOKEN_KEY) || "";      // dono do servidor (JARVIS_API_TOKEN)
+  var sessao = lsGet(SESSAO_KEY) || "";    // cliente Trackcash (e-mail e senha)
+  var eu = null;                           // resposta de /r/api/conta
+  var modoLogin = "cliente";               // cliente | dono | convite | esqueci
+  var convite = "";
+  function cabecalhos(json) {
+    var h = sessao ? { Authorization: "Bearer " + sessao } : { "x-jarvis-token": token };
+    if (json) h["Content-Type"] = "application/json";
+    return h;
+  }
+  // Chamada à API: devolve { status, dados }.
+  function api(metodo, url, corpo) {
+    return fetch(url, { method: metodo, headers: cabecalhos(corpo !== undefined), body: corpo !== undefined ? JSON.stringify(corpo) : undefined })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { status: r.status, dados: d }; }); });
+  }
   var estado = { nivel: "campanha", ordem: "gasto", desc: true, dados: null, vistos: null, periodo: "hoje", filtro: null };
 
   // ---------- Formatação ----------
@@ -754,11 +863,12 @@
   function carregar() {
     var btn = $("atualizar"); btn.classList.add("girando");
     var url = "/r/api/resumo?de=" + $("de").value + "&ate=" + $("ate").value + "&nivel=" + estado.nivel;
-    fetch(url, { headers: { "x-jarvis-token": token } }).then(function (r) {
-      if (r.status === 401 || r.status === 503) { mostrarLogin(r.status === 503 ? "Defina JARVIS_API_TOKEN no servidor." : "Token inválido."); throw null; }
-      return r.json();
-    }).then(function (d) {
+    api("GET", url).then(function (resp) {
+      var d = resp.dados;
+      if (resp.status === 401 || resp.status === 503) { sair(resp.status === 503 ? d.error : sessao ? "Sua sessão expirou. Entre de novo." : "Token inválido."); throw null; }
+      if (resp.status === 402) { bloquear(d.status); throw null; }
       if (d.error) throw new Error(d.error);
+      $("app").querySelector("main").classList.remove("bloqueado"); $("bloqueio").classList.add("oculto");
       estado.dados = d; render(d);
     }).catch(function (e) { if (e) $("subtitulo").textContent = "Erro ao carregar: " + e.message; })
       .then(function () { btn.classList.remove("girando"); });
@@ -824,7 +934,7 @@
     $("feed").innerHTML = d.ultimas.length ? d.ultimas.map(function (u) {
       var novo = !primeira && !estado.vistos[u.id];
       estado.vistos[u.id] = true;
-      if (novo && u.status === "aprovado") { var g = regiao({ pais: u.pais, uf: u.uf }); if (g) Globo.ping(g.lat, g.lon); }
+      if (novo && u.status === "aprovado") { var g = regiao({ pais: u.pais, uf: u.uf }); if (g) Globo.ping(g.lat, g.lon); notificar(u); }
       var local = u.uf ? (u.cidade ? u.cidade + " · " : "") + u.uf : u.pais ? nomePais(u.pais) : "local desconhecido";
       return '<div class="item' + (novo ? " novo" : "") + '"><div class="ico ' + u.status + '">' + esc(u.uf || u.pais || "—") + '</div><div class="txt"><b>' + esc(u.produto || "Pedido") +
         "</b><span>" + esc(local) + " · " + esc(u.campanha || u.fonte || "sem campanha") + '</span></div><div class="dir"><b class="' + (u.status === "aprovado" ? "pos" : u.status === "pendente" ? "" : "neg") + '">' + R(u.valor) + "</b><span>" + esc(u.status) + " · " + atras(u.quando) + "</span></div></div>";
@@ -1029,11 +1139,223 @@
   });
 
   // ---------- Eventos ----------
-  function mostrarLogin(msg) { $("app").classList.add("oculto"); $("login").classList.remove("oculto"); $("erroLogin").textContent = msg || ""; $("token").focus(); }
-  function entrarNoApp() { $("login").classList.add("oculto"); $("app").classList.remove("oculto"); Globo.iniciar(); periodo("hoje"); }
-  $("entrar").onclick = function () { token = $("token").value.trim(); if (!token) return; lsSet(TOKEN_KEY, token); entrarNoApp(); };
-  $("token").addEventListener("keydown", function (e) { if (e.key === "Enter") $("entrar").click(); });
-  $("sair").onclick = function (e) { e.preventDefault(); lsSet(TOKEN_KEY, null); token = ""; mostrarLogin(); };
+  // ---------- Login ----------
+  var TEXTOS_LOGIN = {
+    cliente: ["Painel de Vendas", "Entre com o e-mail da sua assinatura", "Entrar", "Entrar como dono"],
+    dono: ["Painel de Vendas", "Acesso do dono do servidor", "Entrar", "Entrar com e-mail"],
+    convite: ["Crie sua senha", "Defina a senha de acesso ao Trackcash", "Salvar senha e entrar", "Já tenho senha"],
+    esqueci: ["Esqueci a senha", "Enviamos um link para criar uma nova senha", "Enviar link", "Voltar"]
+  };
+  function modo(m, msg) {
+    modoLogin = m; var t = TEXTOS_LOGIN[m];
+    $("loginTitulo").textContent = t[0]; $("loginSub").textContent = t[1]; $("entrar").textContent = t[2]; $("linkModo").textContent = t[3];
+    $("email").classList.toggle("oculto", m === "dono" || m === "convite");
+    $("senha").classList.toggle("oculto", m !== "cliente");
+    $("senhaNova").classList.toggle("oculto", m !== "convite");
+    $("token").classList.toggle("oculto", m !== "dono");
+    $("linkEsqueci").classList.toggle("oculto", m !== "cliente");
+    $("erroLogin").textContent = msg || ""; $("erroLogin").style.color = "";
+    var foco = { cliente: "email", dono: "token", convite: "senhaNova", esqueci: "email" }[m];
+    setTimeout(function () { $(foco).focus(); }, 0);
+  }
+  function mostrarLogin(msg) { $("app").classList.add("oculto"); $("login").classList.remove("oculto"); modo(modoLogin === "esqueci" ? "cliente" : modoLogin, msg); }
+  function sair(msg) { lsSet(TOKEN_KEY, null); lsSet(SESSAO_KEY, null); token = ""; sessao = ""; eu = null; mostrarLogin(msg); }
+  function entrou(d) { sessao = d.token; token = ""; lsSet(SESSAO_KEY, sessao); lsSet(TOKEN_KEY, null); entrarNoApp(); }
+  $("formLogin").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var erro = function (m) { $("erroLogin").style.color = ""; $("erroLogin").textContent = m; };
+    var btn = $("entrar"); if (btn.disabled) return;
+    var fim = function () { btn.disabled = false; };
+    if (modoLogin === "dono") {
+      token = $("token").value.trim(); if (!token) return;
+      sessao = ""; lsSet(SESSAO_KEY, null); lsSet(TOKEN_KEY, token); return entrarNoApp();
+    }
+    var corpo, url;
+    if (modoLogin === "cliente") { url = "/r/api/login"; corpo = { email: $("email").value.trim(), senha: $("senha").value }; if (!corpo.email || !corpo.senha) return erro("Preencha e-mail e senha."); }
+    else if (modoLogin === "convite") { url = "/r/api/senha"; corpo = { convite: convite, senha: $("senhaNova").value }; if (corpo.senha.length < 8) return erro("A senha precisa ter pelo menos 8 caracteres."); }
+    else { url = "/r/api/esqueci"; corpo = { email: $("email").value.trim() }; if (!corpo.email) return erro("Informe o e-mail."); }
+    btn.disabled = true;
+    fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) })
+      .then(function (r) { return r.json().catch(function () { return {}; }); })
+      .then(function (d) {
+        fim();
+        if (d.error) return erro(d.error);
+        if (modoLogin === "esqueci") { modo("cliente"); $("erroLogin").style.color = "#34d399"; $("erroLogin").textContent = "Se esse e-mail tiver conta, o link chega em instantes."; return; }
+        if (modoLogin === "convite") { convite = ""; try { history.replaceState(null, "", location.pathname); } catch (x) {} }
+        entrou(d);
+      })
+      .catch(function () { fim(); erro("Sem conexão com o servidor."); });
+  });
+  $("linkModo").onclick = function (e) { e.preventDefault(); modo(modoLogin === "cliente" ? "dono" : "cliente"); };
+  $("linkEsqueci").onclick = function (e) { e.preventDefault(); modo("esqueci"); };
+
+  // ---------- Plano, conta e bloqueio ----------
+  function bloquear(status) {
+    var atrasada = status === "atrasada";
+    $("bloqueioTitulo").textContent = atrasada ? "Pagamento da assinatura pendente" : "Assinatura cancelada";
+    $("bloqueioTexto").textContent = atrasada
+      ? "Não conseguimos cobrar a renovação. Seus dados continuam sendo coletados: atualize o pagamento pelo link que a Cakto enviou no seu e-mail e o painel volta na hora."
+      : "Sua assinatura foi cancelada e a coleta de dados está parada. Assine de novo para voltar a acompanhar suas vendas.";
+    $("bloqueio").classList.remove("oculto");
+    $("app").querySelector("main").classList.add("bloqueado");
+    $("subtitulo").textContent = atrasada ? "Pagamento pendente" : "Assinatura cancelada";
+  }
+  var PLATAFORMAS = [
+    ["Hotmart", "hotmart", "HOTMART_WEBHOOK_TOKEN (hottok)"], ["Kiwify", "kiwify", "KIWIFY_WEBHOOK_TOKEN"], ["Eduzz", "eduzz", "EDUZZ_WEBHOOK_TOKEN"],
+    ["Monetizze", "monetizze", "MONETIZZE_WEBHOOK_TOKEN (chave única)"], ["Braip", "braip", "BRAIP_WEBHOOK_TOKEN"], ["Perfect Pay", "perfectpay", "PERFECTPAY_WEBHOOK_TOKEN"],
+    ["Ticto", "ticto", "TICTO_WEBHOOK_TOKEN"], ["Cakto", "cakto", "CAKTO_WEBHOOK_SECRET"]
+  ];
+  function instalacao() {
+    var c = eu && eu.conta;
+    $("snipScript").textContent = '<script src="' + location.origin + "/r/t.js" + (c ? "?c=" + c.chave : "") + '" async><\/script>';
+    $("thToken").textContent = c ? "Token" : "Token (variável no servidor)";
+    $("notaToken").textContent = c
+      ? "O token é opcional, mas recomendado: copie o token/chave que a plataforma mostra na tela do webhook e cole em Minha conta. Assim avisos falsos são recusados. Não compartilhe estes endereços: eles levam a sua chave."
+      : "O token é opcional, mas recomendado: copie o token/chave que a plataforma mostra na tela do webhook e salve na variável indicada. Assim o servidor recusa avisos falsos.";
+    $("snipWebhooks").innerHTML = PLATAFORMAS.map(function (p) {
+      var tok = c ? (c.tokens[p[1]] ? "salvo " + c.tokens[p[1]] : "em Minha conta") : p[2];
+      return "<tr><td>" + p[0] + "</td><td><code>" + esc(location.origin) + "/webhook/" + p[1] + (c ? "/" + esc(c.chave) : "") + "</code></td><td>" + (c ? esc(tok) : "<code>" + esc(tok) + "</code>") + "</td></tr>";
+    }).join("");
+  }
+  function aplicarPlano() {
+    var c = eu && eu.conta, rec = c ? c.recursos : (eu && eu.recursos) || { globo: true, funil: true, capi: true };
+    $("mapa").classList.toggle("oculto", !rec.globo);
+    $("funil").classList.toggle("oculto", !rec.funil);
+    $("upsell").classList.toggle("oculto", !c || rec.globo);
+    document.querySelector('nav.trilho a[href="#mapa"]').classList.toggle("oculto", !rec.globo);
+    document.querySelector('nav.trilho a[href="#funil"]').classList.toggle("oculto", !rec.funil);
+    $("navConta").classList.toggle("oculto", !c);
+    $("conta").classList.toggle("oculto", !c);
+    $("navClientes").classList.toggle("oculto", !(eu && eu.dono));
+    $("clientes").classList.toggle("oculto", !(eu && eu.dono));
+    $("avisoMeta").innerHTML = c
+      ? 'Gasto de anúncios desligado: salve o token da Meta e a conta de anúncios em <a class="link" href="#conta">Minha conta</a> para ver ROAS, CPA e lucro.'
+      : "Gasto de anúncios desligado: configure <code>META_ACCESS_TOKEN</code> e <code>META_AD_ACCOUNT_ID</code> no servidor para ver ROAS, CPA e lucro.";
+    if (c) preencherConta(c);
+    if (eu && eu.dono) carregarClientes();
+    instalacao();
+  }
+
+  // ---------- Minha conta (cliente) ----------
+  var NOME_PLANO = { essencial: "Essencial", pro: "Pro" };
+  var NOME_STATUS = { ativa: "ativa", atrasada: "pagamento pendente", cancelada: "cancelada" };
+  function preencherConta(c) {
+    $("contaPlano").innerHTML = '<span class="selo ' + esc(c.plano) + '">Plano ' + esc(NOME_PLANO[c.plano] || c.plano) + "</span>" +
+      (c.status !== "ativa" ? ' <span class="selo ' + esc(c.status) + '">' + esc(NOME_STATUS[c.status] || c.status) + "</span>" : "");
+    $("contaEmail").textContent = (c.nome ? c.nome + " · " : "") + c.email;
+    $("cMetaToken").value = ""; $("cMetaToken").placeholder = c.meta.accessToken ? "Salvo " + c.meta.accessToken + " (deixe vazio para manter)" : "EAAB…";
+    $("cContas").value = c.meta.adAccountIds.join(", ");
+    $("cLimite").textContent = "(até " + c.recursos.contasAnuncio + (c.recursos.contasAnuncio > 1 ? ", separadas por vírgula)" : ")");
+    $("cPixel").value = c.meta.pixelId || "";
+    $("cCapi").value = ""; $("cCapi").placeholder = c.meta.capiToken ? "Salvo " + c.meta.capiToken : "Sem ele, usa o token acima";
+    document.querySelectorAll("#conta .so-pro").forEach(function (el) { el.classList.toggle("oculto", !c.recursos.capi); });
+    var st = [];
+    if (c.meta.ultimaSincronia) st.push("Gasto importado " + atras(c.meta.ultimaSincronia) + ".");
+    if (c.meta.ultimoErro) st.push("Erro da Meta: " + c.meta.ultimoErro);
+    if (c.meta.ultimoErroCapi) st.push("Erro ao enviar compra para o Pixel: " + c.meta.ultimoErroCapi);
+    $("cMetaStatus").textContent = st.join(" ");
+    $("cMetaStatus").className = "nota" + (c.meta.ultimoErro || c.meta.ultimoErroCapi ? " msg-erro" : "");
+    $("cTokens").innerHTML = PLATAFORMAS.map(function (p) {
+      return "<label>" + p[0] + '<input data-token="' + p[1] + '" type="password" autocomplete="off" placeholder="' + (c.tokens[p[1]] ? "Salvo " + esc(c.tokens[p[1]]) : "Token da " + p[0]) + '"></label>';
+    }).join("");
+  }
+  function mensagem(id, ok, texto) { $(id).className = ok ? "msg-ok" : "msg-erro"; $(id).textContent = texto; if (ok) setTimeout(function () { $(id).textContent = ""; }, 4000); }
+  $("cSalvar").onclick = function () {
+    var tokens = {};
+    document.querySelectorAll("#cTokens input").forEach(function (i) { if (i.value.trim()) tokens[i.dataset.token] = i.value.trim(); });
+    var corpo = { meta: { adAccountIds: $("cContas").value, pixelId: $("cPixel").value.trim() }, tokens: tokens };
+    if ($("cMetaToken").value.trim()) corpo.meta.accessToken = $("cMetaToken").value.trim();
+    if ($("cCapi").value.trim()) corpo.meta.capiToken = $("cCapi").value.trim();
+    var btn = this; btn.disabled = true;
+    api("PUT", "/r/api/conta", corpo).then(function (r) {
+      btn.disabled = false;
+      if (r.dados.error) return mensagem("cMsg", false, r.dados.error);
+      eu.conta = r.dados.conta; aplicarPlano(); mensagem("cMsg", true, "Salvo.");
+      // Puxa o gasto de ontem e hoje na hora, sem esperar o ciclo de 15 minutos.
+      if (r.dados.conta.meta.accessToken && r.dados.conta.meta.adAccountIds.length) api("POST", "/r/api/sincronizar", { de: hoje(-1), ate: hoje(0) }).then(function (s) {
+        if (s.dados.error) mensagem("cMsg", false, s.dados.error); else { carregar(); api("GET", "/r/api/conta").then(function (x) { if (x.dados.conta) { eu = x.dados; preencherConta(eu.conta); } }); }
+      });
+    }).catch(function () { btn.disabled = false; mensagem("cMsg", false, "Sem conexão com o servidor."); });
+  };
+  $("cTrocarSenha").onclick = function () {
+    api("PUT", "/r/api/conta", { senhaAtual: $("cSenhaAtual").value, senhaNova: $("cSenhaNova").value }).then(function (r) {
+      if (r.dados.error) return mensagem("cMsgSenha", false, r.dados.error);
+      if (r.dados.token) { sessao = r.dados.token; lsSet(SESSAO_KEY, sessao); }
+      $("cSenhaAtual").value = $("cSenhaNova").value = ""; mensagem("cMsgSenha", true, "Senha trocada.");
+    });
+  };
+
+  // ---------- Clientes (dono) ----------
+  var NOME_EVENTO = { purchase_approved: "compra aprovada", subscription_created: "assinatura criada", subscription_renewed: "renovada",
+    subscription_late: "pagamento atrasado", subscription_renewal_refused: "renovação recusada", subscription_late_recovered: "pagamento recuperado",
+    subscription_paused: "pausada", subscription_resumed: "retomada", subscription_canceled: "cancelada", refund: "reembolso", chargeback: "chargeback" };
+  function carregarClientes() {
+    api("GET", "/r/api/admin/contas").then(function (r) {
+      var l = r.dados.contas || [];
+      var ativas = l.filter(function (c) { return c.status === "ativa"; });
+      var mrr = ativas.reduce(function (a, c) { return a + (c.plano === "pro" ? 97.9 : 57.9); }, 0);
+      $("clientesTotal").textContent = l.length ? ativas.length + (ativas.length === 1 ? " ativa · " : " ativas · ") + R(mrr) + "/mês" : "";
+      $("tabClientes").innerHTML = l.length ? "<thead><tr><th>Cliente</th><th>Plano</th><th>Status</th><th>Senha</th><th>Meta</th><th>Último evento</th><th></th></tr></thead><tbody>" + l.map(function (c) {
+        var sel = function (campo, ops, val) { return '<select data-id="' + c.id + '" data-campo="' + campo + '">' + ops.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === val ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>"; };
+        return '<tr data-email="' + esc(c.email) + '"><td class="nome"><b>' + esc(c.nome || c.email) + "</b><small>" + esc(c.nome ? c.email : "") + "</small></td>" +
+          "<td>" + sel("plano", [["essencial", "Essencial"], ["pro", "Pro"]], c.plano) + "</td>" +
+          "<td>" + sel("status", [["ativa", "Ativa"], ["atrasada", "Atrasada"], ["cancelada", "Cancelada"]], c.status) + "</td>" +
+          "<td>" + (c.temSenha ? "criada" : '<span class="neg">pendente</span>') + "</td><td>" + (c.metaOk ? "ok" : "—") + "</td>" +
+          "<td>" + esc(NOME_EVENTO[c.ultimoEvento] || c.ultimoEvento || "criada à mão") + (c.ultimoEventoEm ? " · " + atras(c.ultimoEventoEm) : "") + "</td>" +
+          '<td><a class="link" data-convite="' + c.id + '">Gerar link de acesso</a></td></tr>';
+      }).join("") + "</tbody>" : '<tr><td class="vazio">Nenhum cliente ainda. Assim que alguém assinar pela Cakto, a conta aparece aqui.</td></tr>';
+    });
+  }
+  function mostrarLink(link, email) {
+    $("linkGerado").innerHTML = "Link para " + esc(email) + " criar a senha (vale 7 dias): <code>" + esc(link) + '</code> <a class="link" id="copiarLink">copiar</a>';
+    $("copiarLink").onclick = function () { var a = this; try { navigator.clipboard.writeText(link).then(function () { a.textContent = "copiado"; }); } catch (e) {} };
+  }
+  $("tabClientes").addEventListener("change", function (e) {
+    var s = e.target.closest("select"); if (!s) return;
+    var corpo = {}; corpo[s.dataset.campo] = s.value;
+    api("PUT", "/r/api/admin/contas/" + s.dataset.id, corpo).then(carregarClientes);
+  });
+  $("tabClientes").addEventListener("click", function (e) {
+    var a = e.target.closest("[data-convite]"); if (!a) return;
+    var email = a.closest("tr").dataset.email;
+    api("POST", "/r/api/admin/contas/" + a.dataset.convite + "/convite").then(function (r) { if (r.dados.link) mostrarLink(r.dados.link, email); });
+  });
+  $("criarConta").onclick = function () {
+    var email = $("novoEmail").value.trim();
+    api("POST", "/r/api/admin/contas", { email: email, nome: $("novoNome").value.trim(), plano: $("novoPlano").value }).then(function (r) {
+      if (r.dados.error) { $("linkGerado").innerHTML = '<span class="msg-erro">' + esc(r.dados.error) + "</span>"; return; }
+      $("novoEmail").value = $("novoNome").value = ""; mostrarLink(r.dados.link, email); carregarClientes();
+    });
+  };
+
+  // ---------- Notificações de venda ----------
+  var ICONE = (document.querySelector('link[rel="icon"]') || {}).href;
+  function notifLigada() { return "Notification" in window && Notification.permission === "granted" && lsGet("trackcash_notif") === "1"; }
+  function marcarNotif() { $("notif").classList.toggle("ligado", notifLigada()); $("notif").title = notifLigada() ? "Avisos de venda ligados (clique para desligar)" : "Avisar a cada venda aprovada"; }
+  function notificar(u) {
+    if (!notifLigada()) return;
+    try { new Notification("Venda aprovada! " + R(u.valor), { body: (u.produto || "Pedido") + " · " + (u.campanha || u.fonte || "sem campanha"), icon: ICONE, tag: String(u.id) }); } catch (e) {}
+  }
+  $("notif").onclick = function () {
+    if (!("Notification" in window)) { alert("Este navegador não mostra notificações. No iPhone, adicione o painel à Tela de Início primeiro."); return; }
+    if (notifLigada()) { lsSet("trackcash_notif", null); return marcarNotif(); }
+    Notification.requestPermission().then(function (p) {
+      if (p === "granted") { lsSet("trackcash_notif", "1"); try { new Notification("Notificações ligadas", { body: "Você será avisado a cada venda aprovada.", icon: ICONE }); } catch (e) {} }
+      else alert("As notificações foram bloqueadas no navegador. Libere nas configurações do site.");
+      marcarNotif();
+    });
+  };
+
+  function entrarNoApp() {
+    $("login").classList.add("oculto"); $("app").classList.remove("oculto");
+    api("GET", "/r/api/conta").then(function (r) {
+      if (r.status === 401 || r.status === 503) return sair(r.status === 503 ? r.dados.error : sessao ? "Sua sessão expirou. Entre de novo." : "Token inválido.");
+      eu = r.dados; aplicarPlano(); marcarNotif();
+      if (!eu.conta || eu.conta.recursos.globo) Globo.iniciar();
+      if (eu.conta && eu.conta.status !== "ativa") bloquear(eu.conta.status); else periodo("hoje");
+    }).catch(function () { $("subtitulo").textContent = "Sem conexão com o servidor."; });
+  }
+  $("sair").onclick = function (e) { e.preventDefault(); sair(); };
   document.querySelectorAll("#periodos button").forEach(function (b) { b.onclick = function () { periodo(b.dataset.p); }; });
   document.querySelectorAll("#niveis button").forEach(function (b) { b.onclick = function () { estado.nivel = b.dataset.n; estado.filtro = null; $("tituloNivel").textContent = b.textContent.toLowerCase(); marcar("niveis", "n", estado.nivel); carregar(); }; });
   ["de", "ate"].forEach(function (id) { $(id).addEventListener("change", function () { marcar("periodos", "p", ""); estado.vistos = null; carregar(); }); });
@@ -1046,18 +1368,13 @@
   var links = document.querySelectorAll("nav.trilho a[href^='#']:not(#sair)");
   if (window.IntersectionObserver) {
     var obs = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) links.forEach(function (a) { a.classList.toggle("ativo", a.getAttribute("href") === "#" + e.target.id); }); }); }, { rootMargin: "-40% 0px -55% 0px" });
-    ["visao", "mapa", "campanhas", "funil", "pedidos", "instalacao"].forEach(function (id) { obs.observe($(id)); });
+    ["visao", "mapa", "campanhas", "funil", "pedidos", "instalacao", "conta", "clientes"].forEach(function (id) { obs.observe($(id)); });
   }
 
-  $("snipScript").textContent = '<script src="' + location.origin + '/r/t.js" async><\/script>';
-  $("snipWebhooks").innerHTML = [
-    ["Hotmart", "hotmart", "HOTMART_WEBHOOK_TOKEN (hottok)"], ["Kiwify", "kiwify", "KIWIFY_WEBHOOK_TOKEN"], ["Eduzz", "eduzz", "EDUZZ_WEBHOOK_TOKEN"],
-    ["Monetizze", "monetizze", "MONETIZZE_WEBHOOK_TOKEN (chave única)"], ["Braip", "braip", "BRAIP_WEBHOOK_TOKEN"], ["Perfect Pay", "perfectpay", "PERFECTPAY_WEBHOOK_TOKEN"],
-    ["Ticto", "ticto", "TICTO_WEBHOOK_TOKEN"], ["Cakto", "cakto", "CAKTO_WEBHOOK_SECRET"]
-  ].map(function (p) { return "<tr><td>" + p[0] + "</td><td><code>" + esc(location.origin) + "/webhook/" + p[1] + "</code></td><td><code>" + p[2] + "</code></td></tr>"; }).join("");
-
-  if (!token) mostrarLogin(); else entrarNoApp();
-  setInterval(function () { if (!document.hidden && token && !$("app").classList.contains("oculto")) carregar(); }, 60000);
+  var hash = location.hash.match(/^#convite=([\w-]+)/);
+  if (hash) { convite = hash[1]; modoLogin = "convite"; mostrarLogin(); }
+  else if (!token && !sessao) mostrarLogin(); else entrarNoApp();
+  setInterval(function () { if (!document.hidden && (token || sessao) && !$("app").classList.contains("oculto") && !$("app").querySelector("main").classList.contains("bloqueado")) carregar(); }, 60000);
 })();
 </script>
 </body>

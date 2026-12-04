@@ -4,7 +4,8 @@ import { model, Schema } from "mongoose";
 // O "vid" é o id do visitante; ele vai para o checkout no parâmetro sck e volta no webhook.
 const VisitaSchema = new Schema(
   {
-    vid: { type: String, index: true, unique: true },
+    contaId: { type: String, default: null }, // conta do cliente Trackcash (null = dono do servidor)
+    vid: String,
     utm_source: String,
     utm_medium: String,
     utm_campaign: String,
@@ -25,6 +26,7 @@ const VisitaSchema = new Schema(
   },
   { timestamps: true }
 );
+VisitaSchema.index({ vid: 1, contaId: 1 }, { unique: true });
 export const VisitaModel = model("RastreioVisita", VisitaSchema);
 
 export const STATUS_PEDIDO = ["pendente", "aprovado", "recusado", "cancelado", "reembolsado", "chargeback"] as const;
@@ -33,7 +35,8 @@ export type StatusPedido = (typeof STATUS_PEDIDO)[number];
 // Um pedido por id do gateway, com o status mais recente e a origem (UTMs) da venda.
 const PedidoSchema = new Schema(
   {
-    pedidoId: { type: String, index: true, unique: true },
+    contaId: { type: String, default: null },
+    pedidoId: String,
     plataforma: String,
     status: { type: String, enum: STATUS_PEDIDO, index: true },
     statusOriginal: String,
@@ -66,17 +69,22 @@ const PedidoSchema = new Schema(
     estado: String, // UF
     cidade: String,
     localPor: String, // endereco | ddd | ddi
-    criadoEm: { type: Date, index: true },
+    criadoEm: Date,
     pagoEm: Date,
   },
   { timestamps: true }
 );
+PedidoSchema.index({ pedidoId: 1, contaId: 1 }, { unique: true });
+PedidoSchema.index({ contaId: 1, criadoEm: 1 });
+PedidoSchema.index({ contaId: 1, pagoEm: 1 });
 export const PedidoModel = model("RastreioPedido", PedidoSchema);
 
 // Gasto diário por anúncio, puxado da Marketing API da Meta.
 const GastoSchema = new Schema(
   {
-    data: { type: String, index: true }, // AAAA-MM-DD no fuso da conta de anúncios
+    contaId: { type: String, default: null },
+    contaAnuncio: String, // id da conta de anúncios (sem act_)
+    data: String, // AAAA-MM-DD no fuso da conta de anúncios
     plataforma: { type: String, default: "meta" },
     campanhaId: String,
     campanhaNome: String,
@@ -93,5 +101,12 @@ const GastoSchema = new Schema(
   },
   { timestamps: true }
 );
-GastoSchema.index({ plataforma: 1, data: 1, anuncioId: 1 }, { unique: true });
+GastoSchema.index({ contaId: 1, plataforma: 1, data: 1, anuncioId: 1 }, { unique: true });
 export const GastoModel = model("RastreioGasto", GastoSchema);
+
+// Os índices únicos passaram a incluir a conta (multi-cliente): troca os antigos pelos novos.
+export async function migrarIndices() {
+  for (const m of [VisitaModel, PedidoModel, GastoModel] as any[]) {
+    await m.syncIndexes().catch((err: Error) => console.error(`❌ Rastreio: índices de ${m.modelName}:`, err.message));
+  }
+}

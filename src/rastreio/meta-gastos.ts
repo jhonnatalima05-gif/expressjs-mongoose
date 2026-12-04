@@ -1,19 +1,36 @@
 import { config } from "../jarvis/config";
 import { GastoModel } from "./models";
+import { ContaModel, recursosDe, type Conta } from "./contas";
 
 // Puxa o gasto diário por ANÚNCIO da Marketing API e grava (upsert) no banco.
 
-export function metaConfigurada() {
+// Sem conta: o dono do servidor (variáveis META_*). Com conta: o token e as contas de anúncio do cliente.
+export function metaConfigurada(conta?: Conta | null) {
+  if (conta) return Boolean(conta.meta?.accessToken && conta.meta?.adAccountIds?.length);
   return Boolean(config.meta.accessToken && config.meta.adAccountId);
+}
+
+type Alvo = { accessToken: string; adAccountId: string; contaId: string | null };
+
+function alvosDe(conta?: Conta | null): Alvo[] {
+  if (!conta) return metaConfigurada() ? [{ accessToken: config.meta.accessToken, adAccountId: config.meta.adAccountId, contaId: null }] : [];
+  if (!metaConfigurada(conta)) return [];
+  const limite = recursosDe(conta).contasAnuncio;
+  return (conta.meta.adAccountIds as string[]).slice(0, limite).map((id) => ({ accessToken: conta.meta.accessToken, adAccountId: id, contaId: String(conta._id) }));
 }
 
 function acao(lista: any[] | undefined, tipos: string[]) {
   return Number((lista || []).find((a: any) => tipos.includes(a.action_type))?.value || 0);
 }
 
-export async function sincronizarGastos(de: string, ate: string): Promise<number> {
-  if (!metaConfigurada()) return 0;
-  const { accessToken, adAccountId, apiVersion } = config.meta;
+export async function sincronizarGastos(de: string, ate: string, conta?: Conta | null): Promise<number> {
+  let total = 0;
+  for (const alvo of alvosDe(conta)) total += await sincronizarConta(de, ate, alvo);
+  return total;
+}
+
+async function sincronizarConta(de: string, ate: string, { accessToken, adAccountId, contaId }: Alvo): Promise<number> {
+  const { apiVersion } = config.meta;
   const params = new URLSearchParams({
     level: "ad",
     time_increment: "1",
@@ -31,9 +48,10 @@ export async function sincronizarGastos(de: string, ate: string): Promise<number
     if (!resp.ok || json.error) throw new Error(`Meta API: ${JSON.stringify(json.error || json).slice(0, 400)}`);
     const ops = (json.data || []).map((r: any) => ({
       updateOne: {
-        filter: { plataforma: "meta", data: r.date_start, anuncioId: r.ad_id },
+        filter: { contaId, plataforma: "meta", data: r.date_start, anuncioId: r.ad_id },
         update: {
           $set: {
+            contaAnuncio: adAccountId,
             campanhaId: r.campaign_id,
             campanhaNome: r.campaign_name,
             conjuntoId: r.adset_id,
@@ -65,14 +83,37 @@ function hojeEm(tz: string, deslocDias = 0) {
 // Hoje e ontem a cada 15 min (a Meta ainda ajusta o gasto de ontem por algumas horas).
 export function iniciarSincronizacaoGastos() {
   if (!metaConfigurada()) {
-    console.warn("⚠️ Rastreio: META_ACCESS_TOKEN/META_AD_ACCOUNT_ID ausentes — gasto de anúncios não será importado.");
-    return;
+    console.warn("⚠️ Rastreio: META_ACCESS_TOKEN/META_AD_ACCOUNT_ID ausentes — gasto de anúncios do dono não será importado.");
   }
   const tz = config.relatorio.timezone;
-  const ciclo = () =>
-    sincronizarGastos(hojeEm(tz, -1), hojeEm(tz))
-      .then((n) => console.log(`📊 Rastreio: ${n} linhas de gasto sincronizadas.`))
-      .catch((err) => console.error("❌ Rastreio: falha ao sincronizar gastos:", err.message));
+  const ciclo = async () => {
+    const de = hojeEm(tz, -1), ate = hojeEm(tz);
+    if (metaConfigurada()) {
+      await sincronizarGastos(de, ate)
+        .then((n) => console.log(`📊 Rastreio: ${n} linhas de gasto sincronizadas.`))
+        .catch((err) => console.error("❌ Rastreio: falha ao sincronizar gastos:", err.message));
+    }
+    // Clientes: uma conta por vez para não estourar o limite da Marketing API.
+    const contas = await ContaModel.find({
+      status: { $ne: "cancelada" },
+      "meta.accessToken": { $nin: [null, ""] },
+      "meta.adAccountIds.0": { $exists: true },
+    })
+      .lean()
+      .catch(() => [] as any[]);
+    for (const conta of contas) await sincronizarCliente(conta, de, ate).catch(() => undefined);
+  };
   setTimeout(ciclo, 10_000);
   setInterval(ciclo, 15 * 60_000);
+}
+
+export async function sincronizarCliente(conta: Conta, de: string, ate: string) {
+  try {
+    const n = await sincronizarGastos(de, ate, conta);
+    await ContaModel.updateOne({ _id: conta._id }, { $set: { "meta.ultimaSincronia": new Date(), "meta.ultimoErro": "" } });
+    return n;
+  } catch (err: any) {
+    await ContaModel.updateOne({ _id: conta._id }, { $set: { "meta.ultimoErro": String(err.message).slice(0, 300) } }).catch(() => undefined);
+    throw err;
+  }
 }

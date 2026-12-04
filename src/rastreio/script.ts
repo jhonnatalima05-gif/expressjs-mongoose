@@ -1,14 +1,16 @@
 // Script instalado na página de vendas:
-//   <script src="https://SEU-SERVIDOR/r/t.js" async></script>
+//   <script src="https://SEU-SERVIDOR/r/t.js?c=CHAVE_DA_CONTA" async></script>
+// (sem ?c= os dados vão para o dono do servidor)
 // 1. Guarda as UTMs do anúncio (última origem com UTM vence) e os cookies da Meta (_fbc/_fbp).
 // 2. Cria um id de visitante e registra a visita no servidor.
 // 3. Acrescenta UTMs + sck=<id do visitante> a todo link que sai da página (checkout),
 //    para o gateway devolver a origem no webhook da venda.
 
-export function gerarScript(baseUrl: string) {
+export function gerarScript(baseUrl: string, chave = "") {
   return `(function(){
   if (window.__rastreio) return; window.__rastreio = true;
   var API = ${JSON.stringify(baseUrl)};
+  var CONTA = ${JSON.stringify(chave)};
   var CHAVES = ["utm_source","utm_medium","utm_campaign","utm_content","utm_term"];
   var DIAS = 30;
   function ls(k, v){ try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch(e){} }
@@ -31,7 +33,7 @@ export function gerarScript(baseUrl: string) {
   if (!fbc && q.get("fbclid")) { fbc = "fb.1." + Date.now() + "." + q.get("fbclid"); setCookie("_fbc", fbc); }
 
   function enviar(tipo, extra){
-    var dados = { tipo: tipo, vid: vid, pagina: location.href, referrer: document.referrer, fbc: cookie("_fbc") || fbc, fbp: cookie("_fbp") };
+    var dados = { tipo: tipo, c: CONTA || undefined, vid: vid, pagina: location.href, referrer: document.referrer, fbc: cookie("_fbc") || fbc, fbp: cookie("_fbp") };
     for (var k in salvo) if (k !== "em") dados[k] = salvo[k];
     for (var e in (extra||{})) dados[e] = extra[e];
     var corpo = JSON.stringify(dados);

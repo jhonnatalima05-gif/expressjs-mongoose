@@ -37,10 +37,11 @@ export function ehCakto(body: any) {
 
 // Valida a origem da Cakto: assinatura HMAC no header (preferida) ou o secret do corpo.
 // Sem CAKTO_WEBHOOK_SECRET configurado, aceita (e avisa no log).
-export function caktoAutentico(rawBody: Buffer | undefined, headers: Record<string, any>, body: any): boolean {
-  const segredo = process.env.CAKTO_WEBHOOK_SECRET;
+// segredoInformado: undefined = usa CAKTO_WEBHOOK_SECRET; "" ou null = conta sem segredo (aceita).
+export function caktoAutentico(rawBody: Buffer | undefined, headers: Record<string, any>, body: any, segredoInformado?: string | null): boolean {
+  const segredo = segredoInformado === undefined ? process.env.CAKTO_WEBHOOK_SECRET : segredoInformado;
   if (!segredo) {
-    console.warn("⚠️ CAKTO_WEBHOOK_SECRET não configurado: webhook da Cakto aceito sem validar a origem.");
+    if (segredoInformado === undefined) console.warn("⚠️ CAKTO_WEBHOOK_SECRET não configurado: webhook da Cakto aceito sem validar a origem.");
     return true;
   }
   const ts = String(headers["x-cakto-timestamp"] || "");
