@@ -411,6 +411,7 @@
   #conta h3 { font: 600 13px Inter, sans-serif; letter-spacing: 0; text-transform: none; color: var(--texto); margin: 26px 0 4px; }
   .selo { border-radius: 6px; font: 600 11.5px Inter, sans-serif; letter-spacing: .02em; text-transform: none; background: var(--realce); color: var(--suave); box-shadow: inset 0 0 0 1px var(--borda-forte); }
   .selo.pro { background: rgba(47,107,255,.14); color: #A9C1FF; box-shadow: inset 0 0 0 1px rgba(47,107,255,.35); }
+  .selo.plano-escala { background: rgba(217,161,59,.12); color: #E9C27A; box-shadow: inset 0 0 0 1px rgba(217,161,59,.35); }
   .selo.teste { background: rgba(46,182,125,.12); color: #7FD8AE; box-shadow: inset 0 0 0 1px rgba(46,182,125,.3); }
   .selo.atrasada { background: rgba(217,161,59,.12); color: #E9C27A; box-shadow: none; }
   .selo.cancelada { background: rgba(229,72,77,.12); color: #F09A9D; box-shadow: none; }
@@ -420,6 +421,231 @@
   @media (max-width: 760px) {
     .kpi { padding: 14px 12px 10px; } .kpi .val { font-size: 20px; } .chip b { font-size: 16px; }
     #login .card { padding: 28px 22px; }
+  }
+
+  /* ---------- Recursos novos: base comum ---------- */
+  button { cursor: pointer; }
+  button:disabled { cursor: default; }
+  textarea, select { font: inherit; color: inherit; }
+  .form-grid select, .form-grid textarea, .form-linha textarea, .campo-mini {
+    width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--borda-forte); background: var(--campo); color: var(--texto); font-size: 13.5px; color-scheme: dark;
+  }
+  .form-grid select:focus, .form-grid textarea:focus, .campo-mini:focus, .campo:focus { outline: 2px solid rgba(47,107,255,.5); outline-offset: 0; border-color: var(--azul); }
+  .form-grid input:disabled, .form-grid select:disabled, .form-linha input:disabled, .form-linha select:disabled, textarea:disabled { opacity: .55; }
+  .campo-mini { width: auto; padding: 6px 10px; font-size: 13px; }
+  .btn-mini { width: auto; padding: 7px 12px; font-size: 13px; }
+  .btn-perigo { background: rgba(229,72,77,.12); color: #F09A9D; box-shadow: inset 0 0 0 1px rgba(229,72,77,.3); }
+  .btn-perigo:hover { background: rgba(229,72,77,.2); }
+  .link-btn { border: 0; background: none; padding: 0; color: var(--ciano); font-size: 13px; }
+  .link-btn:hover { text-decoration: underline; }
+  .link-btn:disabled { color: var(--apagado); text-decoration: none; }
+  .link-btn.perigo { color: #F09A9D; }
+  .acoes-cab { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .sub-h { font: 600 13px Inter, sans-serif; color: var(--texto); margin: 20px 0 10px; }
+  .sub-h:first-child { margin-top: 0; }
+  .cab-sub { margin: 22px 0 10px; }
+  .cab-sub h3 { margin: 0; font: 600 13px Inter, sans-serif; }
+  .duas-iguais { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .carregando { color: var(--apagado); font-size: 13px; padding: 10px 0; }
+  .vazio-box { color: var(--suave); font-size: 13px; padding: 14px; border: 1px dashed var(--borda-forte); border-radius: 8px; }
+  .quebra { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .anywhere { overflow-wrap: anywhere; word-break: break-word; }
+
+  /* Selo de plano e aviso de upgrade */
+  .tag-plano { display: inline-block; padding: 1px 7px; border-radius: 5px; font: 600 10.5px/1.6 Inter, sans-serif; letter-spacing: .02em; vertical-align: 1px;
+    background: rgba(47,107,255,.14); color: #A9C1FF; box-shadow: inset 0 0 0 1px rgba(47,107,255,.35); }
+  .tag-plano.t-escala { background: rgba(217,161,59,.12); color: #E9C27A; box-shadow: inset 0 0 0 1px rgba(217,161,59,.35); }
+  .upgrade-box { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border-radius: 8px; border: 1px solid var(--borda-forte); background: var(--realce); font-size: 13px; color: var(--suave); }
+  .upgrade-box p { margin: 0; flex: 1 1 220px; color: var(--texto); }
+  .upgrade-box a { white-space: nowrap; }
+  .erro-box { padding: 12px 14px; border-radius: 8px; border: 1px solid rgba(229,72,77,.3); background: rgba(229,72,77,.06); color: #F09A9D; font-size: 13px; overflow-wrap: anywhere; }
+  .sem-recurso > :not(.upgrade-box) { display: none !important; }
+  .leitura-aviso { margin: 10px 0 0; padding: 10px 12px; border-radius: 8px; background: rgba(217,161,59,.06); border: 1px solid rgba(217,161,59,.28); color: #E9C27A; font-size: 13px; }
+
+  /* Topo: projeto, plano, sino */
+  .grupo-topo { display: inline-flex; align-items: center; gap: 8px; }
+  .seletor { max-width: 200px; padding: 7px 28px 7px 10px; border-radius: 8px; border: 1px solid var(--borda); background: var(--painel); color: var(--texto); font-size: 13px; color-scheme: dark; }
+  .btn-sino { position: relative; }
+  .contador { position: absolute; top: 2px; right: 1px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--vermelho); color: #fff; font: 600 10px/16px Inter, sans-serif; text-align: center; pointer-events: none; }
+  .so-celular { display: none !important; }
+
+  /* Gaveta lateral (alertas e assistente) */
+  .veu { position: fixed; inset: 0; z-index: 40; background: rgba(5,7,12,.55); }
+  .gaveta { position: fixed; z-index: 41; top: 0; right: 0; bottom: 0; width: min(440px, 100vw); display: flex; flex-direction: column; background: var(--painel); border-left: 1px solid var(--borda-forte);
+    transform: translateX(102%); transition: transform .22s ease; visibility: hidden; }
+  .gaveta.aberta { transform: none; visibility: visible; }
+  .gaveta-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 18px; border-bottom: 1px solid var(--borda); }
+  .gaveta-cab h2 { margin: 0; font: 600 15px Inter, sans-serif; }
+  .gaveta-corpo { flex: 1; overflow-y: auto; padding: 14px 18px; overscroll-behavior: contain; }
+  .gaveta-pe { padding: 12px 18px; border-top: 1px solid var(--borda); }
+  .fechar { width: 32px; height: 32px; border-radius: 6px; border: 0; background: transparent; color: var(--suave); font-size: 18px; line-height: 1; }
+  .fechar:hover { background: var(--realce); color: var(--texto); }
+
+  .alerta { display: grid; gap: 4px; padding: 12px 12px 12px 14px; border-radius: 8px; border: 1px solid var(--borda); margin-bottom: 8px; position: relative; overflow: hidden; }
+  .alerta::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--apagado); }
+  .alerta.critico::before { background: var(--vermelho); } .alerta.atencao::before { background: var(--ambar); } .alerta.info::before { background: var(--ciano); }
+  .alerta.nao-lido { background: rgba(91,135,255,.05); }
+  .alerta.resolvido { opacity: .55; }
+  .alerta b { font-weight: 600; font-size: 13.5px; overflow-wrap: anywhere; }
+  .alerta p { margin: 0; color: var(--suave); font-size: 12.5px; overflow-wrap: anywhere; }
+  .alerta .rodape { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 4px; font-size: 12px; color: var(--apagado); }
+
+  /* Diagnóstico e sugestões */
+  .diag-resumo { margin: 0 0 12px; font-size: 14px; line-height: 1.6; }
+  .diag-lista { margin: 0 0 14px; padding-left: 18px; color: var(--suave); font-size: 13px; display: grid; gap: 4px; }
+  .diag-lista li::marker { color: var(--apagado); }
+  .sugestao { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--borda); }
+  .sugestao p { margin: 3px 0 0; color: var(--suave); font-size: 12.5px; }
+  .sugestao b { font-weight: 600; overflow-wrap: anywhere; }
+  .sugestao small { color: var(--apagado); }
+  .acao-tag { display: inline-block; padding: 1px 7px; margin-right: 6px; border-radius: 5px; font: 600 11px/1.6 Inter, sans-serif; background: var(--realce); color: var(--suave); box-shadow: inset 0 0 0 1px var(--borda-forte); }
+  .acao-tag.pausar, .acao-tag.reduzir_orcamento { color: #F09A9D; } .acao-tag.ativar, .acao-tag.aumentar_orcamento { color: #7FD8AE; }
+  .meta-linha { color: var(--apagado); font-size: 12px; margin: 0 0 12px; }
+
+  /* Previsão */
+  .prev-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .prev-bloco h3 { margin: 0 0 6px; font: 500 12.5px Inter, sans-serif; color: var(--suave); }
+  .prev-num { font: 600 22px/1.2 Inter, sans-serif; letter-spacing: -.02em; white-space: nowrap; }
+  .prev-bloco .linhas b { white-space: nowrap; }
+  .prev-bloco > small { display: block; color: var(--apagado); font-size: 12px; margin: 2px 0 10px; }
+  .progresso { height: 5px; border-radius: 3px; background: var(--realce); overflow: hidden; margin: 0 0 10px; }
+  .progresso i { display: block; height: 100%; background: var(--ciano); }
+
+  /* Plataformas */
+  .plats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .plat-card { padding: 14px; border: 1px solid var(--borda); border-radius: 10px; background: var(--campo); min-width: 0; }
+  .plat-topo { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .plat-num { font: 600 20px/1.2 Inter, sans-serif; white-space: nowrap; }
+  .plat-card > small { color: var(--apagado); font-size: 12px; display: block; margin-bottom: 10px; }
+  .plat { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--suave); white-space: nowrap; }
+  .plat::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--apagado); }
+  .plat-meta::before { background: #5B87FF; } .plat-google::before { background: #2EB67D; } .plat-tiktok::before { background: #E5484D; }
+  .plat-whatsapp::before { background: #25D366; } .plat-outros::before { background: var(--violeta); }
+  td.nome .plat { margin-right: 6px; font-size: 11px; }
+  .pix-faixa { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--borda); font-size: 13px; }
+  .pix-faixa .trilha { height: 6px; border-radius: 3px; background: var(--realce); overflow: hidden; }
+  .pix-faixa .trilha i { display: block; height: 100%; background: var(--verde); }
+  .pix-faixa small { color: var(--suave); }
+
+  /* Status de fadiga e tabelas compactas */
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 5px; font: 600 11.5px/1.5 Inter, sans-serif; }
+  .badge.cansado { background: rgba(229,72,77,.12); color: #F09A9D; }
+  .badge.cansando { background: rgba(217,161,59,.12); color: #E9C27A; }
+  .badge.ok { background: rgba(46,182,125,.12); color: #7FD8AE; }
+  .badge.neutro { background: var(--realce); color: var(--suave); }
+  table.compacta th { cursor: default; }
+  table.compacta td.nome { min-width: 180px; }
+  table.compacta td.texto { white-space: normal; text-align: left; min-width: 200px; color: var(--suave); }
+  table.compacta th.texto { text-align: left; }
+  #tabAcoes th, #tabAcoes td { text-align: left; }
+  #tabAcoes td.texto { min-width: 300px; }
+  .lista-ideias { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .ideia { padding: 12px 14px; border: 1px solid var(--borda); border-radius: 8px; background: var(--campo); font-size: 13px; }
+  .ideia b { display: block; margin-bottom: 4px; }
+  .ideia q { display: block; color: var(--texto); margin-bottom: 6px; }
+  .ideia small { color: var(--apagado); }
+
+  /* Regras */
+  .regra { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--borda); }
+  .regra b { font-weight: 600; display: block; overflow-wrap: anywhere; }
+  .regra span { color: var(--suave); font-size: 13px; }
+  .regra small { display: block; color: var(--apagado); font-size: 12px; }
+  .regra .botoes { display: flex; gap: 12px; }
+  .regra.desligada b, .regra.desligada span { opacity: .55; }
+  .form-regra { margin-top: 14px; padding: 14px; border: 1px solid var(--borda); border-radius: 10px; background: var(--campo); }
+  .form-regra .form-grid { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+  .previa { margin: 4px 0 12px; padding: 10px 12px; border-radius: 8px; background: var(--realce); color: var(--texto); font-size: 13px; }
+
+  /* Interruptor (checkbox) */
+  .interruptor { position: relative; display: inline-flex; align-items: center; gap: 10px; font-size: 13px; color: var(--texto); cursor: pointer; user-select: none; }
+  .interruptor input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .interruptor span { position: relative; flex: none; width: 34px; height: 20px; border-radius: 10px; background: var(--borda-forte); transition: background .15s; }
+  .interruptor span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #C9D1DE; transition: transform .15s; }
+  .interruptor input:checked + span { background: var(--azul); }
+  .interruptor input:checked + span::after { transform: translateX(14px); background: #fff; }
+  .interruptor input:focus-visible + span { outline: 2px solid rgba(47,107,255,.6); outline-offset: 2px; }
+  .interruptor input:disabled + span { opacity: .5; }
+  .toggles { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px 16px; margin: 6px 0 14px; }
+
+  /* Copiar */
+  .campo-copiar { display: flex; gap: 8px; align-items: stretch; margin: 6px 0 10px; }
+  .campo-copiar input { flex: 1; min-width: 0; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--borda-forte); background: var(--campo); color: #C9D1DE; font: 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .campo-copiar .btn { flex: none; }
+
+  /* Abas (Minha conta) */
+  .abas { display: flex; flex-wrap: wrap; gap: 4px; margin: 14px 0 4px; padding: 3px; border: 1px solid var(--borda); border-radius: 8px; background: var(--campo); }
+  .abas button { border: 0; background: none; padding: 7px 12px; border-radius: 6px; color: var(--suave); font-weight: 500; font-size: 13px; }
+  .abas button:hover { color: var(--texto); }
+  .abas button.ativo { background: var(--realce); color: var(--texto); box-shadow: inset 0 0 0 1px var(--borda-forte); }
+  .aba { display: none; } .aba.ativa { display: block; }
+  .linha-produto { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .linha-produto input { width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--borda-forte); background: var(--campo); color: var(--texto); font-size: 13.5px; }
+  .lista-checks { display: grid; gap: 6px; margin: 4px 0 8px; }
+  .lista-checks label { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--texto); }
+  .projeto-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--borda); font-size: 13px; }
+
+  /* Números compactos (WhatsApp) */
+  .mini-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+  .mini-kpi { padding: 12px 14px; border: 1px solid var(--borda); border-radius: 10px; background: var(--campo); min-width: 0; }
+  .mini-kpi span { display: block; color: var(--suave); font-size: 12px; }
+  .mini-kpi b { font: 600 18px/1.3 Inter, sans-serif; white-space: nowrap; }
+  .mini-kpis > .erro-box, .mini-kpis > .upgrade-box { grid-column: 1 / -1; }
+
+  /* Assistente IA */
+  .fab-ia { position: fixed; right: 20px; bottom: 20px; z-index: 30; display: inline-flex; align-items: center; gap: 8px; padding: 11px 16px; border: 0; border-radius: 999px;
+    background: var(--azul); color: #fff; font-weight: 600; font-size: 13.5px; box-shadow: 0 10px 24px -8px rgba(0,0,0,.6); }
+  .fab-ia:hover { background: #2559DB; }
+  .fab-ia svg { width: 17px; height: 17px; }
+  .chat { display: grid; gap: 10px; align-content: start; }
+  .bolha { max-width: 88%; padding: 10px 12px; border-radius: 10px; font-size: 13.5px; line-height: 1.55; overflow-wrap: anywhere; }
+  .bolha.u { justify-self: end; background: rgba(47,107,255,.16); border: 1px solid rgba(47,107,255,.3); }
+  .bolha.a { justify-self: start; background: var(--campo); border: 1px solid var(--borda); }
+  .bolha.erro { border-color: rgba(229,72,77,.3); color: #F09A9D; }
+  .bolha.pensando { color: var(--apagado); }
+  .chips-ia { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .chips-ia button { border: 1px solid var(--borda-forte); background: var(--campo); color: var(--suave); padding: 6px 10px; border-radius: 999px; font-size: 12.5px; }
+  .chips-ia button:hover { color: var(--texto); background: var(--realce); }
+  .form-chat { display: flex; gap: 8px; align-items: flex-end; }
+  .form-chat textarea { flex: 1; min-width: 0; resize: none; height: 44px; max-height: 120px; padding: 11px 12px; border-radius: 8px; border: 1px solid var(--borda-forte); background: var(--campo); color: var(--texto); font-size: 13.5px; }
+  .form-chat textarea:focus { outline: 2px solid rgba(47,107,255,.5); outline-offset: 0; border-color: var(--azul); }
+  .cota { color: var(--apagado); font-size: 11.5px; margin-top: 6px; min-height: 16px; }
+
+  /* Confirmação e aviso rápido */
+  .modal { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(5,7,12,.6); }
+  .modal .card { width: 100%; max-width: 460px; padding: 22px; }
+  .modal h2 { margin: 0 0 10px; font: 600 16px Inter, sans-serif; }
+  .modal p { margin: 0 0 10px; color: var(--suave); font-size: 13.5px; line-height: 1.55; overflow-wrap: anywhere; }
+  .modal .acoes { justify-content: flex-end; margin-top: 16px; }
+  .toast { position: fixed; left: 50%; bottom: 24px; z-index: 70; transform: translateX(-50%); max-width: min(520px, calc(100vw - 32px)); padding: 11px 16px; border-radius: 8px;
+    background: #1A1F29; border: 1px solid var(--borda-forte); font-size: 13.5px; box-shadow: 0 12px 30px -12px rgba(0,0,0,.7); overflow-wrap: anywhere; }
+  .toast.ok { border-color: rgba(46,182,125,.45); } .toast.erro { border-color: rgba(229,72,77,.45); color: #F4B4B6; }
+
+  /* Relatório público (somente leitura) */
+  body.publico nav.trilho, body.publico #notif, body.publico #btnAlertas, body.publico #seletorProjeto, body.publico #btnContaTopo,
+  body.publico .fab-ia, body.publico #pedidos, body.publico #instalacao, body.publico #conta, body.publico #clientes, body.publico #linhaDiag,
+  body.publico #regras, body.publico #criativos, body.publico #whatsapp, body.publico #cardFeed, body.publico #avisoMeta, body.publico #upsell { display: none !important; }
+  body.publico .layout { grid-template-columns: minmax(0, 1fr); }
+  body.publico .lado { grid-template-rows: none; }
+  .selo-publico { display: none; }
+  body.publico .selo-publico { display: inline-block; }
+
+  @media (max-width: 1100px) { .duas-iguais { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 760px) {
+    .so-celular:not(.oculto) { display: grid !important; }
+    .grupo-topo { flex-wrap: wrap; }
+    .seletor { max-width: 150px; }
+    .prev-grid { grid-template-columns: minmax(0, 1fr); }
+    .mini-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .regra { grid-template-columns: auto minmax(0, 1fr); }
+    .regra .botoes { grid-column: 2; }
+    .sugestao { grid-template-columns: minmax(0, 1fr); }
+    .pix-faixa { grid-template-columns: minmax(0, 1fr) auto; }
+    .pix-faixa .trilha { grid-column: 1 / -1; grid-row: 2; }
+    .linha-produto { grid-template-columns: minmax(0, 1fr) 96px auto; }
+    .fab-ia { right: 14px; bottom: 14px; padding: 12px; }
+    .fab-ia span { display: none; }
+    .abas button { padding: 7px 10px; }
+    main { padding-bottom: 80px; }
   }
 
 </style>
@@ -436,6 +662,7 @@
     <symbol id="i-lista" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></symbol>
     <symbol id="i-usuario" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
     <symbol id="i-grupo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></symbol>
+    <symbol id="i-alerta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
     <symbol id="i-sino" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
     <symbol id="i-codigo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></symbol>
     <symbol id="i-sair" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/></symbol>
@@ -446,6 +673,11 @@
     <symbol id="i-roas" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></symbol>
     <symbol id="i-carrinho" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L22 7H6"/></symbol>
     <symbol id="i-cpa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></symbol>
+    <symbol id="i-ia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></symbol>
+    <symbol id="i-raio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+    <symbol id="i-imagem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/></symbol>
+    <symbol id="i-pulso" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
   </defs>
 </svg>
 
@@ -476,9 +708,13 @@
   <nav class="trilho" aria-label="Seções">
     <svg class="marca" width="34" height="34"><use href="#i-logo"/></svg>
     <a href="#visao" class="ativo" title="Visão geral"><svg><use href="#i-grade"/></svg></a>
+    <a href="#linhaDiag" title="Diagnóstico e previsão"><svg><use href="#i-pulso"/></svg></a>
     <a href="#mapa" title="Mapa de vendas"><svg><use href="#i-globo"/></svg></a>
     <a href="#campanhas" title="Campanhas"><svg><use href="#i-alvo"/></svg></a>
     <a href="#funil" title="Funil de conversão"><svg><use href="#i-funil"/></svg></a>
+    <a href="#criativos" title="Criativos"><svg><use href="#i-imagem"/></svg></a>
+    <a href="#regras" title="Regras automáticas"><svg><use href="#i-raio"/></svg></a>
+    <a href="#whatsapp" title="WhatsApp"><svg><use href="#i-chat"/></svg></a>
     <a href="#pedidos" title="Pedidos"><svg><use href="#i-lista"/></svg></a>
     <a href="#instalacao" title="Instalação"><svg><use href="#i-codigo"/></svg></a>
     <a href="#conta" id="navConta" class="oculto" title="Minha conta"><svg><use href="#i-usuario"/></svg></a>
@@ -497,12 +733,19 @@
 </g><path d="M51.8246325272641 60.0V24.27311522048364H61.51453295400663V60.0ZM61.51453295400663 40.250355618776666 57.74212897107634 37.73541963015647Q58.407847321005214 31.15220483641536 61.5885016595543 27.342816500711237Q64.76915599810337 23.53342816500711 70.76062114746325 23.53342816500711Q73.3495258416311 23.53342816500711 75.42064959696539 24.38406827880512Q77.49177335229967 25.23470839260313 79.19305357989569 27.157894736842103L73.12761972498814 34.11095305832148Q72.31396396396396 33.22332859174964 71.16744902797534 32.779516358463724Q70.02093409198672 32.33570412517781 68.54155998103366 32.33570412517781Q65.43487434803224 32.33570412517781 63.47470365101944 34.29587482219061Q61.51453295400663 36.25604551920341 61.51453295400663 40.250355618776666Z" fill="currentColor"/><path d="M98.06872925557136 60.73968705547653Q93.18679468942626 60.73968705547653 89.26645329540065 58.298719772403985Q85.34611190137505 55.85775248933144 83.12705073494547 51.64153627311522Q80.90798956851589 47.425320056899004 80.90798956851589 42.17354196301565Q80.90798956851589 36.847795163584635 83.12705073494547 32.63157894736842Q85.34611190137505 28.415362731152204 89.26645329540065 25.974395448079655Q93.18679468942626 23.53342816500711 98.06872925557136 23.53342816500711Q101.91510194404931 23.53342816500711 104.94781887150307 25.086770981507822Q107.98053579895685 26.640113798008535 109.79276908487435 29.413940256045517Q111.60500237079185 32.1877667140825 111.75293978188715 35.66429587482219V48.534850640113795Q111.60500237079185 52.08534850640114 109.79276908487435 54.8221906116643Q107.98053579895685 57.559032716927454 104.94781887150307 59.14935988620199Q101.91510194404931 60.73968705547653 98.06872925557136 60.73968705547653ZM99.84397818871503 51.78947368421053Q103.91225699383594 51.78947368421053 106.42719298245615 49.0896159317212Q108.94212897107634 46.38975817923186 108.94212897107634 42.099573257467995Q108.94212897107634 39.28876244665719 107.79561403508772 37.106685633001426Q106.6490990990991 34.924608819345664 104.61495969653865 33.70412517780939Q102.58082029397819 32.48364153627311 99.84397818871503 32.48364153627311Q97.18110478899953 32.48364153627311 95.14696538643908 33.70412517780939Q93.11282598387862 34.924608819345664 91.96631104789 37.106685633001426Q90.81979611190138 39.28876244665719 90.81979611190138 42.099573257467995Q90.81979611190138 44.98435277382646 91.96631104789 47.16642958748222Q93.11282598387862 49.34850640113798 95.14696538643908 50.56899004267426Q97.18110478899953 51.78947368421053 99.84397818871503 51.78947368421053ZM108.42434803224278 60.0V50.38406827880512L109.97769084874348 41.65576102418208L108.42434803224278 33.075391180654336V24.27311522048364H118.04027975343766V60.0Z" fill="currentColor"/><path d="M142.68551446183025 60.73968705547653Q137.21183025130395 60.73968705547653 132.8476766239924 58.298719772403985Q128.4835229966809 55.85775248933144 125.9685870080607 51.64153627311522Q123.4536510194405 47.425320056899004 123.4536510194405 42.17354196301565Q123.4536510194405 36.847795163584635 125.9685870080607 32.63157894736842Q128.4835229966809 28.415362731152204 132.88466097676627 25.937411095305833Q137.2857989568516 23.45945945945946 142.68551446183025 23.45945945945946Q146.90173067804648 23.45945945945946 150.45222854433382 25.01280227596017Q154.00272641062116 26.56614509246088 156.591631104789 29.450924608819346L150.37825983878616 35.738264580369844Q148.97285443338075 34.18492176386913 147.01268373636793 33.37126600284495Q145.05251303935515 32.55761024182077 142.68551446183025 32.55761024182077Q140.02264106211476 32.55761024182077 137.91453295400663 33.778093883357045Q135.80642484589853 34.998577524893314 134.58594120436226 37.10668563300142Q133.365457562826 39.21479374110953 133.365457562826 42.099573257467995Q133.365457562826 44.9103840682788 134.58594120436226 47.092460881934564Q135.80642484589853 49.274537695590325 137.91453295400663 50.4950213371266Q140.02264106211476 51.71550497866287 142.68551446183025 51.71550497866287Q145.1264817449028 51.71550497866287 147.0866524419156 50.86486486486486Q149.0468231389284 50.014224751066855 150.45222854433382 48.38691322901849L156.73956851588432 54.67425320056899Q154.00272641062116 57.633001422475104 150.45222854433382 59.18634423897582Q146.90173067804648 60.73968705547653 142.68551446183025 60.73968705547653Z" fill="currentColor"/><path d="M184.19561403508774 60.0 170.36346609767665 41.58179231863443 184.1216453295401 24.27311522048364H195.2909198672357L179.16574205784735 43.80085348506401L179.5355855855856 39.066856330014225L196.03060692271222 60.0ZM161.41325272641066 60.0V6.52062588904694H171.1031531531532V60.0Z" fill="currentColor"/><path d="M215.73359412043624 60.73968705547653Q210.25990990990994 60.73968705547653 205.89575628259843 58.298719772403985Q201.5316026552869 55.85775248933144 199.0166666666667 51.64153627311522Q196.5017306780465 47.425320056899004 196.5017306780465 42.17354196301565Q196.5017306780465 36.847795163584635 199.0166666666667 32.63157894736842Q201.5316026552869 28.415362731152204 205.93274063537223 25.937411095305833Q210.3338786154576 23.45945945945946 215.73359412043624 23.45945945945946Q219.94981033665246 23.45945945945946 223.5003082029398 25.01280227596017Q227.05080606922715 26.56614509246088 229.639710763395 29.450924608819346L223.42633949739215 35.738264580369844Q222.02093409198676 34.18492176386913 220.06076339497395 33.37126600284495Q218.10059269796113 32.55761024182077 215.73359412043624 32.55761024182077Q213.07072072072074 32.55761024182077 210.96261261261265 33.778093883357045Q208.85450450450452 34.998577524893314 207.63402086296824 37.10668563300142Q206.41353722143197 39.21479374110953 206.41353722143197 42.099573257467995Q206.41353722143197 44.9103840682788 207.63402086296824 47.092460881934564Q208.85450450450452 49.274537695590325 210.96261261261265 50.4950213371266Q213.07072072072074 51.71550497866287 215.73359412043624 51.71550497866287Q218.1745614035088 51.71550497866287 220.1347321005216 50.86486486486486Q222.0949027975344 50.014224751066855 223.5003082029398 48.38691322901849L229.7876481744903 54.67425320056899Q227.05080606922715 57.633001422475104 223.5003082029398 59.18634423897582Q219.94981033665246 60.73968705547653 215.73359412043624 60.73968705547653Z" fill="#2F6BFF"/><path d="M249.4030109056425 60.73968705547653Q244.5210763394974 60.73968705547653 240.6007349454718 58.298719772403985Q236.6803935514462 55.85775248933144 234.4613323850166 51.64153627311522Q232.242271218587 47.425320056899004 232.242271218587 42.17354196301565Q232.242271218587 36.847795163584635 234.4613323850166 32.63157894736842Q236.6803935514462 28.415362731152204 240.6007349454718 25.974395448079655Q244.5210763394974 23.53342816500711 249.4030109056425 23.53342816500711Q253.24938359412045 23.53342816500711 256.2821005215742 25.086770981507822Q259.314817449028 26.640113798008535 261.1270507349455 29.413940256045517Q262.939284020863 32.1877667140825 263.08722143195826 35.66429587482219V48.534850640113795Q262.939284020863 52.08534850640114 261.1270507349455 54.8221906116643Q259.314817449028 57.559032716927454 256.2821005215742 59.14935988620199Q253.24938359412045 60.73968705547653 249.4030109056425 60.73968705547653ZM251.17825983878618 51.78947368421053Q255.2465386439071 51.78947368421053 257.76147463252727 49.0896159317212Q260.2764106211475 46.38975817923186 260.2764106211475 42.099573257467995Q260.2764106211475 39.28876244665719 259.1298956851589 37.106685633001426Q257.98338074917024 34.924608819345664 255.94924134660977 33.70412517780939Q253.91510194404933 32.48364153627311 251.17825983878618 32.48364153627311Q248.51538643907065 32.48364153627311 246.48124703651018 33.70412517780939Q244.44710763394974 34.924608819345664 243.30059269796112 37.106685633001426Q242.1540777619725 39.28876244665719 242.1540777619725 42.099573257467995Q242.1540777619725 44.98435277382646 243.30059269796112 47.16642958748222Q244.44710763394974 49.34850640113798 246.48124703651018 50.56899004267426Q248.51538643907065 51.78947368421053 251.17825983878618 51.78947368421053ZM259.7586296823139 60.0V50.38406827880512L261.3119724988146 41.65576102418208L259.7586296823139 33.075391180654336V24.27311522048364H269.3745614035088V60.0Z" fill="#2F6BFF"/><path d="M289.43373636794695 60.81365576102418Q286.40101944049314 60.81365576102418 283.47925557136085 60.0Q280.55749170222856 59.18634423897582 278.116524419156 57.74395448079659Q275.6755571360835 56.30156472261736 273.9003082029398 54.23044096728307L279.66986723565674 48.38691322901849Q281.5190848743481 50.45803698435277 283.9600521574206 51.493598862019915Q286.40101944049314 52.52916073968706 289.3597676623993 52.52916073968706Q291.7267662399242 52.52916073968706 292.9472498814605 51.86344238975818Q294.16773352299674 51.1977240398293 294.16773352299674 49.86628733997155Q294.16773352299674 48.38691322901849 292.8732811759128 47.57325746799431Q291.5788288288289 46.75960170697013 289.50770507349455 46.204836415362735Q287.4365813181603 45.65007112375533 285.18053579895684 44.94736842105263Q282.92449027975346 44.24466571834993 280.8533665244192 43.09815078236131Q278.7822427690849 41.95163584637269 277.487790422001 39.91749644381223Q276.19333807491705 37.88335704125178 276.19333807491705 34.62873399715505Q276.19333807491705 31.226173541963014 277.85763394973924 28.711237553342816Q279.5219298245614 26.196301564722617 282.6286154575629 24.79089615931721Q285.7353010905643 23.385490753911803 289.9515173067805 23.385490753911803Q294.38963963963965 23.385490753911803 297.9771218587008 24.938833570412516Q301.564604077762 26.49217638691323 303.9316026552869 29.59886201991465L298.0880749170223 35.44238975817923Q296.460763394974 33.445234708392604 294.4266239924135 32.55761024182077Q292.39248458985304 31.669985775248932 290.02548601232814 31.669985775248932Q287.8803935514462 31.669985775248932 286.73387861545757 32.33570412517781Q285.587363679469 33.001422475106686 285.587363679469 34.18492176386913Q285.587363679469 35.51635846372689 286.8818160265529 36.25604551920341Q288.17626837363684 36.99573257467994 290.2473921289711 37.550497866287344Q292.3185158843054 38.10526315789474 294.5745614035088 38.80796586059744Q296.8306069227122 39.51066856330014 298.8647463252727 40.76813655761024Q300.89888572783315 42.02560455192034 302.19333807491705 44.09672830725462Q303.487790422001 46.167852062588906 303.487790422001 49.42247510668563Q303.487790422001 54.67425320056899 299.7153864390707 57.74395448079659Q295.9429824561404 60.81365576102418 289.43373636794695 60.81365576102418Z" fill="#2F6BFF"/><path d="M333.2368658131817 60.0V39.51066856330014Q333.2368658131817 36.33001422475107 331.239710763395 34.33285917496444Q329.2425557136084 32.33570412517781 326.06190137505934 32.33570412517781Q323.990777619725 32.33570412517781 322.3634660976767 33.22332859174965Q320.7361545756283 34.11095305832148 319.8115457562826 35.738264580369844Q318.886936936937 37.3655761024182 318.886936936937 39.51066856330014L315.1145329540067 37.587482219061165Q315.1145329540067 33.37126600284495 316.8897818871503 30.2275960170697Q318.665030820294 27.083926031294453 321.8087008060693 25.30867709815078Q324.95237079184454 23.53342816500711 329.0206495969654 23.53342816500711Q333.08892840208637 23.53342816500711 336.2325983878616 25.30867709815078Q339.37626837363683 27.083926031294453 341.15151730678053 30.190611664295872Q342.9267662399242 33.29729729729729 342.9267662399242 37.3655761024182V60.0ZM309.19703651019444 60.0V6.52062588904694H318.886936936937V60.0Z" fill="#2F6BFF"/></svg>
         <span class="divisor" aria-hidden="true"></span>
         <div>
-          <h1>Painel de Vendas</h1>
+          <h1 id="tituloPainel">Painel de Vendas</h1>
           <p id="subtitulo">Carregando…</p>
         </div>
         <span class="vivo"><i></i>Ao vivo</span>
+        <span class="selo selo-publico">Somente leitura</span>
       </div>
       <div class="controles">
+        <div class="grupo-topo">
+          <select id="seletorProjeto" class="seletor oculto" aria-label="Projeto"></select>
+          <span id="seloPlano"></span>
+          <button class="btn-icone btn-sino oculto" id="btnAlertas" title="Alertas" aria-label="Alertas" aria-haspopup="dialog"><svg><use href="#i-alerta"/></svg><span class="contador oculto" id="contAlertas"></span></button>
+          <a class="btn-icone so-celular oculto" id="btnContaTopo" href="#conta" title="Minha conta" aria-label="Minha conta"><svg><use href="#i-usuario"/></svg></a>
+        </div>
         <div class="segmentado" id="periodos">
           <button data-p="hoje">Hoje</button>
           <button data-p="ontem">Ontem</button>
@@ -532,6 +775,24 @@
       <a class="btn btn-auto" id="linkUpgrade" href="/#planos" target="_blank" rel="noopener">Conhecer o Pro</a>
     </section>
 
+    <!-- Diagnóstico do dia (IA) e previsão -->
+    <section class="duas" id="linhaDiag">
+      <div class="card" id="diagnostico">
+        <div class="cab">
+          <h2>Diagnóstico do <b>dia</b></h2>
+          <div class="acoes-cab">
+            <input type="date" id="diagDia" class="campo-mini" aria-label="Dia do diagnóstico" title="Dia (vazio = mais recente)">
+            <button class="btn btn-sec btn-mini" id="diagGerar" data-edicao>Gerar agora</button>
+          </div>
+        </div>
+        <div id="diagCorpo"><p class="carregando">Carregando…</p></div>
+      </div>
+      <div class="card" id="previsao">
+        <div class="cab"><h2>Previsão</h2><small id="prevQuando"></small></div>
+        <div id="prevCorpo"><p class="carregando">Carregando…</p></div>
+      </div>
+    </section>
+
     <section class="heroi" id="mapa">
       <div class="card globo-card">
         <div class="cab">
@@ -558,7 +819,7 @@
           <div class="cab"><h2>Ranking por <b>região</b></h2><small id="semLocal"></small></div>
           <div class="ranking" id="ranking"></div>
         </div>
-        <div class="card">
+        <div class="card" id="cardFeed">
           <div class="cab"><h2>Feed <b>ao vivo</b></h2><small id="atualizadoEm"></small></div>
           <div class="feed" id="feed"></div>
         </div>
@@ -581,6 +842,13 @@
         </div>
         <div class="metodos" id="metodos"></div>
       </div>
+    </section>
+
+    <!-- Resultado por plataforma de anúncio + conversão do Pix -->
+    <section class="card" id="plataformas">
+      <div class="cab"><h2>Resultado por <b>plataforma</b></h2><small>vendas atribuídas pela origem do clique</small></div>
+      <div class="plats" id="plats"></div>
+      <div id="pixFaixa"></div>
     </section>
 
     <section class="card" id="campanhas">
@@ -614,6 +882,88 @@
       <div class="card"><div class="cab"><h2><b>Produtos</b></h2></div><div class="ranking" id="produtos"></div></div>
     </section>
 
+    <!-- Criativos: fadiga e análise da IA -->
+    <section class="card" id="criativos">
+      <div class="cab"><h2><b>Criativos</b></h2><small>últimos 14 dias</small></div>
+      <div data-recurso="fadiga" data-plano="pro" data-msg="O detector de criativo cansado faz parte do plano Pro.">
+        <h3 class="sub-h">Fadiga dos anúncios</h3>
+        <p class="nota" style="margin:0 0 10px">Compara CTR, frequência e CPA dos últimos 3 dias com os dias anteriores do mesmo anúncio.</p>
+        <div id="fadigaCorpo"><p class="carregando">Carregando…</p></div>
+      </div>
+      <div data-recurso="ia" data-plano="pro" data-msg="A análise de criativos com IA faz parte do plano Pro.">
+        <div class="cab cab-sub"><h3>Análise dos criativos com IA</h3><button class="btn btn-sec btn-mini" id="criGerar">Gerar nova análise</button></div>
+        <div id="criCorpo"><p class="carregando">Carregando…</p></div>
+      </div>
+    </section>
+
+    <!-- Regras automáticas e histórico de ações -->
+    <section class="card" id="regras">
+      <div class="cab"><h2>Regras <b>automáticas</b></h2><small>verificadas a cada 15 minutos</small></div>
+      <div data-recurso="regras" data-plano="pro" data-msg="Regras automáticas (avisar e pausar anúncios) fazem parte do plano Pro.">
+        <div id="regrasLista"><p class="carregando">Carregando…</p></div>
+        <div class="acoes" style="margin-top:12px"><button class="btn btn-sec btn-mini" id="novaRegra" data-edicao>Nova regra</button></div>
+        <form class="form-regra oculto" id="formRegra" novalidate>
+          <div class="form-grid">
+            <label>Nome <small>(opcional)</small><input id="rgNome" maxlength="80" autocomplete="off" placeholder="Ex.: Corta CPA alto"></label>
+            <label>Aplicar em<select id="rgNivel"><option value="anuncio">Anúncio</option><option value="conjunto">Conjunto</option><option value="campanha">Campanha</option></select></label>
+            <label>Métrica<select id="rgMetrica"><option value="cpa">CPA</option><option value="roas">ROAS</option><option value="gasto">Gasto</option><option value="vendas">Vendas</option><option value="lucro">Lucro</option><option value="ctr">CTR</option></select></label>
+            <label>Condição<select id="rgOperador"><option value=">">maior que</option><option value=">=">maior ou igual a</option><option value="<">menor que</option><option value="<=">menor ou igual a</option></select></label>
+            <label><span>Valor <small id="rgUnidade">(R$)</small></span><input id="rgValor" inputmode="decimal" autocomplete="off" placeholder="Ex.: 80"></label>
+            <label>Período<select id="rgJanela"><option value="hoje">Hoje</option><option value="3d">Últimos 3 dias</option><option value="7d">Últimos 7 dias</option></select></label>
+            <label><span>Só depois de gastar <small>(R$)</small></span><input id="rgGastoMin" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+            <label>Ação<select id="rgAcao"><option value="avisar">Só avisar</option><option value="pausar">Pausar</option><option value="aumentar_orcamento">Aumentar orçamento (Escala)</option><option value="reduzir_orcamento">Reduzir orçamento (Escala)</option></select></label>
+            <label id="rgPctBox" class="oculto"><span>Percentual <small>(1 a 50%)</small></span><input id="rgPct" inputmode="numeric" autocomplete="off" value="20"></label>
+          </div>
+          <label class="interruptor" style="margin-bottom:12px"><input type="checkbox" id="rgAtiva" checked><span></span>Regra ligada</label>
+          <div class="previa" id="rgPrevia"></div>
+          <div class="acoes"><button class="btn btn-auto" type="submit" id="rgSalvar" data-edicao>Salvar regra</button><button class="btn btn-sec" type="button" id="rgCancelar">Cancelar</button><span id="rgMsg"></span></div>
+        </form>
+      </div>
+      <h3 class="sub-h" style="margin-top:24px">Histórico de ações nos anúncios</h3>
+      <div class="rolagem"><table class="compacta" id="tabAcoes"></table></div>
+    </section>
+
+    <!-- Rastreio de vendas pelo WhatsApp -->
+    <section class="card" id="whatsapp">
+      <div class="cab"><h2>Vendas pelo <b>WhatsApp</b></h2><small>últimos 7 dias</small></div>
+      <div data-recurso="whatsapp" data-plano="pro" data-msg="O rastreio de vendas pelo WhatsApp faz parte do plano Pro.">
+        <div class="mini-kpis" id="wppNums"></div>
+        <div class="duas-iguais">
+          <div>
+            <h3 class="sub-h">Link para o anúncio</h3>
+            <p class="nota" style="margin:0 0 10px">Use este link como destino do anúncio. Ele registra a origem do clique e abre o WhatsApp com um código (ex.: TCAB12CD) na mensagem.</p>
+            <div class="form-grid">
+              <label>Seu WhatsApp (DDD + número)<input id="wTel" inputmode="tel" autocomplete="off" placeholder="11 99999-8888"></label>
+              <label>Mensagem inicial<input id="wMsg" maxlength="300" autocomplete="off" placeholder="Olá! Vim pelo anúncio e quero saber mais."></label>
+              <label>utm_source<input id="wSource" autocomplete="off" value="FB"></label>
+              <label>utm_campaign<input id="wCampaign" autocomplete="off" value="{{campaign.name}}|{{campaign.id}}"></label>
+              <label>utm_medium<input id="wMedium" autocomplete="off" value="{{adset.name}}|{{adset.id}}"></label>
+              <label>utm_content<input id="wContent" autocomplete="off" value="{{ad.name}}|{{ad.id}}"></label>
+            </div>
+            <div class="campo-copiar"><input id="wLink" readonly aria-label="Link gerado"><button class="btn btn-sec btn-mini" type="button" data-copiar="wLink">Copiar</button></div>
+            <p class="nota" id="wDica" style="margin:0">Na conversa, mande o checkout por <code>/r/c/<span id="wChave">sua-chave</span>/CÓDIGO?u=LINK_DO_CHECKOUT</code> para a venda voltar com a campanha.</p>
+          </div>
+          <div>
+            <h3 class="sub-h">Registrar venda fechada na conversa</h3>
+            <p class="nota" style="margin:0 0 10px">Para vendas pagas fora de uma plataforma integrada (Pix direto, link avulso). Com o código, a venda é atribuída à campanha do clique.</p>
+            <form id="formVendaW" novalidate>
+              <div class="form-grid">
+                <label>Código da conversa <small>(opcional)</small><input id="vwCodigo" autocomplete="off" placeholder="TCAB12CD" maxlength="12"></label>
+                <label>Valor (R$)<input id="vwValor" inputmode="decimal" autocomplete="off" placeholder="197,00"></label>
+                <label>Produto<input id="vwProduto" autocomplete="off" maxlength="200" placeholder="Venda pelo WhatsApp" list="listaProdutos"></label>
+                <label>Forma de pagamento<select id="vwMetodo"><option value="pix">Pix</option><option value="credit_card">Cartão</option><option value="boleto">Boleto</option></select></label>
+              </div>
+              <div class="acoes"><button class="btn btn-auto" type="submit" id="vwSalvar" data-edicao>Registrar venda</button><span id="vwMsg"></span></div>
+            </form>
+          </div>
+        </div>
+        <h3 class="sub-h" style="margin-top:22px">Por campanha</h3>
+        <div class="rolagem"><table class="compacta" id="tabWppCamp"></table></div>
+        <h3 class="sub-h" style="margin-top:22px">Conversas recentes</h3>
+        <div class="rolagem"><table class="compacta" id="tabWppRecentes"></table></div>
+      </div>
+    </section>
+
     <section class="card" id="pedidos">
       <div class="cab"><h2>Últimos <b>pedidos</b></h2></div>
       <div class="rolagem"><table id="ultimas"></table></div>
@@ -634,6 +984,19 @@
     <section class="card oculto" id="conta">
       <div class="cab"><h2>Minha <b>conta</b></h2><span id="contaPlano"></span></div>
       <p class="nota" id="contaEmail"></p>
+      <p class="leitura-aviso oculto" id="avisoLeitura">Seu acesso é só de leitura: você vê os números, mas não muda configurações nem mexe nos anúncios. Peça ao dono da conta para alterar.</p>
+      <p class="msg-ok oculto" id="contaRetorno" role="status"></p>
+      <div class="abas" role="tablist" id="abasConta">
+        <button type="button" role="tab" data-aba="integracoes" class="ativo">Integrações</button>
+        <button type="button" role="tab" data-aba="custos">Custos</button>
+        <button type="button" role="tab" data-aba="avisos">Avisos</button>
+        <button type="button" role="tab" data-aba="equipe">Equipe e projetos</button>
+        <button type="button" role="tab" data-aba="ia">IA e relatórios</button>
+        <button type="button" role="tab" data-aba="seguranca">Senha</button>
+      </div>
+
+      <!-- Aba: integrações (Meta, tokens, Google, TikTok) -->
+      <div class="aba ativa" data-aba="integracoes" role="tabpanel">
       <h3>Meta Ads</h3>
       <p class="nota">Cole um token de acesso com permissão <code>ads_read</code> (Gerenciador de Negócios → Usuários do sistema → Gerar token) e o id da conta de anúncios (números, sem <code>act_</code>).</p>
       <div class="form-grid">
@@ -646,13 +1009,139 @@
       <h3>Tokens das plataformas <small style="text-transform:none;letter-spacing:0;color:var(--apagado)">opcional</small></h3>
       <p class="nota">Copie o token/chave que a plataforma mostra na tela do webhook. Com ele salvo, avisos falsos são recusados.</p>
       <div class="form-grid" id="cTokens"></div>
-      <div class="acoes"><button class="btn btn-auto" id="cSalvar">Salvar</button><span id="cMsg"></span></div>
-      <h3>Trocar senha</h3>
-      <div class="form-grid">
-        <label>Senha atual<input id="cSenhaAtual" type="password" autocomplete="current-password"></label>
-        <label>Nova senha<input id="cSenhaNova" type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres"></label>
+      <div class="acoes"><button class="btn btn-auto" id="cSalvar" data-edicao>Salvar Meta e tokens</button><span id="cMsg"></span></div>
+
+      <h3>Google Ads <span class="tag-plano">Pro</span></h3>
+      <div data-recurso="google" data-plano="pro" data-msg="O Google Ads faz parte do plano Pro.">
+        <p class="nota">Conecte com a sua conta Google: o Trackcash importa o gasto por anúncio e devolve as compras ao Google como conversão (pelo gclid).</p>
+        <div class="acoes"><button class="btn btn-auto" id="gConectar" data-edicao>Conectar Google</button><span id="gStatus" class="nota" style="margin:0"></span></div>
+        <div id="gConectado" class="oculto">
+          <div class="form-grid">
+            <label><span>Contas de anúncio (customer IDs) <small id="gLimite"></small></span>
+              <input id="gIds" autocomplete="off" placeholder="1234567890, 9876543210">
+              <span class="lista-checks" id="gClientes"></span>
+              <button type="button" class="link-btn" id="gCarregar" style="justify-self:start">Buscar contas na minha conta Google</button>
+            </label>
+            <label><span>Ação de conversão <small>(opcional)</small></span><input id="gConversao" autocomplete="off" placeholder="customers/123/conversionActions/456"></label>
+          </div>
+          <div class="acoes"><button class="btn btn-auto" id="gSalvar" data-edicao>Salvar Google</button><button class="btn btn-sec btn-perigo" id="gDesconectar" data-edicao>Desconectar</button><span id="gMsg"></span></div>
+        </div>
       </div>
-      <div class="acoes"><button class="btn btn-sec" id="cTrocarSenha">Trocar senha</button><span id="cMsgSenha"></span></div>
+
+      <h3>TikTok Ads <span class="tag-plano">Pro</span></h3>
+      <div data-recurso="tiktok" data-plano="pro" data-msg="O TikTok Ads faz parte do plano Pro.">
+        <p class="nota">Gere um token de acesso no TikTok for Business (Marketing API) com leitura de relatórios e informe os IDs das contas de anúncio.</p>
+        <div class="form-grid">
+          <label>Token de acesso<input id="tToken" type="password" autocomplete="off" placeholder="Token da Marketing API"></label>
+          <label><span>Advertiser IDs <small id="tLimite"></small></span><input id="tIds" autocomplete="off" placeholder="7012345678901234567"></label>
+          <label><span>Pixel code <small>(opcional, recebe as compras)</small></span><input id="tPixel" autocomplete="off" placeholder="C4ABCDEF123"></label>
+        </div>
+        <p class="nota" id="tStatus"></p>
+        <div class="acoes"><button class="btn btn-auto" id="tSalvar" data-edicao>Salvar TikTok</button><span id="tMsg"></span></div>
+      </div>
+      </div>
+
+      <!-- Aba: custos que entram no lucro -->
+      <div class="aba" data-aba="custos" role="tabpanel">
+        <h3>Custos sobre as vendas</h3>
+        <p class="nota">Entram no cálculo do lucro de todo o painel. Deixe 0 no que não se aplica.</p>
+        <div class="form-grid">
+          <label><span>Imposto <small>(% do faturamento)</small></span><input id="cuImposto" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+          <label><span>Taxa do gateway <small>(% · quando a plataforma não informa)</small></span><input id="cuTaxa" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+          <label><span>Custo fixo por venda <small>(R$)</small></span><input id="cuFixo" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+          <label><span>Coprodução / afiliado <small>(% do valor)</small></span><input id="cuCopro" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+        </div>
+        <h3>Custo por produto</h3>
+        <p class="nota">Custo em R$ de cada venda do produto (entrega, bônus físico, licença). Use o nome exatamente como aparece nos pedidos.</p>
+        <div id="cuProdutos"></div>
+        <datalist id="listaProdutos"></datalist>
+        <button type="button" class="link-btn" id="cuAdd" data-edicao>Adicionar produto</button>
+        <div class="acoes" style="margin-top:16px"><button class="btn btn-auto" id="cuSalvar" data-edicao>Salvar custos</button><span id="cuMsg"></span></div>
+      </div>
+
+      <!-- Aba: avisos (WhatsApp, e-mail, push) -->
+      <div class="aba" data-aba="avisos" role="tabpanel">
+        <h3>Como você quer ser avisado</h3>
+        <div class="form-grid">
+          <label><span>WhatsApp para avisos <small>(DDD + número)</small></span><input id="avTel" inputmode="tel" autocomplete="off" placeholder="11 99999-8888"></label>
+          <label><span>CPA máximo por anúncio <small>(R$ · vazio = sem alerta)</small></span><input id="avCpa" inputmode="decimal" autocomplete="off" placeholder="Ex.: 80"></label>
+          <label>Hora do resumo diário<select id="avHora"></select></label>
+        </div>
+        <div class="toggles">
+          <label class="interruptor"><input type="checkbox" id="avEmail"><span></span>Alertas por e-mail</label>
+          <label class="interruptor"><input type="checkbox" id="avWhats"><span></span>Alertas por WhatsApp</label>
+          <label class="interruptor"><input type="checkbox" id="avPush"><span></span>Alertas por notificação push</label>
+          <label class="interruptor"><input type="checkbox" id="avResumo"><span></span>Resumo diário com diagnóstico</label>
+          <label class="interruptor"><input type="checkbox" id="avVenda"><span></span>Push a cada venda aprovada</label>
+          <label class="interruptor"><input type="checkbox" id="avPix"><span></span>Push a cada Pix gerado</label>
+        </div>
+        <div class="acoes"><button class="btn btn-auto" id="avSalvar" data-edicao>Salvar avisos</button><span id="avMsg"></span></div>
+        <h3>Notificações neste aparelho</h3>
+        <p class="nota" id="pushStatus"></p>
+        <p class="nota oculto" id="pushIos">No iPhone e no iPad as notificações só funcionam com o painel instalado: toque em Compartilhar, depois em <b>Adicionar à Tela de Início</b>, abra o Trackcash pelo ícone e ative aqui.</p>
+        <div class="acoes"><button class="btn btn-auto" id="pushAtivar">Ativar notificações neste aparelho</button><button class="btn btn-sec oculto" id="pushDesativar">Desativar neste aparelho</button><span id="pushMsg"></span></div>
+      </div>
+
+      <!-- Aba: equipe e projetos -->
+      <div class="aba" data-aba="equipe" role="tabpanel">
+        <h3>Equipe <span class="tag-plano">Pro</span></h3>
+        <div data-recurso="membros" data-plano="pro" data-msg="A equipe faz parte do plano Pro (2 pessoas) e do Escala (10 pessoas).">
+          <p class="nota" id="eqNota"></p>
+          <div class="rolagem"><table class="compacta" id="tabEquipe"></table></div>
+          <form class="form-linha" id="formEquipe" novalidate style="margin-top:12px">
+            <label>E-mail<input id="eqEmail" type="email" autocomplete="off"></label>
+            <label>Nome<input id="eqNome" autocomplete="off"></label>
+            <label>Acesso<select id="eqPapel"><option value="leitura">Só leitura</option><option value="admin">Administrador</option></select></label>
+            <button class="btn btn-auto" type="submit" id="eqConvidar" data-edicao>Convidar</button>
+          </form>
+          <div id="eqLink"></div>
+        </div>
+        <h3>Projetos <span class="tag-plano t-escala">Escala</span></h3>
+        <div data-recurso="projetos" data-plano="escala" data-msg="Projetos separados (cada um com script, webhooks, anúncios e custos próprios) fazem parte do plano Escala.">
+          <p class="nota">Cada projeto tem script, webhooks, contas de anúncio e custos próprios. Troque de projeto pelo seletor no topo do painel.</p>
+          <div id="listaProjetos"></div>
+          <form class="form-linha" id="formProjeto" novalidate style="grid-template-columns:minmax(0,1fr) auto;margin-top:12px">
+            <label>Nome do novo projeto<input id="pjNome" maxlength="80" autocomplete="off" placeholder="Ex.: Lançamento março"></label>
+            <button class="btn btn-auto" type="submit" id="pjCriar" data-edicao>Criar projeto</button>
+          </form>
+          <span id="pjMsg"></span>
+        </div>
+      </div>
+
+      <!-- Aba: IA (MCP) e relatório para cliente -->
+      <div class="aba" data-aba="ia" role="tabpanel">
+        <h3>Conectar ChatGPT, Claude ou outro assistente (MCP) <span class="tag-plano">Pro</span></h3>
+        <div data-recurso="mcp" data-plano="pro" data-msg="A conexão com ChatGPT/Claude faz parte do plano Pro.">
+          <p class="nota">Seu assistente de IA passa a consultar os números do Trackcash (só leitura: ele não altera anúncios nem configurações).</p>
+          <p class="nota" id="mcpStatus"></p>
+          <div class="acoes"><button class="btn btn-auto" id="mcpGerar" data-edicao>Gerar chave</button><button class="btn btn-sec btn-perigo oculto" id="mcpRevogar" data-edicao>Revogar chave</button></div>
+          <div id="mcpNova" class="oculto" style="margin-top:14px">
+            <p class="nota" style="margin:0"><b>Copie a chave agora:</b> por segurança ela não aparece de novo.</p>
+            <div class="campo-copiar"><input id="mcpChave" readonly aria-label="Chave MCP"><button class="btn btn-sec btn-mini" type="button" data-copiar="mcpChave">Copiar</button></div>
+            <p class="nota" style="margin:0">Endereço do servidor MCP:</p>
+            <div class="campo-copiar"><input id="mcpUrl" readonly aria-label="Endereço MCP"><button class="btn btn-sec btn-mini" type="button" data-copiar="mcpUrl">Copiar</button></div>
+            <p class="nota">No seu assistente (Claude Desktop, Cursor, ChatGPT com conectores ou outro cliente MCP), adicione um servidor MCP do tipo HTTP com esse endereço e o cabeçalho <code>Authorization: Bearer &lt;sua chave&gt;</code>. Exemplo de configuração:</p>
+            <pre id="mcpExemplo"></pre>
+          </div>
+        </div>
+        <h3>Relatório para cliente <span class="tag-plano t-escala">Escala</span></h3>
+        <div data-recurso="relatorioCliente" data-plano="escala" data-msg="O relatório para cliente faz parte do plano Escala.">
+          <p class="nota">Um link só leitura com os números do painel (sem dados dos compradores) para mandar a quem você presta serviço. Gerar um novo link desativa o anterior.</p>
+          <p class="nota" id="relStatus"></p>
+          <div class="acoes"><button class="btn btn-auto" id="relGerar" data-edicao>Gerar link</button><button class="btn btn-sec btn-perigo oculto" id="relRevogar" data-edicao>Desativar link</button></div>
+          <div id="relLinkBox" class="oculto"><div class="campo-copiar"><input id="relLink" readonly aria-label="Link do relatório"><button class="btn btn-sec btn-mini" type="button" data-copiar="relLink">Copiar</button></div></div>
+        </div>
+      </div>
+
+      <!-- Aba: senha -->
+      <div class="aba" data-aba="seguranca" role="tabpanel">
+        <h3>Trocar senha</h3>
+        <div class="form-grid">
+          <label>Senha atual<input id="cSenhaAtual" type="password" autocomplete="current-password"></label>
+          <label>Nova senha<input id="cSenhaNova" type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres"></label>
+        </div>
+        <div class="acoes"><button class="btn btn-sec" id="cTrocarSenha">Trocar senha</button><span id="cMsgSenha"></span></div>
+      </div>
     </section>
 
     <section class="card oculto" id="clientes">
@@ -661,7 +1150,7 @@
       <div class="form-linha">
         <label>E-mail<input id="novoEmail" type="email" autocomplete="off"></label>
         <label>Nome<input id="novoNome" autocomplete="off"></label>
-        <label>Plano<select id="novoPlano"><option value="essencial">Essencial</option><option value="pro">Pro</option></select></label>
+        <label>Plano<select id="novoPlano"><option value="essencial">Essencial</option><option value="pro">Pro</option><option value="escala">Escala</option></select></label>
         <button class="btn btn-auto" id="criarConta">Criar conta</button>
       </div>
       <p class="nota" id="linkGerado"></p>
@@ -669,6 +1158,41 @@
     </section>
   </main>
 </div>
+
+<!-- Gavetas: alertas e assistente -->
+<div class="veu oculto" id="veu"></div>
+<aside class="gaveta" id="gavetaAlertas" role="dialog" aria-modal="true" aria-labelledby="tituloAlertas" aria-hidden="true">
+  <div class="gaveta-cab">
+    <h2 id="tituloAlertas">Alertas</h2>
+    <div class="acoes-cab"><button class="link-btn" id="alertasLidos">Marcar todos como lidos</button><button class="fechar" data-fechar aria-label="Fechar">✕</button></div>
+  </div>
+  <div class="gaveta-corpo" id="listaAlertas"><p class="carregando">Carregando…</p></div>
+</aside>
+<aside class="gaveta" id="gavetaIA" role="dialog" aria-modal="true" aria-labelledby="tituloIA" aria-hidden="true">
+  <div class="gaveta-cab">
+    <h2 id="tituloIA">Assistente Trackcash</h2>
+    <div class="acoes-cab"><button class="link-btn" id="iaLimpar">Nova conversa</button><button class="fechar" data-fechar aria-label="Fechar">✕</button></div>
+  </div>
+  <div class="gaveta-corpo"><div class="chat" id="chatIA" aria-live="polite"></div></div>
+  <div class="gaveta-pe" id="peIA">
+    <form class="form-chat" id="formIA" novalidate>
+      <textarea id="iaPergunta" rows="1" maxlength="2000" placeholder="Pergunte sobre vendas, campanhas, anúncios…" aria-label="Pergunta"></textarea>
+      <button class="btn btn-auto" type="submit" id="iaEnviar">Enviar</button>
+    </form>
+    <div class="cota" id="iaCota"></div>
+  </div>
+</aside>
+<button class="fab-ia oculto" id="fabIA" aria-label="Abrir o assistente de IA"><svg><use href="#i-ia"/></svg><span>Perguntar à IA</span></button>
+
+<!-- Confirmação -->
+<div class="modal oculto" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+  <div class="card">
+    <h2 id="modalTitulo"></h2>
+    <div id="modalTexto"></div>
+    <div class="acoes"><button class="btn btn-sec" id="modalNao">Cancelar</button><button class="btn btn-auto" id="modalSim">Confirmar</button></div>
+  </div>
+</div>
+<div class="toast oculto" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (function () {
@@ -683,8 +1207,12 @@
   var eu = null;                           // resposta de /r/api/conta
   var modoLogin = "cliente";               // cliente | dono | convite | esqueci
   var convite = "";
+  var PROJETO_KEY = "trackcash_projeto";
+  var projetoAtual = lsGet(PROJETO_KEY) || "";  // header x-conta (projetos do plano Escala)
+  var publicoToken = "";                         // #relatorio=TOKEN: relatório só leitura, sem login
   function cabecalhos(json) {
-    var h = sessao ? { Authorization: "Bearer " + sessao } : { "x-jarvis-token": token };
+    var h = publicoToken ? {} : sessao ? { Authorization: "Bearer " + sessao } : { "x-jarvis-token": token };
+    if (sessao && projetoAtual) h["x-conta"] = projetoAtual;
     if (json) h["Content-Type"] = "application/json";
     return h;
   }
@@ -945,9 +1473,15 @@
 
   function carregar() {
     var btn = $("atualizar"); btn.classList.add("girando");
-    var url = "/r/api/resumo?de=" + $("de").value + "&ate=" + $("ate").value + "&nivel=" + estado.nivel;
+    var url = publicoToken
+      ? "/r/api/publico/resumo?t=" + encodeURIComponent(publicoToken) + "&de=" + $("de").value + "&ate=" + $("ate").value + "&nivel=" + estado.nivel
+      : "/r/api/resumo?de=" + $("de").value + "&ate=" + $("ate").value + "&nivel=" + estado.nivel;
     api("GET", url).then(function (resp) {
       var d = resp.dados;
+      if (publicoToken) {
+        if (resp.status !== 200) { relatorioIndisponivel(d.error || "Não foi possível abrir este relatório."); throw null; }
+        aplicarPublico(d);
+      }
       if (resp.status === 401 || resp.status === 503) { sair(resp.status === 503 ? d.error : sessao ? "Sua sessão expirou. Entre de novo." : "Token inválido."); throw null; }
       if (resp.status === 402) { bloquear(d.status); throw null; }
       if (d.error) throw new Error(d.error);
@@ -1025,7 +1559,10 @@
 
     grafico(d, umDia);
     saude(r, d.porMetodo);
+    renderPlataformas(d);
     renderTabela();
+    atualizarProdutosConhecidos(d.porProduto);
+    if (!publicoToken && Date.now() - ultimaPrevisao > 5 * 60000) carregarPrevisao();
     $("semOrigem").textContent = d.semOrigem.vendas ? d.semOrigem.vendas + " venda(s) sem campanha identificada (" + R(d.semOrigem.faturamento) + "): orgânico, link direto ou UTM sem o padrão nome|id." : "";
 
     // Horários
@@ -1186,7 +1723,13 @@
     svg.addEventListener("mouseleave", function () { guia.setAttribute("opacity", 0); dicaG.classList.add("oculto"); });
   }
 
-  var COLUNAS = [["nome", "Nome"], ["gasto", "Investimento"], ["faturamento", "Faturamento"], ["lucro", "Lucro"], ["roas", "ROAS"], ["cpa", "CPA"], ["vendas", "Vendas"], ["pendentes", "Pend."], ["checkouts", "IC"], ["custoCheckout", "Custo/IC"], ["cpc", "CPC"], ["ctr", "CTR"]];
+  var COLUNAS = [["nome", "Nome"], ["gasto", "Investimento"], ["faturamento", "Faturamento"], ["lucro", "Lucro"], ["roas", "ROAS"], ["cpa", "CPA"], ["vendas", "Vendas"], ["pendentes", "Pend."], ["checkouts", "IC"], ["custoCheckout", "Custo/IC"], ["cpc", "CPC"], ["ctr", "CTR"], ["reembolsos", "Reemb."], ["taxaReembolso", "% reemb."]];
+  var NOME_PLAT = { meta: "Meta Ads", google: "Google Ads", tiktok: "TikTok Ads", whatsapp: "WhatsApp", outros: "Outras fontes", sem_rastreio: "Sem rastreio" };
+  var CURTO_PLAT = { meta: "Meta", google: "Google", tiktok: "TikTok", whatsapp: "WhatsApp" };
+  function seloPlat(p, curto) {
+    var k = /^[a-z_]+$/.test(p || "") ? p : "outros";
+    return '<span class="plat plat-' + k + '">' + esc((curto ? CURTO_PLAT[k] : NOME_PLAT[k]) || NOME_PLAT[k] || p) + "</span>";
+  }
   function renderTabela() {
     var d = estado.dados; if (!d) return;
     var linhas = d.tabela.slice().sort(function (a, b) {
@@ -1200,8 +1743,9 @@
     var corpo = linhas.map(function (l) {
       var pais = [l.campanha, l.conjunto].filter(Boolean).map(esc).join(" › ");
       var roasCls = l.roas == null ? "neutro" : cls(l.lucro);
-      return '<tr data-chave="' + esc(l.chave) + '"' + (l.chave === estado.filtro ? ' class="selecionada"' : "") + ' title="Ver o funil desta linha"><td class="nome"><b>' + esc(l.nome) + '<span class="ver-funil"><svg><use href="#i-funil"/></svg></span></b><small>' + (pais ? pais + " · " : "") + esc(l.id || "") + '</small></td><td><span class="num">' + R(l.gasto) + '</span></td><td><span class="num">' + R(l.faturamento) + '</span><span class="mini-barra"><i style="width:' + (l.faturamento / maxFat * 100).toFixed(0) + '%"></i></span></td>' +
-        '<td class="' + cls(l.lucro) + '"><span class="num">' + R(l.lucro) + '</span></td><td><span class="pilula ' + roasCls + '">' + X(l.roas) + '</span></td><td><span class="num">' + R(l.cpa) + "</span></td><td>" + N(l.vendas) + "</td><td>" + N(l.pendentes) + "</td><td>" + N(l.checkouts) + "</td><td>" + R(l.custoCheckout) + "</td><td>" + R(l.cpc) + "</td><td>" + P(l.ctr) + "</td></tr>";
+      return '<tr data-chave="' + esc(l.chave) + '"' + (l.chave === estado.filtro ? ' class="selecionada"' : "") + ' title="Ver o funil desta linha"><td class="nome"><b>' + esc(l.nome) + '<span class="ver-funil"><svg><use href="#i-funil"/></svg></span></b><small>' + (l.plataforma ? seloPlat(l.plataforma, true) : "") + (pais ? pais + " · " : "") + esc(l.id || "") + '</small></td><td><span class="num">' + R(l.gasto) + '</span></td><td><span class="num">' + R(l.faturamento) + '</span><span class="mini-barra"><i style="width:' + (l.faturamento / maxFat * 100).toFixed(0) + '%"></i></span></td>' +
+        '<td class="' + cls(l.lucro) + '"><span class="num">' + R(l.lucro) + '</span></td><td><span class="pilula ' + roasCls + '">' + X(l.roas) + '</span></td><td><span class="num">' + R(l.cpa) + "</span></td><td>" + N(l.vendas) + "</td><td>" + N(l.pendentes) + "</td><td>" + N(l.checkouts) + "</td><td>" + R(l.custoCheckout) + "</td><td>" + R(l.cpc) + "</td><td>" + P(l.ctr) + "</td>" +
+        '<td title="' + esc(l.reembolsos ? R(l.valorReembolsado) + " devolvidos" : "") + '">' + N(l.reembolsos || 0) + '</td><td class="' + (l.taxaReembolso > 0.1 ? "neg" : "") + '">' + P(l.taxaReembolso) + "</td></tr>";
     }).join("");
     $("tabela").innerHTML = linhas.length ? cab + "<tbody>" + corpo + "</tbody>" : '<tr><td class="vazio">Sem investimento nem vendas atribuídas neste período.</td></tr>';
   }
@@ -1240,7 +1784,13 @@
     setTimeout(function () { $(foco).focus(); }, 0);
   }
   function mostrarLogin(msg) { $("app").classList.add("oculto"); $("login").classList.remove("oculto"); modo(modoLogin === "esqueci" ? "cliente" : modoLogin, msg); }
-  function sair(msg) { lsSet(TOKEN_KEY, null); lsSet(SESSAO_KEY, null); token = ""; sessao = ""; eu = null; mostrarLogin(msg); }
+  function sair(msg) {
+    if (!token && !sessao && $("app").classList.contains("oculto")) return mostrarLogin(msg);
+    lsSet(TOKEN_KEY, null); lsSet(SESSAO_KEY, null); lsSet(PROJETO_KEY, null); token = ""; sessao = ""; eu = null; projetoAtual = "";
+    fecharGaveta(); fecharModal(false); chat = []; alertas = [];
+    $("fabIA").classList.add("oculto"); $("btnAlertas").classList.add("oculto"); $("contAlertas").classList.add("oculto"); $("seletorProjeto").classList.add("oculto"); $("seloPlano").innerHTML = "";
+    mostrarLogin(msg);
+  }
   function entrou(d) { sessao = d.token; token = ""; lsSet(SESSAO_KEY, sessao); lsSet(TOKEN_KEY, null); entrarNoApp(); }
   $("formLogin").addEventListener("submit", function (e) {
     e.preventDefault();
@@ -1315,17 +1865,20 @@
     if (c) preencherConta(c);
     if (eu && eu.dono) carregarClientes();
     instalacao();
+    aplicarRecursos();
   }
 
   // ---------- Minha conta (cliente) ----------
-  var NOME_PLANO = { essencial: "Essencial", pro: "Pro" };
+  var NOME_PLANO = { essencial: "Essencial", pro: "Pro", escala: "Escala" };
+  var PRECO_PLANO = { essencial: 57.9, pro: 97.9, escala: 197.9 };
   var NOME_STATUS = { ativa: "ativa", atrasada: "pagamento pendente", cancelada: "cancelada" };
   function dataCurta(d) { return new Date(d).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", timeZone: "America/Sao_Paulo" }); }
   function preencherConta(c) {
-    $("contaPlano").innerHTML = '<span class="selo ' + esc(c.plano) + '">Plano ' + esc(NOME_PLANO[c.plano] || c.plano) + "</span>" +
+    $("contaPlano").innerHTML = '<span class="selo ' + classePlano(c.plano) + '">Plano ' + esc(NOME_PLANO[c.plano] || c.plano) + "</span>" +
       (c.status !== "ativa" ? ' <span class="selo ' + esc(c.status) + '">' + esc(NOME_STATUS[c.status] || c.status) + "</span>" : "") +
       (c.testeAte && c.status === "ativa" ? ' <span class="selo teste">Teste grátis até ' + dataCurta(c.testeAte) + "</span>" : "");
-    $("contaEmail").textContent = (c.nome ? c.nome + " · " : "") + c.email;
+    $("contaEmail").textContent = (c.projeto ? "Projeto " + (c.nomeProjeto || "sem nome") + " · assinatura de " + ((eu && eu.principal && eu.principal.nome) || "") : (c.nome ? c.nome + " · " : "") + c.email) +
+      (c.membro ? " · você entrou como " + (c.membro.nome || c.membro.email) + (c.membro.papel === "admin" ? " (administrador)" : " (só leitura)") : "");
     $("cMetaToken").value = ""; $("cMetaToken").placeholder = c.meta.accessToken ? "Salvo " + c.meta.accessToken + " (deixe vazio para manter)" : "EAAB…";
     $("cContas").value = c.meta.adAccountIds.join(", ");
     $("cLimite").textContent = "(até " + c.recursos.contasAnuncio + (c.recursos.contasAnuncio > 1 ? ", separadas por vírgula)" : ")");
@@ -1341,6 +1894,7 @@
     $("cTokens").innerHTML = PLATAFORMAS.map(function (p) {
       return "<label>" + p[0] + '<input data-token="' + p[1] + '" type="password" autocomplete="off" placeholder="' + (c.tokens[p[1]] ? "Salvo " + esc(c.tokens[p[1]]) : "Token da " + p[0]) + '"></label>';
     }).join("");
+    preencherExtras(c);
   }
   function mensagem(id, ok, texto) { $(id).className = ok ? "msg-ok" : "msg-erro"; $(id).textContent = texto; if (ok) setTimeout(function () { $(id).textContent = ""; }, 4000); }
   $("cSalvar").onclick = function () {
@@ -1376,12 +1930,12 @@
     api("GET", "/r/api/admin/contas").then(function (r) {
       var l = r.dados.contas || [];
       var ativas = l.filter(function (c) { return c.status === "ativa"; });
-      var mrr = ativas.reduce(function (a, c) { return a + (c.plano === "pro" ? 97.9 : 57.9); }, 0);
+      var mrr = ativas.reduce(function (a, c) { return a + (PRECO_PLANO[c.plano] || PRECO_PLANO.essencial); }, 0);
       $("clientesTotal").textContent = l.length ? ativas.length + (ativas.length === 1 ? " ativa · " : " ativas · ") + R(mrr) + "/mês" : "";
       $("tabClientes").innerHTML = l.length ? "<thead><tr><th>Cliente</th><th>Plano</th><th>Status</th><th>Senha</th><th>Meta</th><th>Último evento</th><th></th></tr></thead><tbody>" + l.map(function (c) {
         var sel = function (campo, ops, val) { return '<select data-id="' + c.id + '" data-campo="' + campo + '">' + ops.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === val ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>"; };
         return '<tr data-email="' + esc(c.email) + '"><td class="nome"><b>' + esc(c.nome || c.email) + "</b><small>" + esc(c.nome ? c.email : "") + "</small></td>" +
-          "<td>" + sel("plano", [["essencial", "Essencial"], ["pro", "Pro"]], c.plano) + "</td>" +
+          "<td>" + sel("plano", [["essencial", "Essencial"], ["pro", "Pro"], ["escala", "Escala"]], c.plano) + "</td>" +
           "<td>" + sel("status", [["ativa", "Ativa"], ["atrasada", "Atrasada"], ["cancelada", "Cancelada"]], c.status) + "</td>" +
           "<td>" + (c.temSenha ? "criada" : '<span class="neg">pendente</span>') + (c.testeAte ? '<br><small style="color:var(--verde)">teste até ' + dataCurta(c.testeAte) + "</small>" : "") + "</td><td>" + (c.metaOk ? "ok" : "—") + "</td>" +
           "<td>" + esc(NOME_EVENTO[c.ultimoEvento] || c.ultimoEvento || "criada à mão") + (c.ultimoEventoEm ? " · " + atras(c.ultimoEventoEm) : "") + "</td>" +
@@ -1429,14 +1983,953 @@
     });
   };
 
+  // =====================================================================
+  // ---------- Recursos novos: utilidades comuns ----------
+  // "escala" já é classe do globo (legenda posicionada), por isso o selo usa "plano-escala".
+  function classePlano(p) { return p === "escala" ? "plano-escala" : esc(p || ""); }
+  function recursosAtuais() { return (eu && eu.conta && eu.conta.recursos) || (eu && eu.recursos) || {}; }
+  function podeEditar() { var m = eu && eu.conta && eu.conta.membro; return !m || m.papel === "admin"; }
+  var SO_LEITURA = ' disabled title="Seu acesso é só de leitura"';
+  // Igual a api(), mas sem rejeitar: falha de rede vira { status: 0, dados: { error } }.
+  function apiSeguro(metodo, url, corpo) {
+    return api(metodo, url, corpo).catch(function () { return { status: 0, dados: { error: "Sem conexão com o servidor." } }; });
+  }
+  function caixaUpgrade(msg, plano) {
+    var p = plano === "escala" ? "escala" : "pro";
+    return '<div class="upgrade-box"><span class="tag-plano' + (p === "escala" ? " t-escala" : "") + '">' + (p === "escala" ? "Escala" : "Pro") + "</span><p>" + esc(msg) +
+      '</p><a class="link" href="/#planos" target="_blank" rel="noopener">Ver planos</a></div>';
+  }
+  function caixaErro(msg) { return '<div class="erro-box" role="alert">' + esc(msg || "Algo deu errado. Tente de novo.") + "</div>"; }
+  // true quando deu certo; senão escreve no elemento o aviso de upgrade (403 com upgrade) ou a mensagem do servidor.
+  function respostaOk(r, el) {
+    if (r.status >= 200 && r.status < 300 && !(r.dados && r.dados.error)) return true;
+    if (r.status === 401 && !publicoToken) { sair("Sua sessão expirou. Entre de novo."); return false; }
+    var d = r.dados || {};
+    if (el) el.innerHTML = r.status === 403 && d.upgrade ? caixaUpgrade(d.error, d.upgrade) : caixaErro(d.error || "Erro " + r.status + ". Tente de novo.");
+    return false;
+  }
+  function quando(d) { if (!d) return ""; var a = atras(d); return a === "agora" ? "agora" : "há " + a; }
+  function dataBR(dia) { return dia ? dia.slice(8, 10) + "/" + dia.slice(5, 7) + "/" + dia.slice(0, 4) : ""; }
+  function dataHora(d) { return new Date(d).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" }); }
+  // "1.234,56" → "1234.56"; "197.5" fica igual; vazio → "".
+  function numBR(s) { s = String(s == null ? "" : s).replace(/[R$\s%x]/gi, ""); if (!s) return ""; return s.indexOf(",") >= 0 ? s.replace(/\./g, "").replace(",", ".") : s; }
+  function numTxt(v) { return v ? String(v).replace(".", ",") : ""; }
+
+  // Aviso rápido no rodapé
+  var toastTimer = null;
+  function avisoRapido(texto, tipo) {
+    var t = $("toast"); t.textContent = texto; t.className = "toast " + (tipo || "");
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.add("oculto"); }, 5000);
+  }
+
+  // Confirmação (modal) → Promise<boolean>
+  var modalResolver = null, modalFoco = null;
+  function confirmar(titulo, paragrafos, botao, perigo) {
+    if (modalResolver) fecharModal(false);
+    return new Promise(function (ok) {
+      modalFoco = document.activeElement;
+      $("modalTitulo").textContent = titulo;
+      $("modalTexto").innerHTML = paragrafos.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("");
+      $("modalSim").textContent = botao || "Confirmar";
+      $("modalSim").className = "btn btn-auto" + (perigo ? " btn-perigo" : "");
+      $("modal").classList.remove("oculto"); modalResolver = ok;
+      setTimeout(function () { $("modalNao").focus(); }, 0);
+    });
+  }
+  function fecharModal(v) {
+    if (!modalResolver && $("modal").classList.contains("oculto")) return;
+    $("modal").classList.add("oculto");
+    var f = modalResolver; modalResolver = null; if (f) f(v);
+    if (modalFoco && modalFoco.focus) try { modalFoco.focus(); } catch (e) {}
+  }
+  $("modalSim").onclick = function () { fecharModal(true); };
+  $("modalNao").onclick = function () { fecharModal(false); };
+  $("modal").addEventListener("click", function (e) { if (e.target === this) fecharModal(false); });
+
+  // Gavetas laterais
+  var gavetaAberta = null, focoAntesGaveta = null;
+  function abrirGaveta(id) {
+    if (gavetaAberta) fecharGaveta();
+    focoAntesGaveta = document.activeElement; gavetaAberta = $(id);
+    gavetaAberta.classList.add("aberta"); gavetaAberta.setAttribute("aria-hidden", "false");
+    $("veu").classList.remove("oculto"); document.body.style.overflow = "hidden";
+    var g = gavetaAberta;
+    setTimeout(function () { var f = g.querySelector("textarea:not(:disabled)") || g.querySelector(".fechar"); if (f && g.classList.contains("aberta")) f.focus(); }, 60);
+  }
+  function fecharGaveta() {
+    if (!gavetaAberta) return;
+    gavetaAberta.classList.remove("aberta"); gavetaAberta.setAttribute("aria-hidden", "true"); gavetaAberta = null;
+    $("veu").classList.add("oculto"); document.body.style.overflow = "";
+    if (focoAntesGaveta && focoAntesGaveta.focus) try { focoAntesGaveta.focus(); } catch (e) {}
+  }
+  $("veu").onclick = fecharGaveta;
+  document.querySelectorAll("[data-fechar]").forEach(function (b) { b.onclick = fecharGaveta; });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    if (!$("modal").classList.contains("oculto")) fecharModal(false); else fecharGaveta();
+  });
+
+  // Botões "Copiar" (data-copiar="idDoCampo")
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-copiar]"); if (!b) return;
+    var campo = $(b.dataset.copiar); if (!campo || !campo.value) return;
+    var original = b.dataset.rotulo || (b.dataset.rotulo = b.textContent);
+    var feito = function () { b.textContent = "Copiado"; setTimeout(function () { b.textContent = original; }, 1600); };
+    var manual = function () { try { campo.select(); document.execCommand("copy"); feito(); } catch (x) { campo.select(); } };
+    try { navigator.clipboard.writeText(campo.value).then(feito, manual); } catch (x) { manual(); }
+  });
+
+  // ---------- Plano, permissões e projetos ----------
+  function aplicarRecursos() {
+    var rc = recursosAtuais(), c = eu && eu.conta;
+    $("seloPlano").innerHTML = c ? '<span class="selo ' + classePlano(c.plano) + '" title="Seu plano">' + esc(NOME_PLANO[c.plano] || c.plano) + "</span>" : eu && eu.dono ? '<span class="selo" title="Dono do servidor">Dono</span>' : "";
+    // Blocos que dependem do plano: mostram o aviso de upgrade no lugar do conteúdo.
+    document.querySelectorAll("[data-recurso]").forEach(function (el) {
+      var tem = !!rc[el.dataset.recurso];
+      var caixa = el.querySelector(":scope > .upgrade-box");
+      if (!tem && !caixa) el.insertAdjacentHTML("afterbegin", caixaUpgrade(el.dataset.msg, el.dataset.plano));
+      if (tem && caixa) caixa.remove();
+      el.classList.toggle("sem-recurso", !tem);
+      var h = el.previousElementSibling, tag = h && h.tagName === "H3" && h.querySelector(".tag-plano");
+      if (tag) tag.classList.toggle("oculto", tem);
+    });
+    ["aumentar_orcamento", "reduzir_orcamento"].forEach(function (v) { $("rgAcao").querySelector('option[value="' + v + '"]').disabled = !rc.copiloto; });
+    $("btnAlertas").classList.remove("oculto");
+    $("fabIA").classList.remove("oculto");
+    $("btnContaTopo").classList.toggle("oculto", !c);
+    seletorProjetos();
+    aplicarPermissoes();
+  }
+  // Membro "só leitura": controles de edição desligados (o servidor recusa com 403 de qualquer jeito).
+  function aplicarPermissoes() {
+    var pode = podeEditar();
+    $("avisoLeitura").classList.toggle("oculto", pode);
+    document.querySelectorAll("[data-edicao]").forEach(function (el) { el.disabled = !pode; el.title = pode ? "" : "Seu acesso é só de leitura"; });
+    document.querySelectorAll('#conta .aba:not([data-aba="seguranca"]) input, #conta .aba:not([data-aba="seguranca"]) select, #formRegra input, #formRegra select, #formVendaW input, #formVendaW select')
+      .forEach(function (el) { el.disabled = !pode; });
+  }
+  function seletorProjetos() {
+    var s = $("seletorProjeto"), lista = (eu && eu.projetos) || [];
+    if (!eu || !eu.principal || !lista.length) { s.classList.add("oculto"); return; }
+    s.innerHTML = '<option value="' + esc(eu.principal.id) + '">' + esc(eu.principal.nome || "Conta principal") + "</option>" +
+      lista.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.nome) + "</option>"; }).join("");
+    s.value = (eu.conta && eu.conta.id) || eu.principal.id;
+    s.title = "Projeto aberto: " + (s.options[s.selectedIndex] ? s.options[s.selectedIndex].text : "");
+    s.classList.remove("oculto");
+  }
+  function trocarProjeto(id) {
+    projetoAtual = eu && eu.principal && id === eu.principal.id ? "" : id;
+    lsSet(PROJETO_KEY, projetoAtual || null);
+    estado.vistos = null; estado.filtro = null; estado.dados = null;
+    chat = []; diag.aplicadas = {}; ultimaPrevisao = 0; wppChave = "";
+    fecharGaveta(); entrarNoApp();
+    avisoRapido("Projeto trocado.", "ok");
+  }
+  $("seletorProjeto").onchange = function () { trocarProjeto(this.value); };
+
+  // Tudo o que o painel carrega além do resumo.
+  function carregarExtras() {
+    if (publicoToken || !eu) return;
+    $("diagDia").max = hoje(0);
+    carregarAlertas(); carregarDiagnostico(); carregarPrevisao(); carregarCriativos(); carregarRegras(); carregarAcoes(); carregarWhatsapp();
+    renderChat();
+    if (eu.conta) estadoPush();
+  }
+
+  // ---------- Alertas ----------
+  var alertas = [];
+  var NIVEL_ALERTA = { critico: "Crítico", atencao: "Atenção", info: "Informativo" };
+  function carregarAlertas() {
+    return apiSeguro("GET", "/r/api/alertas").then(function (r) {
+      if (!respostaOk(r, $("listaAlertas"))) { $("contAlertas").classList.add("oculto"); return; }
+      alertas = r.dados.alertas || [];
+      var n = r.dados.naoLidos || 0;
+      $("contAlertas").textContent = n > 99 ? "99+" : String(n);
+      $("contAlertas").classList.toggle("oculto", !n);
+      $("btnAlertas").title = n ? n + (n === 1 ? " alerta não lido" : " alertas não lidos") : "Alertas";
+      renderAlertas();
+    });
+  }
+  function renderAlertas() {
+    var pode = podeEditar();
+    $("alertasLidos").disabled = !alertas.some(function (a) { return !a.lido && !a.resolvidoEm; });
+    $("listaAlertas").innerHTML = alertas.length ? alertas.map(function (a) {
+      var nivel = NIVEL_ALERTA[a.nivel] ? a.nivel : "info";
+      return '<div class="alerta ' + nivel + (a.resolvidoEm ? " resolvido" : !a.lido ? " nao-lido" : "") + '"><b>' + esc(a.titulo) + "</b>" + (a.detalhe ? "<p>" + esc(a.detalhe) + "</p>" : "") +
+        '<div class="rodape"><span>' + NIVEL_ALERTA[nivel] + " · " + quando(a.criadoEm) + (a.resolvidoEm ? " · resolvido" : "") + "</span>" +
+        (a.resolvidoEm ? "" : '<button class="link-btn" data-resolver="' + esc(a.id) + '"' + (pode ? "" : SO_LEITURA) + ">Resolver</button>") + "</div></div>";
+    }).join("") : '<p class="vazio">Nenhum alerta. O Trackcash confere gasto sem venda, webhook, script, Pix e criativos a cada 15 minutos.</p>';
+  }
+  $("btnAlertas").onclick = function () { abrirGaveta("gavetaAlertas"); carregarAlertas(); };
+  $("alertasLidos").onclick = function () {
+    this.disabled = true;
+    apiSeguro("POST", "/r/api/alertas/lidos").then(function (r) { if (r.dados.error) avisoRapido(r.dados.error, "erro"); carregarAlertas(); });
+  };
+  $("listaAlertas").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-resolver]"); if (!b || b.disabled) return;
+    b.disabled = true; b.textContent = "Resolvendo…";
+    apiSeguro("POST", "/r/api/alertas/" + encodeURIComponent(b.dataset.resolver) + "/resolver").then(function (r) {
+      if (r.dados.error) { b.disabled = false; b.textContent = "Resolver"; avisoRapido(r.dados.error, "erro"); return; }
+      carregarAlertas();
+    });
+  });
+
+  // ---------- Diagnóstico do dia (IA) ----------
+  var diag = { sugestoes: [], aplicadas: {} };
+  var NOME_ACAO = { pausar: "Pausar", ativar: "Ativar", aumentar_orcamento: "Aumentar orçamento", reduzir_orcamento: "Reduzir orçamento", observar: "Observar", trocar_criativo: "Trocar criativo", avisar: "Avisar" };
+  var NIVEL_NOME = { campanha: "Campanha", conjunto: "Conjunto", anuncio: "Anúncio" };
+  var NIVEL_ART = { campanha: "a campanha", conjunto: "o conjunto", anuncio: "o anúncio" };
+  var APLICAVEIS = ["pausar", "ativar", "aumentar_orcamento", "reduzir_orcamento"];
+  function carregarDiagnostico() {
+    var dia = $("diagDia").value;
+    $("diagCorpo").innerHTML = '<p class="carregando">Carregando…</p>';
+    apiSeguro("GET", "/r/api/diagnostico" + (dia ? "?dia=" + dia : "")).then(function (r) { if (respostaOk(r, $("diagCorpo"))) renderDiagnostico(r.dados); });
+  }
+  function renderDiagnostico(d) {
+    var rel = d.relatorio, rc = recursosAtuais(), h = "";
+    diag.sugestoes = [];
+    if (!rel) {
+      $("diagCorpo").innerHTML = '<div class="vazio-box">Ainda não há diagnóstico' + ($("diagDia").value ? " de " + dataBR($("diagDia").value) : "") +
+        ". O resumo do dia anterior sai todas as manhãs; clique em <b>Gerar agora</b> para ver o de hoje até este momento.</div>" +
+        (rc.ia ? "" : '<div style="margin-top:12px">' + caixaUpgrade("O diagnóstico com IA, com sugestões que você aplica com um toque, faz parte do plano Pro.", "pro") + "</div>");
+      return;
+    }
+    h += '<p class="meta-linha">' + dataBR(rel.dia) + (rel.geradoEm ? " · gerado " + quando(rel.geradoEm) : "") + (rel.enviadoPor && rel.enviadoPor.length ? " · enviado por " + esc(rel.enviadoPor.join(", ")) : "") + "</p>";
+    var ia = rel.ia;
+    if (ia) {
+      h += '<p class="diag-resumo">' + esc(ia.resumo) + "</p>";
+      if (ia.destaques && ia.destaques.length) h += '<ul class="diag-lista">' + ia.destaques.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>";
+      diag.sugestoes = ia.sugestoes || [];
+      h += diag.sugestoes.length ? '<h3 class="sub-h">Sugestões</h3>' + diag.sugestoes.map(renderSugestao).join("") : '<p class="nota">Nada pede ação agora.</p>';
+      if (rel.texto) h += '<details style="margin-top:12px"><summary class="link">Ver os números do dia</summary><p class="nota quebra">' + esc(rel.texto) + "</p></details>";
+    } else {
+      h += '<p class="quebra" style="margin:0 0 12px;font-size:13.5px">' + esc(rel.texto) + "</p>";
+      if (!rc.ia) h += caixaUpgrade("O diagnóstico com IA, com sugestões que você aplica com um toque, faz parte do plano Pro.", "pro");
+      else if (d.ia === false) h += '<p class="nota">A IA ainda não foi ligada no servidor: por enquanto o diagnóstico mostra só os números.</p>';
+    }
+    $("diagCorpo").innerHTML = h;
+  }
+  function renderSugestao(s, i) {
+    var rc = recursosAtuais(), acao = NOME_ACAO[s.acao] ? s.acao : "observar", dir;
+    if (APLICAVEIS.indexOf(acao) < 0) dir = "<small>" + (acao === "trocar_criativo" ? "Suba um criativo novo" : "Só acompanhar") + "</small>";
+    else if (diag.aplicadas[acao + ":" + s.alvoId]) dir = '<span class="badge ok">Aplicado</span>';
+    else if (acao.indexOf("orcamento") >= 0 && !rc.copiloto) dir = '<span class="tag-plano t-escala" title="Mudar orçamento pelo Trackcash faz parte do plano Escala">Escala</span>';
+    else if (!rc.regras) dir = '<span class="tag-plano" title="Agir nos anúncios pelo Trackcash faz parte do plano Pro">Pro</span>';
+    else dir = '<button class="btn btn-sec btn-mini" data-aplicar="' + i + '"' + (podeEditar() ? "" : SO_LEITURA) + ">Aplicar</button>";
+    var pct = acao.indexOf("orcamento") >= 0 && s.percentual ? " " + Math.round(s.percentual) + "%" : "";
+    return '<div class="sugestao"><div><span class="acao-tag ' + acao + '">' + NOME_ACAO[acao] + pct + "</span><b>" + esc(s.alvoNome || s.alvoId) + "</b> <small>" + (NIVEL_NOME[s.nivel] || "") +
+      (s.alvoId ? " · " + esc(s.alvoId) : "") + "</small>" + (s.motivo ? "<p>" + esc(s.motivo) + "</p>" : "") + "</div><div>" + dir + "</div></div>";
+  }
+  // Texto da confirmação: exatamente o que vai acontecer.
+  function explicarAcao(s) {
+    var alvo = (NIVEL_ART[s.nivel] || "o item") + " “" + (s.alvoNome || s.alvoId) + "” (id " + s.alvoId + ")";
+    var pct = Math.min(50, Math.max(1, Math.round(Number(s.percentual) || 20)));
+    var exemplo = function (f) { return "Exemplo: um orçamento diário de R$ 100,00 passa a " + R(100 * f) + ". Se o orçamento ficar em outro nível (campanha ou conjunto), a Meta recusa e nada muda."; };
+    var t = {
+      pausar: ["O Trackcash vai pausar " + alvo + " na Meta agora.", "Ele para de gastar até ser ativado de novo, aqui ou no Gerenciador de Anúncios."],
+      ativar: ["O Trackcash vai ativar " + alvo + " na Meta agora.", "Ele volta a gastar com o orçamento que já está configurado."],
+      aumentar_orcamento: ["O Trackcash vai aumentar em " + pct + "% o orçamento diário d" + alvo + " na Meta.", exemplo(1 + pct / 100)],
+      reduzir_orcamento: ["O Trackcash vai reduzir em " + pct + "% o orçamento diário d" + alvo + " na Meta.", exemplo(1 - pct / 100)]
+    }[s.acao];
+    if (s.motivo) t.push("Motivo: " + s.motivo);
+    t.push("A ação fica registrada no histórico de ações.");
+    return t;
+  }
+  $("diagCorpo").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-aplicar]"); if (!b || b.disabled) return;
+    var s = diag.sugestoes[+b.dataset.aplicar]; if (!s) return;
+    confirmar(NOME_ACAO[s.acao] + ": " + (s.alvoNome || s.alvoId) + "?", explicarAcao(s), "Sim, " + NOME_ACAO[s.acao].toLowerCase(), s.acao === "pausar" || s.acao === "reduzir_orcamento").then(function (sim) {
+      if (!sim) return;
+      b.disabled = true; b.textContent = "Aplicando…";
+      apiSeguro("POST", "/r/api/acao", { acao: s.acao, id: s.alvoId, nivel: s.nivel, nome: s.alvoNome, percentual: s.percentual || 20, origem: "sugestao", motivo: s.motivo }).then(function (r) {
+        if (r.status === 200 && r.dados.ok) {
+          diag.aplicadas[s.acao + ":" + s.alvoId] = true;
+          b.outerHTML = '<span class="badge ok">Aplicado</span>';
+          avisoRapido(r.dados.detalhe || "Feito.", "ok"); carregarAcoes(); return;
+        }
+        if (r.status === 403 && r.dados.upgrade) {
+          var linha = b.closest(".sugestao"); b.remove();
+          if (linha) linha.insertAdjacentHTML("afterend", caixaUpgrade(r.dados.error, r.dados.upgrade));
+          return;
+        }
+        b.disabled = false; b.textContent = "Aplicar";
+        avisoRapido(r.dados.error || "Não foi possível aplicar.", "erro"); carregarAcoes();
+      });
+    });
+  });
+  $("diagGerar").onclick = function () {
+    var b = this, dia = $("diagDia").value || hoje(0), antes = $("diagCorpo").innerHTML;
+    b.disabled = true; b.textContent = "Gerando…";
+    $("diagCorpo").innerHTML = '<p class="carregando">Gerando o diagnóstico de ' + dataBR(dia) + (recursosAtuais().ia ? " com a IA (pode levar alguns segundos)" : "") + "…</p>";
+    apiSeguro("POST", "/r/api/diagnostico", { dia: dia }).then(function (r) {
+      b.disabled = !podeEditar(); b.textContent = "Gerar agora";
+      if (r.status === 200 && r.dados.relatorio) {
+        $("diagDia").value = r.dados.relatorio.dia || dia;
+        renderDiagnostico({ relatorio: r.dados.relatorio, ia: recursosAtuais().ia });
+        return;
+      }
+      $("diagCorpo").innerHTML = antes;
+      if (r.status === 401) return sair("Sua sessão expirou. Entre de novo.");
+      avisoRapido(r.dados.error || "Não foi possível gerar o diagnóstico.", "erro");
+    });
+  };
+  $("diagDia").addEventListener("change", carregarDiagnostico);
+
+  // ---------- Previsão ----------
+  var ultimaPrevisao = 0;
+  function carregarPrevisao() {
+    ultimaPrevisao = Date.now();
+    apiSeguro("GET", "/r/api/previsao").then(function (r) { if (respostaOk(r, $("prevCorpo"))) renderPrevisao(r.dados); else ultimaPrevisao = 0; });
+  }
+  function renderPrevisao(p) {
+    var h = p.hoje || {}, m = p.mes || {};
+    var linha = function (rot, v, c) { return "<div><span>" + rot + '</span><b class="' + (c || "") + '">' + v + "</b></div>"; };
+    var pctDia = Math.round(Math.min(1, Math.max(0, h.percentualDoDia || 0)) * 100);
+    $("prevQuando").textContent = "atualizada às " + new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    $("prevCorpo").innerHTML = '<div class="prev-grid">' +
+      '<div class="prev-bloco"><h3>Fechamento de hoje</h3><div class="prev-num">' + R(h.faturamento) + "</div><small>faturamento previsto · até agora " + R(h.faturamentoAteAgora) + "</small>" +
+        '<div class="progresso" title="Um dia típico já teria ' + pctDia + '% do faturamento a esta hora"><i style="width:' + pctDia + '%"></i></div>' +
+        '<div class="linhas">' + linha("Investimento previsto", R(h.gasto)) + linha("Lucro previsto", R(h.lucro), cls(h.lucro)) + linha("Lucro até agora", R(h.lucroAteAgora), cls(h.lucroAteAgora)) + "</div></div>" +
+      '<div class="prev-bloco"><h3>Fechamento do mês</h3><div class="prev-num">' + R(m.faturamento) + "</div><small>faturamento previsto · " + N(m.diasRestantes) + (m.diasRestantes === 1 ? " dia restante" : " dias restantes") + "</small>" +
+        '<div class="linhas">' + linha("Realizado até ontem", R(m.faturamentoAteOntem)) + linha("Investimento previsto", R(m.gasto)) + linha("Lucro previsto", R(m.lucro), cls(m.lucro)) + "</div></div></div>" +
+      (p.base ? '<p class="nota">' + esc(p.base) + "</p>" : "");
+  }
+
+  // ---------- Resultado por plataforma e conversão do Pix ----------
+  function renderPlataformas(d) {
+    var lista = (d.porPlataforma || []).filter(function (p) { return p.gasto || p.vendas; });
+    $("plats").innerHTML = lista.length ? lista.map(function (p) {
+      return '<div class="plat-card"><div class="plat-topo">' + seloPlat(p.plataforma) + '<span class="pilula ' + (p.roas == null ? "neutro" : cls(p.lucro)) + '" title="ROAS">' + X(p.roas) + "</span></div>" +
+        '<div class="plat-num">' + R(p.faturamento) + "</div><small>faturamento · " + N(p.vendas) + (p.vendas === 1 ? " venda" : " vendas") + "</small>" +
+        '<div class="linhas"><div><span>Investimento</span><b>' + R(p.gasto) + '</b></div><div><span>Lucro</span><b class="' + cls(p.lucro) + '">' + R(p.lucro) + "</b></div><div><span>CPA</span><b>" + R(p.cpa) + "</b></div></div></div>";
+    }).join("") : '<p class="vazio">Sem investimento nem vendas no período.</p>';
+    var pix = (d.porMetodo || []).filter(function (m) { return m.metodo === "pix"; })[0];
+    $("pixFaixa").innerHTML = pix && pix.geradas ? '<div class="pix-faixa" title="Pix gerados no período que foram pagos"><span><b>Conversão do Pix</b> <small>' + N(pix.geradas) + (pix.geradas === 1 ? " gerado" : " gerados") + " · " + N(pix.aprovadas) + (pix.aprovadas === 1 ? " pago" : " pagos") +
+      '</small></span><div class="trilha"><i style="width:' + ((pix.conversao || 0) * 100).toFixed(1) + '%"></i></div><b>' + P(pix.conversao) + "</b></div>" : "";
+  }
+  var produtosConhecidos = [];
+  function atualizarProdutosConhecidos(lista) {
+    (lista || []).forEach(function (p) { if (p.produto && produtosConhecidos.indexOf(p.produto) < 0) produtosConhecidos.push(p.produto); });
+    $("listaProdutos").innerHTML = produtosConhecidos.slice(0, 100).map(function (n) { return '<option value="' + esc(n) + '">'; }).join("");
+  }
+
+  // ---------- Criativos: fadiga e análise da IA ----------
+  var NOME_FADIGA = { cansado: "Cansado", cansando: "Cansando", ok: "Saudável" };
+  function carregarCriativos() {
+    var rc = recursosAtuais();
+    if (rc.fadiga) apiSeguro("GET", "/r/api/fadiga").then(function (r) { if (respostaOk(r, $("fadigaCorpo"))) renderFadiga(r.dados.anuncios || []); });
+    if (rc.ia) apiSeguro("GET", "/r/api/ia/criativos").then(function (r) { if (respostaOk(r, $("criCorpo"))) renderAnaliseCriativos(r.dados.analise); });
+  }
+  function antesDepois(a, b, f) { return f(a) + ' <span style="color:var(--apagado)">→</span> ' + f(b); }
+  function renderFadiga(lista) {
+    if (!lista.length) { $("fadigaCorpo").innerHTML = '<p class="vazio">Nenhum anúncio com dados suficientes ainda (são precisos 6 dias com entrega e R$ 30 de gasto).</p>'; return; }
+    var cansados = lista.filter(function (a) { return a.status !== "ok"; }).length;
+    $("fadigaCorpo").innerHTML = (cansados ? '<p class="nota" style="margin:0 0 6px">' + cansados + (cansados === 1 ? " anúncio pede criativo novo." : " anúncios pedem criativo novo.") + "</p>" : "") +
+      '<div class="rolagem"><table class="compacta"><thead><tr><th>Anúncio</th><th>Situação</th><th class="texto">Motivo</th><th>CTR antes → agora</th><th>Frequência</th><th>CPA antes → agora</th><th>Gasto</th></tr></thead><tbody>' +
+      lista.map(function (a) {
+        var st = NOME_FADIGA[a.status] ? a.status : "ok";
+        return '<tr><td class="nome"><b>' + esc(a.anuncio) + "</b><small>" + seloPlat(a.plataforma, true) + esc(a.campanha || "") + '</small></td><td><span class="badge ' + st + '">' + NOME_FADIGA[st] + '</span></td><td class="texto">' + esc(a.motivo) +
+          "</td><td>" + antesDepois(a.ctrAntes, a.ctrAgora, P) + "</td><td>" + (a.frequencia == null ? "—" : a.frequencia.toFixed(1).replace(".", ",")) + "</td><td>" + antesDepois(a.cpaAntes, a.cpaAgora, R) + "</td><td>" + R(a.gasto) + "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+  }
+  function renderAnaliseCriativos(a) {
+    if (!a) { $("criCorpo").innerHTML = '<div class="vazio-box">Nenhuma análise ainda. Clique em <b>Gerar nova análise</b>: a IA lê o texto e a imagem dos anúncios com gasto nos últimos 14 dias e cruza com as vendas.</div>'; return; }
+    var lista = function (t, itens) { return itens && itens.length ? '<div><h3 class="sub-h">' + t + '</h3><ul class="diag-lista">' + itens.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>" : ""; };
+    $("criCorpo").innerHTML = (a.geradoEm ? '<p class="meta-linha">Gerada ' + quando(a.geradoEm) + (a.anuncios && a.anuncios.length ? " · " + a.anuncios.length + " anúncios analisados" : "") + "</p>" : "") +
+      '<p class="diag-resumo">' + esc(a.resumo) + "</p>" +
+      '<div class="duas-iguais">' + lista("O que os vencedores têm em comum", a.vencedores) + lista("O que os piores fazem diferente", a.perdedores) + "</div>" +
+      (a.ideias && a.ideias.length ? '<h3 class="sub-h">Ideias para testar</h3><div class="lista-ideias">' + a.ideias.map(function (i) {
+        return '<div class="ideia"><b>' + esc(i.angulo) + "</b><q>" + esc(i.gancho) + "</q><small>Formato: " + esc(i.formato) + "</small></div>";
+      }).join("") + "</div>" : "");
+  }
+  $("criGerar").onclick = function () {
+    var b = this, antes = $("criCorpo").innerHTML;
+    b.disabled = true; b.textContent = "Analisando…";
+    $("criCorpo").innerHTML = '<p class="carregando">A IA está lendo os criativos e cruzando com as vendas. Isso pode levar até um minuto…</p>';
+    apiSeguro("POST", "/r/api/ia/criativos").then(function (r) {
+      b.disabled = false; b.textContent = "Gerar nova análise";
+      if (r.status === 200 && r.dados.analise) return renderAnaliseCriativos(r.dados.analise);
+      $("criCorpo").innerHTML = antes;
+      if (r.status === 403 && r.dados.upgrade) { $("criCorpo").innerHTML = caixaUpgrade(r.dados.error, r.dados.upgrade); return; }
+      if (r.status === 401) return sair("Sua sessão expirou. Entre de novo.");
+      avisoRapido(r.dados.error || "Não foi possível analisar agora.", "erro");
+    });
+  };
+
+  // ---------- Regras automáticas ----------
+  var regras = [], regraEditando = null;
+  var METRICA_FRASE = { cpa: "o CPA", roas: "o ROAS", gasto: "o gasto", vendas: "o número de vendas", lucro: "o lucro", ctr: "o CTR" };
+  var OPERADOR_FRASE = { ">": "maior que", ">=": "maior ou igual a", "<": "menor que", "<=": "menor ou igual a" };
+  var NIVEL_DE = { anuncio: "do anúncio", conjunto: "do conjunto", campanha: "da campanha" };
+  var NIVEL_DO = { anuncio: "o anúncio", conjunto: "o conjunto", campanha: "a campanha" };
+  function descreverRegra(r) {
+    var v = Number(r.valor) || 0;
+    var valor = ["cpa", "gasto", "lucro"].indexOf(r.metrica) >= 0 ? R(v) : r.metrica === "ctr" ? numTxt(v) + "%" : r.metrica === "roas" ? (numTxt(v) || "0") + "x" : N(v);
+    var janela = { hoje: "hoje", "3d": "nos últimos 3 dias", "7d": "nos últimos 7 dias" }[r.janela] || "hoje";
+    var pct = Math.round(Number(r.percentual) || 20);
+    var acao = { avisar: "avisar você", pausar: "pausar " + NIVEL_DO[r.nivel], aumentar_orcamento: "aumentar em " + pct + "% o orçamento diário d" + NIVEL_DO[r.nivel], reduzir_orcamento: "reduzir em " + pct + "% o orçamento diário d" + NIVEL_DO[r.nivel] }[r.acao] || "avisar você";
+    var gm = Number(r.gastoMinimo) || 0;
+    return "Se " + (METRICA_FRASE[r.metrica] || r.metrica) + " " + (NIVEL_DE[r.nivel] || "") + " for " + (OPERADOR_FRASE[r.operador] || r.operador) + " " + valor + " " + janela + (gm ? " (depois de gastar " + R(gm) + ")" : "") + ", " + acao + ".";
+  }
+  function carregarRegras() {
+    if (!recursosAtuais().regras) return;
+    apiSeguro("GET", "/r/api/regras").then(function (r) { if (respostaOk(r, $("regrasLista"))) { regras = r.dados.regras || []; renderRegras(); } });
+  }
+  function renderRegras() {
+    var dis = podeEditar() ? "" : SO_LEITURA;
+    $("regrasLista").innerHTML = regras.length ? regras.map(function (r) {
+      return '<div class="regra' + (r.ativa ? "" : " desligada") + '"><label class="interruptor"><input type="checkbox" data-ligar="' + esc(r.id) + '" aria-label="Regra ligada"' + (r.ativa ? " checked" : "") + dis + "><span></span></label>" +
+        "<div>" + (r.nome ? "<b>" + esc(r.nome) + "</b>" : "") + '<span title="' + esc(r.descricao || "") + '">' + esc(descreverRegra(r)) + "</span><small>" + (r.ativa ? "" : "Desligada · ") + (r.ultimaExecucao ? "Disparou pela última vez " + quando(r.ultimaExecucao) : "Ainda não disparou") + "</small></div>" +
+        '<div class="botoes"><button class="link-btn" data-editar="' + esc(r.id) + '"' + dis + '>Editar</button><button class="link-btn perigo" data-excluir="' + esc(r.id) + '"' + dis + ">Excluir</button></div></div>";
+    }).join("") : '<div class="vazio-box">Nenhuma regra ainda. Exemplo: “Se o CPA do anúncio for maior que R$ 80,00 hoje (depois de gastar R$ 60,00), pausar o anúncio.”</div>';
+  }
+  function lerFormRegra() {
+    return { nome: $("rgNome").value.trim(), nivel: $("rgNivel").value, metrica: $("rgMetrica").value, operador: $("rgOperador").value, valor: numBR($("rgValor").value),
+      janela: $("rgJanela").value, gastoMinimo: numBR($("rgGastoMin").value) || 0, acao: $("rgAcao").value, percentual: Math.round(Number(numBR($("rgPct").value))) || 20, ativa: $("rgAtiva").checked };
+  }
+  function atualizarFormRegra() {
+    var r = lerFormRegra();
+    $("rgPctBox").classList.toggle("oculto", r.acao.indexOf("orcamento") < 0);
+    $("rgUnidade").textContent = { cpa: "(R$)", gasto: "(R$)", lucro: "(R$)", roas: "(ex.: 1,5 = 1,5x)", ctr: "(%)", vendas: "(quantidade)" }[r.metrica] || "";
+    var problema = r.acao.indexOf("orcamento") >= 0 && r.nivel === "anuncio" ? " Atenção: anúncio não tem orçamento; escolha conjunto ou campanha." : "";
+    $("rgPrevia").textContent = (r.valor === "" ? "Preencha o valor para ver como a regra fica." : descreverRegra(r)) + problema;
+  }
+  ["rgNome", "rgNivel", "rgMetrica", "rgOperador", "rgValor", "rgJanela", "rgGastoMin", "rgAcao", "rgPct"].forEach(function (id) {
+    $(id).addEventListener("input", atualizarFormRegra); $(id).addEventListener("change", atualizarFormRegra);
+  });
+  function abrirFormRegra(r) {
+    regraEditando = r ? r.id : null;
+    $("rgNome").value = r ? r.nome || "" : ""; $("rgNivel").value = r ? r.nivel : "anuncio"; $("rgMetrica").value = r ? r.metrica : "cpa";
+    $("rgOperador").value = r ? r.operador : ">"; $("rgValor").value = r ? numTxt(r.valor) || "0" : ""; $("rgJanela").value = r ? r.janela : "hoje";
+    $("rgGastoMin").value = r ? numTxt(r.gastoMinimo) : ""; $("rgAcao").value = r ? r.acao : "avisar"; $("rgPct").value = r ? r.percentual || 20 : 20; $("rgAtiva").checked = r ? r.ativa : true;
+    $("rgSalvar").textContent = r ? "Salvar alterações" : "Criar regra"; $("rgMsg").textContent = "";
+    $("formRegra").classList.remove("oculto"); $("novaRegra").classList.add("oculto");
+    atualizarFormRegra(); aplicarPermissoes();
+    $("formRegra").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+  function fecharFormRegra() { regraEditando = null; $("formRegra").classList.add("oculto"); $("novaRegra").classList.remove("oculto"); }
+  $("novaRegra").onclick = function () { abrirFormRegra(null); };
+  $("rgCancelar").onclick = fecharFormRegra;
+  $("formRegra").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var r = lerFormRegra();
+    if (r.valor === "" || isNaN(Number(r.valor))) return mensagem("rgMsg", false, "Informe um valor numérico.");
+    if (isNaN(Number(r.gastoMinimo))) return mensagem("rgMsg", false, "Gasto mínimo inválido.");
+    var b = $("rgSalvar"); b.disabled = true;
+    apiSeguro(regraEditando ? "PUT" : "POST", "/r/api/regras" + (regraEditando ? "/" + encodeURIComponent(regraEditando) : ""), r).then(function (resp) {
+      b.disabled = !podeEditar();
+      if (resp.dados.error) return mensagem("rgMsg", false, resp.dados.error);
+      avisoRapido(regraEditando ? "Regra atualizada." : "Regra criada.", "ok");
+      fecharFormRegra(); carregarRegras();
+    });
+  });
+  $("regrasLista").addEventListener("change", function (e) {
+    var c = e.target.closest("[data-ligar]"); if (!c) return;
+    c.disabled = true;
+    apiSeguro("PUT", "/r/api/regras/" + encodeURIComponent(c.dataset.ligar), { ativa: c.checked }).then(function (r) {
+      if (r.dados.error) { avisoRapido(r.dados.error, "erro"); c.checked = !c.checked; c.disabled = false; return; }
+      avisoRapido(c.checked ? "Regra ligada." : "Regra desligada.", "ok"); carregarRegras();
+    });
+  });
+  $("regrasLista").addEventListener("click", function (e) {
+    var ed = e.target.closest("[data-editar]"), ex = e.target.closest("[data-excluir]");
+    if (ed) { var r = regras.filter(function (x) { return x.id === ed.dataset.editar; })[0]; if (r) abrirFormRegra(r); return; }
+    if (!ex) return;
+    var alvo = regras.filter(function (x) { return x.id === ex.dataset.excluir; })[0]; if (!alvo) return;
+    confirmar("Excluir regra?", [alvo.nome ? "“" + alvo.nome + "”" : descreverRegra(alvo), "A regra para de ser verificada. O histórico de ações continua guardado."], "Excluir", true).then(function (sim) {
+      if (!sim) return;
+      apiSeguro("DELETE", "/r/api/regras/" + encodeURIComponent(alvo.id)).then(function (r) {
+        if (r.dados.error) return avisoRapido(r.dados.error, "erro");
+        avisoRapido("Regra excluída.", "ok"); if (regraEditando === alvo.id) fecharFormRegra(); carregarRegras();
+      });
+    });
+  });
+
+  // Histórico de ações nos anúncios
+  var NOME_ORIGEM = { regra: "Regra", sugestao: "Sugestão da IA", painel: "Painel" };
+  function carregarAcoes() {
+    apiSeguro("GET", "/r/api/acoes").then(function (r) {
+      var t = $("tabAcoes");
+      if (r.status !== 200) { t.innerHTML = '<tr><td class="texto">' + (r.status === 403 && r.dados.upgrade ? caixaUpgrade(r.dados.error, r.dados.upgrade) : caixaErro(r.dados.error)) + "</td></tr>"; return; }
+      var l = r.dados.acoes || [];
+      t.innerHTML = l.length ? '<thead><tr><th>Quando</th><th>Origem</th><th>Ação</th><th>Alvo</th><th class="texto">Resultado</th></tr></thead><tbody>' + l.map(function (a) {
+        var alvo = a.alvo || {};
+        return "<tr><td>" + dataHora(a.quando) + "</td><td>" + esc(NOME_ORIGEM[a.origem] || a.origem || "—") + "</td><td>" + esc(NOME_ACAO[a.acao] || a.acao) + '</td><td class="nome"><b>' + esc(alvo.nome || alvo.id || "—") + "</b><small>" + esc((NIVEL_NOME[alvo.nivel] || "") + (alvo.id ? " · " + alvo.id : "")) + "</small></td>" +
+          '<td class="texto">' + (a.ok ? '<span class="badge ok">Feito</span> ' + esc(a.detalhe || "") : '<span class="badge cansado">Falhou</span> ' + esc(a.erro || "")) + "</td></tr>";
+      }).join("") + "</tbody>" : '<tr><td class="vazio texto">Nenhuma ação ainda. Pausas e mudanças de orçamento feitas pelo Trackcash (regras, sugestões e painel) aparecem aqui.</td></tr>';
+    });
+  }
+
+  // ---------- WhatsApp ----------
+  var wppChave = "";
+  function carregarWhatsapp() {
+    gerarLinkW();
+    if (!recursosAtuais().whatsapp) return;
+    apiSeguro("GET", "/r/api/whatsapp").then(function (r) { if (respostaOk(r, $("wppNums"))) renderWhatsapp(r.dados); });
+  }
+  function renderWhatsapp(d) {
+    wppChave = d.chave || "";
+    var mini = function (rot, v) { return '<div class="mini-kpi"><span>' + rot + "</span><b>" + v + "</b></div>"; };
+    $("wppNums").innerHTML = mini("Conversas iniciadas", N(d.conversas)) + mini("Vendas", N(d.vendas)) + mini("Faturamento", R(d.faturamento)) + mini("Conversão", P(d.conversao));
+    var camp = d.porCampanha || [], rec = d.recentes || [];
+    $("tabWppCamp").innerHTML = camp.length ? "<thead><tr><th>Campanha</th><th>Conversas</th><th>Vendas</th><th>Faturamento</th><th>Conversão</th></tr></thead><tbody>" + camp.map(function (c) {
+      return '<tr><td class="nome"><b>' + esc(c.campanha) + "</b></td><td>" + N(c.conversas) + "</td><td>" + N(c.vendas) + "</td><td>" + R(c.faturamento) + "</td><td>" + P(c.conversas ? c.vendas / c.conversas : null) + "</td></tr>";
+    }).join("") + "</tbody>" : '<tr><td class="vazio texto">Nenhuma conversa pelo link do WhatsApp nos últimos 7 dias.</td></tr>';
+    $("tabWppRecentes").innerHTML = rec.length ? "<thead><tr><th>Código</th><th>Quando</th><th>Campanha</th><th>Anúncio</th><th>Venda</th></tr></thead><tbody>" + rec.map(function (c) {
+      return '<tr><td><button class="link-btn" data-codigo="' + esc(c.codigo) + '" title="Usar este código para registrar uma venda">' + esc(c.codigo) + "</button></td><td>" + dataHora(c.quando) + "</td><td>" + esc(c.campanha || "—") + "</td><td>" + esc(c.anuncio || "—") + "</td><td>" +
+        (c.vendeu ? '<span class="badge ok">Vendeu</span>' : '<span class="badge neutro">Ainda não</span>') + "</td></tr>";
+    }).join("") + "</tbody>" : '<tr><td class="vazio texto">As conversas aparecem aqui com o código que vai na mensagem.</td></tr>';
+    gerarLinkW();
+  }
+  // {{campaign.name}} e | ficam como estão para a Meta trocar pelos valores do anúncio.
+  function encUtm(v) { return encodeURIComponent(v).replace(/%7B/gi, "{").replace(/%7D/gi, "}").replace(/%7C/gi, "|"); }
+  function gerarLinkW() {
+    var chave = wppChave || (eu && eu.conta ? eu.conta.chave : "dono");
+    var tel = $("wTel").value.replace(/\D/g, "");
+    var partes = ["tel=" + (tel || "SEU_NUMERO")];
+    if ($("wMsg").value.trim()) partes.push("msg=" + encodeURIComponent($("wMsg").value.trim()));
+    [["utm_source", "wSource"], ["utm_campaign", "wCampaign"], ["utm_medium", "wMedium"], ["utm_content", "wContent"]].forEach(function (p) { var v = $(p[1]).value.trim(); if (v) partes.push(p[0] + "=" + encUtm(v)); });
+    $("wLink").value = location.origin + "/r/w/" + encodeURIComponent(chave) + "?" + partes.join("&");
+    $("wChave").textContent = chave;
+  }
+  ["wTel", "wMsg", "wSource", "wCampaign", "wMedium", "wContent"].forEach(function (id) { $(id).addEventListener("input", gerarLinkW); });
+  $("tabWppRecentes").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-codigo]"); if (!b) return;
+    $("vwCodigo").value = b.dataset.codigo; $("vwValor").focus();
+  });
+  $("formVendaW").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var valor = numBR($("vwValor").value);
+    if (!(Number(valor) > 0)) return mensagem("vwMsg", false, "Informe o valor da venda.");
+    var b = $("vwSalvar"); b.disabled = true;
+    apiSeguro("POST", "/r/api/whatsapp/venda", { codigo: $("vwCodigo").value.trim(), valor: valor, produto: $("vwProduto").value.trim(), metodo: $("vwMetodo").value }).then(function (r) {
+      b.disabled = !podeEditar();
+      if (r.dados.error) return mensagem("vwMsg", false, r.dados.error);
+      mensagem("vwMsg", true, "Venda registrada" + (r.dados.campanha ? " e atribuída à campanha " + r.dados.campanha : "") + ".");
+      $("vwCodigo").value = ""; $("vwValor").value = ""; $("vwProduto").value = "";
+      carregarWhatsapp(); carregar();
+    });
+  });
+
+  // ---------- Assistente de IA (chat) ----------
+  var chat = [], chatEnviando = false;
+  var SUGESTOES_IA = ["Como foram as vendas hoje?", "Qual campanha devo escalar?", "Tem algum criativo cansado?", "Quanto vou faturar este mês?"];
+  // Texto da IA: escapado; **negrito**, listas com "-" e quebras de linha.
+  function formatarIA(t) {
+    return esc(t).replace(/^#{1,4}\s*/gm, "").replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>").replace(/^\s*[-*•]\s+/gm, "• ").replace(/\n/g, "<br>");
+  }
+  function renderChat(extra) {
+    var rc = recursosAtuais();
+    $("formIA").classList.toggle("oculto", !rc.ia); $("iaLimpar").classList.toggle("oculto", !rc.ia);
+    if (!rc.ia) { $("chatIA").innerHTML = caixaUpgrade("O assistente de IA faz parte do plano Pro: pergunte sobre vendas, campanhas e anúncios e receba a resposta com os seus números.", "pro"); $("iaCota").textContent = ""; return; }
+    var h = chat.length || extra ? chat.map(function (m) { return '<div class="bolha ' + (m.papel === "usuario" ? 'u">' + esc(m.texto).replace(/\n/g, "<br>") : 'a">' + formatarIA(m.texto)) + "</div>"; }).join("")
+      : '<div class="bolha a">Olá! Sou o assistente do Trackcash. Pergunte sobre suas vendas, campanhas, anúncios ou a previsão do mês: eu consulto os seus números antes de responder.</div>' +
+        '<div class="chips-ia">' + SUGESTOES_IA.map(function (s) { return '<button type="button" data-pergunta="' + esc(s) + '">' + esc(s) + "</button>"; }).join("") + "</div>";
+    $("chatIA").innerHTML = h + (extra || "");
+    if (!$("iaCota").textContent) $("iaCota").textContent = "As respostas usam só os dados da sua conta. Há um limite diário de perguntas.";
+    var corpo = $("chatIA").parentNode; corpo.scrollTop = corpo.scrollHeight;
+  }
+  function perguntarIA(texto) {
+    texto = String(texto || "").trim(); if (!texto || chatEnviando) return;
+    chatEnviando = true; $("iaEnviar").disabled = true; $("iaPergunta").value = "";
+    var historico = chat.slice(-12);
+    var minha = '<div class="bolha u">' + esc(texto).replace(/\n/g, "<br>") + "</div>";
+    renderChat(minha + '<div class="bolha a pensando">Consultando seus números…</div>');
+    apiSeguro("POST", "/r/api/ia/chat", { pergunta: texto, historico: historico }).then(function (r) {
+      chatEnviando = false; $("iaEnviar").disabled = false;
+      if (r.status === 200 && r.dados.resposta) {
+        chat.push({ papel: "usuario", texto: texto }, { papel: "assistente", texto: String(r.dados.resposta) });
+        var resta = r.dados.restantes != null ? r.dados.restantes : r.dados.cota && r.dados.cota.restantes;
+        if (resta != null) $("iaCota").textContent = N(resta) + (resta === 1 ? " pergunta restante hoje." : " perguntas restantes hoje.");
+        renderChat(); return;
+      }
+      if (r.status === 401) return sair("Sua sessão expirou. Entre de novo.");
+      renderChat(minha + (r.status === 403 && r.dados.upgrade ? caixaUpgrade(r.dados.error, r.dados.upgrade) : '<div class="bolha a erro">' + esc(r.dados.error || "Não consegui responder agora.") + "</div>"));
+      $("iaPergunta").value = texto;
+    });
+  }
+  $("fabIA").onclick = function () { renderChat(); abrirGaveta("gavetaIA"); };
+  $("formIA").addEventListener("submit", function (e) { e.preventDefault(); perguntarIA($("iaPergunta").value); });
+  $("iaPergunta").addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); perguntarIA(this.value); } });
+  $("chatIA").addEventListener("click", function (e) { var b = e.target.closest("[data-pergunta]"); if (b) perguntarIA(b.dataset.pergunta); });
+  $("iaLimpar").onclick = function () { if (chatEnviando) return; chat = []; renderChat(); $("iaPergunta").focus(); };
+
+  // ---------- Minha conta: integrações, custos, avisos, equipe, MCP, relatório ----------
+  function abrirAba(nome) {
+    document.querySelectorAll("#abasConta button").forEach(function (b) { var a = b.dataset.aba === nome; b.classList.toggle("ativo", a); b.setAttribute("aria-selected", a ? "true" : "false"); });
+    document.querySelectorAll("#conta .aba").forEach(function (p) { p.classList.toggle("ativa", p.dataset.aba === nome); });
+    if (nome === "avisos") estadoPush();
+  }
+  $("abasConta").addEventListener("click", function (e) { var b = e.target.closest("button[data-aba]"); if (b) abrirAba(b.dataset.aba); });
+  (function () { var h = ""; for (var i = 0; i < 24; i++) h += '<option value="' + i + '">' + (i < 10 ? "0" : "") + i + ":00</option>"; $("avHora").innerHTML = h; })();
+
+  function salvarConta(corpo, btn, msgId, okTexto) {
+    if (btn) btn.disabled = true;
+    return apiSeguro("PUT", "/r/api/conta", corpo).then(function (r) {
+      if (btn) btn.disabled = !podeEditar();
+      if (r.dados.error || !r.dados.conta) { mensagem(msgId, false, r.dados.error || "Não foi possível salvar."); return false; }
+      eu.conta = r.dados.conta; aplicarPlano(); mensagem(msgId, true, okTexto || "Salvo."); return true;
+    });
+  }
+  function recarregarConta() {
+    return apiSeguro("GET", "/r/api/conta").then(function (r) { if (r.dados && r.dados.conta) { eu = r.dados; aplicarPlano(); } });
+  }
+  function statusIntegracao(nome, x) {
+    var p = [];
+    if (x.ultimaSincronia) p.push("Gasto importado " + quando(x.ultimaSincronia) + ".");
+    if (x.ultimoErro) p.push("Erro " + nome + ": " + x.ultimoErro);
+    return p.join(" ");
+  }
+  function preencherExtras(c) {
+    var lim = c.recursos && c.recursos.contasAnuncio ? "(até " + c.recursos.contasAnuncio + ")" : "";
+    // Google Ads
+    var g = c.google || {};
+    $("gStatus").textContent = g.conectado ? "Conectado. " + statusIntegracao("do Google", g) : "Não conectado.";
+    $("gStatus").className = g.ultimoErro ? "msg-erro" : "nota";
+    $("gConectar").textContent = g.conectado ? "Reconectar Google" : "Conectar Google";
+    $("gConectado").classList.toggle("oculto", !g.conectado);
+    $("gIds").value = (g.customerIds || []).join(", "); $("gConversao").value = g.conversao || ""; $("gLimite").textContent = lim;
+    // TikTok
+    var t = c.tiktok || {};
+    $("tToken").value = ""; $("tToken").placeholder = t.accessToken ? "Salvo " + t.accessToken + " (deixe vazio para manter)" : "Token da Marketing API";
+    $("tIds").value = (t.advertiserIds || []).join(", "); $("tPixel").value = t.pixelCode || ""; $("tLimite").textContent = lim;
+    $("tStatus").textContent = statusIntegracao("do TikTok", t); $("tStatus").className = t.ultimoErro ? "msg-erro" : "nota";
+    // Custos
+    var cu = c.custos || {};
+    $("cuImposto").value = numTxt(cu.impostoPct); $("cuTaxa").value = numTxt(cu.taxaGatewayPct); $("cuFixo").value = numTxt(cu.custoPorVenda); $("cuCopro").value = numTxt(cu.coproducaoPct);
+    renderProdutos(cu.produtos || {});
+    // Avisos
+    var av = c.avisos || {};
+    $("avTel").value = av.telefone || ""; $("avCpa").value = av.cpaMaximo != null ? numTxt(av.cpaMaximo) : ""; $("avHora").value = String(av.resumoHora != null ? av.resumoHora : 8);
+    $("avEmail").checked = av.email !== false; $("avWhats").checked = av.whatsapp !== false; $("avPush").checked = av.push !== false;
+    $("avResumo").checked = av.resumoDiario !== false; $("avVenda").checked = av.vendaPush !== false; $("avPix").checked = !!av.pixPush;
+    if (!$("wTel").value && av.telefone) { $("wTel").value = av.telefone; gerarLinkW(); }
+    renderEquipe(c); renderProjetos(); atualizarMcp(c); atualizarRelatorio(c);
+  }
+
+  // Google Ads
+  $("gConectar").onclick = function () {
+    var b = this; b.disabled = true;
+    apiSeguro("GET", "/r/api/google/conectar").then(function (r) {
+      if (r.dados.url) { location.href = r.dados.url; return; }
+      b.disabled = !podeEditar(); mensagem("gStatus", false, r.dados.error || "Não foi possível iniciar a conexão.");
+    });
+  };
+  function idsMarcados() { return Array.prototype.map.call(document.querySelectorAll("#gClientes input:checked"), function (i) { return i.value; }); }
+  $("gCarregar").onclick = function () {
+    var b = this; b.disabled = true; b.textContent = "Buscando…";
+    apiSeguro("GET", "/r/api/google/clientes").then(function (r) {
+      b.disabled = false; b.textContent = "Buscar contas na minha conta Google";
+      if (r.dados.error) return mensagem("gMsg", false, r.dados.error);
+      var atuais = $("gIds").value.replace(/[^\d,]/g, "").split(",").filter(Boolean), lista = r.dados.clientes || [];
+      $("gClientes").innerHTML = lista.length ? lista.map(function (id) {
+        var s = String(id), bonito = s.length === 10 ? s.slice(0, 3) + "-" + s.slice(3, 6) + "-" + s.slice(6) : s;
+        return '<label><input type="checkbox" value="' + esc(s) + '"' + (atuais.indexOf(s) >= 0 ? " checked" : "") + (podeEditar() ? "" : " disabled") + "> " + esc(bonito) + "</label>";
+      }).join("") : '<span class="nota">Nenhuma conta de anúncios encontrada nesse login do Google.</span>';
+    });
+  };
+  $("gClientes").addEventListener("change", function () { $("gIds").value = idsMarcados().join(", "); });
+  $("gSalvar").onclick = function () { salvarConta({ google: { customerIds: $("gIds").value, conversao: $("gConversao").value.trim() } }, this, "gMsg", "Google salvo."); };
+  $("gDesconectar").onclick = function () {
+    var b = this;
+    confirmar("Desconectar o Google Ads?", ["O Trackcash para de importar o gasto e de enviar as compras para o Google. O gasto já importado continua no painel."], "Desconectar", true).then(function (sim) {
+      if (sim) salvarConta({ google: { desconectar: true } }, b, "gStatus", "Google desconectado.");
+    });
+  };
+  // TikTok
+  $("tSalvar").onclick = function () {
+    var corpo = { advertiserIds: $("tIds").value, pixelCode: $("tPixel").value.trim() };
+    if ($("tToken").value.trim()) corpo.accessToken = $("tToken").value.trim();
+    salvarConta({ tiktok: corpo }, this, "tMsg", "TikTok salvo.");
+  };
+  // Custos por produto
+  function linhaProduto(nome, custo) {
+    return '<div class="linha-produto"><input data-p-nome value="' + esc(nome) + '" placeholder="Nome do produto" list="listaProdutos" aria-label="Produto" autocomplete="off">' +
+      '<input data-p-custo value="' + esc(custo) + '" placeholder="R$ 0,00" inputmode="decimal" aria-label="Custo em R$" autocomplete="off"><button type="button" class="link-btn perigo" data-p-remover data-edicao>Remover</button></div>';
+  }
+  function renderProdutos(mapa) {
+    var nomes = Object.keys(mapa || {});
+    $("cuProdutos").innerHTML = nomes.length ? nomes.map(function (n) { return linhaProduto(n, numTxt(mapa[n])); }).join("") : '<p class="vazio" data-vazio>Nenhum custo por produto.</p>';
+  }
+  $("cuAdd").onclick = function () {
+    var v = $("cuProdutos").querySelector("[data-vazio]"); if (v) v.remove();
+    $("cuProdutos").insertAdjacentHTML("beforeend", linhaProduto("", ""));
+    var ins = $("cuProdutos").querySelectorAll("[data-p-nome]"); ins[ins.length - 1].focus();
+  };
+  $("cuProdutos").addEventListener("click", function (e) { var b = e.target.closest("[data-p-remover]"); if (b && !b.disabled) b.closest(".linha-produto").remove(); });
+  $("cuSalvar").onclick = function () {
+    var produtos = {}, erro = "";
+    document.querySelectorAll("#cuProdutos .linha-produto").forEach(function (l) {
+      var n = l.querySelector("[data-p-nome]").value.trim(), v = numBR(l.querySelector("[data-p-custo]").value);
+      if (!n && !v) return;
+      if (!n || v === "" || !(Number(v) >= 0)) erro = "Preencha o nome e o custo de cada produto.";
+      else produtos[n] = Number(v);
+    });
+    if (erro) return mensagem("cuMsg", false, erro);
+    var custos = { impostoPct: numBR($("cuImposto").value) || 0, taxaGatewayPct: numBR($("cuTaxa").value) || 0, custoPorVenda: numBR($("cuFixo").value) || 0, coproducaoPct: numBR($("cuCopro").value) || 0, produtos: produtos };
+    salvarConta({ custos: custos }, this, "cuMsg", "Custos salvos. O lucro já considera os novos valores.").then(function (ok) { if (ok) carregar(); });
+  };
+  // Avisos
+  $("avSalvar").onclick = function () {
+    var cpa = numBR($("avCpa").value);
+    salvarConta({ avisos: {
+      telefone: $("avTel").value.trim(), email: $("avEmail").checked, whatsapp: $("avWhats").checked, push: $("avPush").checked,
+      resumoDiario: $("avResumo").checked, vendaPush: $("avVenda").checked, pixPush: $("avPix").checked,
+      resumoHora: Number($("avHora").value), cpaMaximo: cpa === "" ? "" : cpa
+    } }, this, "avMsg", "Avisos salvos.");
+  };
+
+  // Equipe
+  function renderEquipe(c) {
+    var ms = c.membros || [], max = (c.recursos && c.recursos.membros) || 0;
+    if (c.projeto) {
+      $("eqNota").textContent = "A equipe pertence à assinatura principal. Troque para a conta principal no seletor do topo para convidar ou remover pessoas.";
+      $("formEquipe").classList.add("oculto"); $("tabEquipe").innerHTML = ""; return;
+    }
+    $("formEquipe").classList.remove("oculto");
+    $("eqNota").textContent = "Cada pessoa entra com o próprio e-mail e senha (" + ms.length + " de " + max + "). “Só leitura” vê os números, mas não muda configurações nem mexe nos anúncios.";
+    var pode = podeEditar(), euId = c.membro && c.membro.id;
+    $("tabEquipe").innerHTML = ms.length ? "<thead><tr><th>Pessoa</th><th>Acesso</th><th>Situação</th><th></th></tr></thead><tbody>" + ms.map(function (m) {
+      return '<tr><td class="nome"><b>' + esc(m.nome || m.email) + "</b><small>" + esc(m.nome ? m.email : "") + "</small></td><td>" + (m.papel === "admin" ? "Administrador" : "Só leitura") + "</td><td>" +
+        (m.ativo ? '<span class="badge ok">Ativo</span>' : '<span class="badge cansando">Convite pendente</span>') + '</td><td><button class="link-btn perigo" data-remover-membro="' + esc(m.id) + '"' + (pode && m.id !== euId ? "" : " disabled") + ">Remover</button></td></tr>";
+    }).join("") + "</tbody>" : '<tr><td class="vazio texto">Ninguém além de você ainda.</td></tr>';
+  }
+  $("formEquipe").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var email = $("eqEmail").value.trim(); if (!email) return mensagem("eqLink", false, "Informe o e-mail.");
+    var b = $("eqConvidar"); b.disabled = true;
+    apiSeguro("POST", "/r/api/equipe", { email: email, nome: $("eqNome").value.trim(), papel: $("eqPapel").value }).then(function (r) {
+      b.disabled = !podeEditar();
+      if (r.dados.error) { $("eqLink").innerHTML = r.status === 403 && r.dados.upgrade ? caixaUpgrade(r.dados.error, r.dados.upgrade) : '<p class="msg-erro">' + esc(r.dados.error) + "</p>"; return; }
+      $("eqEmail").value = ""; $("eqNome").value = "";
+      $("eqLink").innerHTML = '<p class="nota">Convite enviado para ' + esc(email) + '. Se o e-mail não chegar, mande este link (vale 7 dias):</p><div class="campo-copiar"><input id="eqLinkCampo" readonly aria-label="Link do convite"><button class="btn btn-sec btn-mini" type="button" data-copiar="eqLinkCampo">Copiar</button></div>';
+      $("eqLinkCampo").value = r.dados.link || "";
+      recarregarConta();
+    });
+  });
+  $("tabEquipe").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-remover-membro]"); if (!b || b.disabled) return;
+    var nome = b.closest("tr").querySelector("b").textContent;
+    confirmar("Remover " + nome + "?", ["A pessoa perde o acesso ao painel na hora."], "Remover", true).then(function (sim) {
+      if (!sim) return;
+      apiSeguro("DELETE", "/r/api/equipe/" + encodeURIComponent(b.dataset.removerMembro)).then(function (r) {
+        if (r.dados.error) return avisoRapido(r.dados.error, "erro");
+        avisoRapido("Acesso removido.", "ok"); recarregarConta();
+      });
+    });
+  });
+
+  // Projetos
+  function renderProjetos() {
+    var lista = (eu && eu.projetos) || [], atual = eu && eu.conta && eu.conta.id, max = recursosAtuais().projetos || 0;
+    $("listaProjetos").innerHTML = (eu && eu.principal ? '<div class="projeto-item"><span>' + esc(eu.principal.nome || "Conta principal") + " <small style=\"color:var(--apagado)\">conta principal</small>" + (eu.principal.id === atual ? ' <span class="badge neutro">aberta</span>' : "") + "</span>" +
+      (eu.principal.id === atual ? "" : '<button class="link-btn" data-abrir-projeto="' + esc(eu.principal.id) + '">Abrir</button>') + "</div>" : "") +
+      lista.map(function (p) {
+        return '<div class="projeto-item"><span>' + esc(p.nome) + (p.id === atual ? ' <span class="badge neutro">aberto</span>' : "") + "</span>" + (p.id === atual ? "" : '<button class="link-btn" data-abrir-projeto="' + esc(p.id) + '">Abrir</button>') + "</div>";
+      }).join("") + '<p class="nota">' + lista.length + " de " + max + " projetos usados.</p>";
+  }
+  $("listaProjetos").addEventListener("click", function (e) { var b = e.target.closest("[data-abrir-projeto]"); if (b) { trocarProjeto(b.dataset.abrirProjeto); window.scrollTo({ top: 0 }); } });
+  $("formProjeto").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var nome = $("pjNome").value.trim(); if (!nome) return mensagem("pjMsg", false, "Dê um nome ao projeto.");
+    var b = $("pjCriar"); b.disabled = true;
+    apiSeguro("POST", "/r/api/projetos", { nome: nome }).then(function (r) {
+      b.disabled = !podeEditar();
+      if (r.dados.error) return mensagem("pjMsg", false, r.dados.error);
+      $("pjNome").value = ""; mensagem("pjMsg", true, "Projeto criado. Abra pelo seletor no topo ou pela lista acima.");
+      recarregarConta();
+    });
+  });
+
+  // Chave MCP
+  function atualizarMcp(c) {
+    $("mcpStatus").textContent = c.mcp ? "Há uma chave ativa (termina em " + c.mcp.replace(/•/g, "") + ")." : "Nenhuma chave ativa.";
+    $("mcpGerar").textContent = c.mcp ? "Gerar nova chave" : "Gerar chave";
+    $("mcpRevogar").classList.toggle("oculto", !c.mcp);
+  }
+  $("mcpGerar").onclick = function () {
+    var b = this;
+    (eu.conta.mcp ? confirmar("Gerar uma nova chave?", ["A chave atual para de funcionar na hora: você vai precisar colar a nova no seu assistente."], "Gerar nova chave", true) : Promise.resolve(true)).then(function (sim) {
+      if (!sim) return;
+      b.disabled = true;
+      apiSeguro("POST", "/r/api/mcp/chave").then(function (r) {
+        b.disabled = !podeEditar();
+        if (!r.dados.chave) return avisoRapido(r.dados.error || "Não foi possível gerar a chave.", "erro");
+        $("mcpChave").value = r.dados.chave; $("mcpUrl").value = r.dados.url || location.origin + "/r/mcp";
+        $("mcpExemplo").textContent = JSON.stringify({ mcpServers: { trackcash: { type: "http", url: $("mcpUrl").value, headers: { Authorization: "Bearer " + r.dados.chave } } } }, null, 2);
+        $("mcpNova").classList.remove("oculto");
+        eu.conta.mcp = "••••" + r.dados.chave.slice(-4); atualizarMcp(eu.conta);
+      });
+    });
+  };
+  $("mcpRevogar").onclick = function () {
+    var b = this;
+    confirmar("Revogar a chave?", ["Os assistentes conectados com ela perdem o acesso aos seus números na hora."], "Revogar", true).then(function (sim) {
+      if (!sim) return;
+      b.disabled = true;
+      apiSeguro("DELETE", "/r/api/mcp/chave").then(function (r) {
+        b.disabled = !podeEditar();
+        if (r.dados.error) return avisoRapido(r.dados.error, "erro");
+        eu.conta.mcp = ""; atualizarMcp(eu.conta); $("mcpNova").classList.add("oculto"); $("mcpChave").value = ""; avisoRapido("Chave revogada.", "ok");
+      });
+    });
+  };
+
+  // Relatório para cliente
+  function atualizarRelatorio(c) {
+    $("relStatus").textContent = c.relatorioAtivo ? "Há um link ativo. Por segurança ele não aparece de novo: gere outro se precisar (o anterior deixa de funcionar)." : "Nenhum link ativo.";
+    $("relGerar").textContent = c.relatorioAtivo ? "Gerar novo link" : "Gerar link";
+    $("relRevogar").classList.toggle("oculto", !c.relatorioAtivo);
+  }
+  $("relGerar").onclick = function () {
+    var b = this;
+    (eu.conta.relatorioAtivo ? confirmar("Gerar um novo link?", ["O link enviado antes deixa de funcionar."], "Gerar novo link") : Promise.resolve(true)).then(function (sim) {
+      if (!sim) return;
+      b.disabled = true;
+      apiSeguro("POST", "/r/api/relatorio/link").then(function (r) {
+        b.disabled = !podeEditar();
+        if (!r.dados.link) return avisoRapido(r.dados.error || "Não foi possível gerar o link.", "erro");
+        $("relLink").value = r.dados.link; $("relLinkBox").classList.remove("oculto");
+        eu.conta.relatorioAtivo = true; atualizarRelatorio(eu.conta);
+      });
+    });
+  };
+  $("relRevogar").onclick = function () {
+    var b = this;
+    confirmar("Desativar o link do relatório?", ["Quem tem o link deixa de ver os números na hora."], "Desativar", true).then(function (sim) {
+      if (!sim) return;
+      b.disabled = true;
+      apiSeguro("DELETE", "/r/api/relatorio/link").then(function (r) {
+        b.disabled = !podeEditar();
+        if (r.dados.error) return avisoRapido(r.dados.error, "erro");
+        eu.conta.relatorioAtivo = false; atualizarRelatorio(eu.conta); $("relLinkBox").classList.add("oculto"); avisoRapido("Link desativado.", "ok");
+      });
+    });
+  };
+
+  // ---------- PWA e notificações push ----------
+  function registrarSW() {
+    if (!("serviceWorker" in navigator) || location.pathname.indexOf("/r/") !== 0) return;
+    navigator.serviceWorker.register("/r/sw.js", { scope: "/r/" }).catch(function () {});
+  }
+  function pushSuportado() { return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && window.isSecureContext !== false; }
+  function ehIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); }
+  function instaladoComoApp() { try { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch (e) { return false; } }
+  function inscricaoAtual() {
+    if (!pushSuportado()) return Promise.resolve(null);
+    return navigator.serviceWorker.getRegistration("/r/").then(function (reg) { return reg ? reg.pushManager.getSubscription() : null; }).catch(function () { return null; });
+  }
+  function estadoPush() {
+    var ios = ehIOS() && !instaladoComoApp();
+    $("pushIos").classList.toggle("oculto", !ios);
+    if (!pushSuportado()) {
+      $("pushStatus").textContent = ios ? "Instale o painel na Tela de Início para receber notificações neste aparelho." : "Este navegador não recebe notificações push.";
+      $("pushAtivar").classList.add("oculto"); $("pushDesativar").classList.add("oculto"); return;
+    }
+    if (Notification.permission === "denied") {
+      $("pushStatus").textContent = "As notificações estão bloqueadas para este site. Libere nas configurações do navegador e volte aqui.";
+      $("pushAtivar").classList.add("oculto"); $("pushDesativar").classList.add("oculto"); return;
+    }
+    inscricaoAtual().then(function (s) {
+      $("pushStatus").textContent = s ? "Este aparelho recebe as notificações do Trackcash (alertas, resumo do dia e vendas, conforme as opções acima)." : "Este aparelho ainda não recebe notificações.";
+      $("pushAtivar").classList.toggle("oculto", !!s); $("pushDesativar").classList.toggle("oculto", !s);
+    });
+  }
+  function chaveParaBytes(b64) {
+    var s = atob((b64 + "===".slice((b64.length + 3) % 4)).replace(/-/g, "+").replace(/_/g, "/")), a = new Uint8Array(s.length);
+    for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i);
+    return a;
+  }
+  $("pushAtivar").onclick = function () {
+    var b = this; if (!pushSuportado()) return estadoPush();
+    b.disabled = true;
+    Promise.resolve(Notification.requestPermission()).then(function (perm) {
+      if (perm !== "granted") throw new Error("Permissão negada. Libere as notificações deste site nas configurações do navegador.");
+      return navigator.serviceWorker.register("/r/sw.js", { scope: "/r/" }).then(function () { return navigator.serviceWorker.ready; });
+    }).then(function (reg) {
+      return apiSeguro("GET", "/r/api/push/chave").then(function (r) {
+        if (!r.dados.chave) throw new Error(r.dados.error || "O servidor não informou a chave das notificações.");
+        return reg.pushManager.getSubscription().then(function (s) { return s || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: chaveParaBytes(r.dados.chave) }); });
+      });
+    }).then(function (sub) {
+      return apiSeguro("POST", "/r/api/push", { inscricao: sub.toJSON() }).then(function (r) { if (r.dados.error) throw new Error(r.dados.error); });
+    }).then(function () { mensagem("pushMsg", true, "Notificações ativadas neste aparelho."); }, function (e) {
+      mensagem("pushMsg", false, e && e.message && /[a-zà-ú]/.test(e.message) && !/^(AbortError|NotAllowedError|Registration)/.test(e.name || "") ? e.message : "Não foi possível ativar as notificações neste navegador.");
+    }).then(function () { b.disabled = false; estadoPush(); });
+  };
+  $("pushDesativar").onclick = function () {
+    var b = this; b.disabled = true;
+    inscricaoAtual().then(function (s) {
+      if (!s) return;
+      var endpoint = s.endpoint;
+      return s.unsubscribe().then(function () { return apiSeguro("DELETE", "/r/api/push", { endpoint: endpoint }); });
+    }).then(function () { mensagem("pushMsg", true, "Notificações desativadas neste aparelho."); }, function () { mensagem("pushMsg", false, "Não foi possível desativar."); })
+      .then(function () { b.disabled = false; estadoPush(); });
+  };
+
+  // ---------- Endereços especiais (#conta?google=…, #alertas, #diagnostico) ----------
+  var hashTratado = false;
+  function tratarHashInicial() {
+    if (hashTratado) return; hashTratado = true;
+    var h = location.hash, g = h.match(/^#conta\?google=(.*)$/);
+    if (g && eu && eu.conta) {
+      var msg = g[1]; try { msg = decodeURIComponent(g[1]); } catch (e) {}
+      var ok = msg === "ok", el = $("contaRetorno");
+      el.textContent = ok ? "Google Ads conectado. O gasto aparece na próxima importação (até 15 minutos)." : "Google Ads: " + msg;
+      el.className = ok ? "msg-ok" : "msg-erro";
+      abrirAba("integracoes");
+      try { history.replaceState(null, "", location.pathname + "#conta"); } catch (e) {}
+      setTimeout(function () { $("conta").scrollIntoView({ block: "start" }); }, 400);
+    } else if (h === "#alertas") abrirGaveta("gavetaAlertas");
+    else if (h === "#diagnostico") setTimeout(function () { $("linhaDiag").scrollIntoView({ block: "start" }); }, 400);
+  }
+  // A notificação do celular ou o retorno do Google podem chegar com a aba já aberta.
+  window.addEventListener("hashchange", function () {
+    if (publicoToken || !eu || $("app").classList.contains("oculto")) return;
+    hashTratado = false; tratarHashInicial();
+  });
+
+  // ---------- Relatório público (somente leitura) ----------
+  function iniciarPublico(t) {
+    publicoToken = t; document.body.classList.add("publico");
+    $("login").classList.add("oculto"); $("app").classList.remove("oculto");
+    $("tituloPainel").textContent = "Relatório de resultados";
+    periodo("7");
+  }
+  var publicoAplicado = false;
+  function aplicarPublico(d) {
+    $("tituloPainel").textContent = "Relatório · " + (d.nome || "resultados");
+    document.title = "Trackcash · Relatório" + (d.nome ? " · " + d.nome : "");
+    if (publicoAplicado) return; publicoAplicado = true;
+    var rc = d.recursos || {};
+    $("mapa").classList.toggle("oculto", !rc.globo); $("funil").classList.toggle("oculto", !rc.funil);
+    if (rc.globo && !globoIniciado) { globoIniciado = true; Globo.iniciar(); }
+  }
+  function relatorioIndisponivel(msg) {
+    $("bloqueioTitulo").textContent = "Relatório indisponível";
+    $("bloqueioTexto").textContent = msg + " Peça um link novo a quem enviou.";
+    $("bloqueio").classList.remove("oculto"); $("app").querySelector("main").classList.add("bloqueado");
+    $("subtitulo").textContent = "";
+  }
+
   function entrarNoApp() {
     $("login").classList.add("oculto"); $("app").classList.remove("oculto");
     api("GET", "/r/api/conta").then(function (r) {
       if (r.status === 401 || r.status === 503) return sair(r.status === 503 ? r.dados.error : sessao ? "Sua sessão expirou. Entre de novo." : "Token inválido.");
-      eu = r.dados; aplicarPlano(); marcarNotif();
-      if (!eu.conta || eu.conta.recursos.globo) Globo.iniciar();
-      if (eu.conta && eu.conta.status !== "ativa") bloquear(eu.conta.status); else periodo("hoje");
+      eu = r.dados;
+      // Projeto salvo que não existe mais (ou de outra assinatura): volta para a conta principal.
+      if (projetoAtual && eu.conta && eu.conta.id !== projetoAtual) { projetoAtual = ""; lsSet(PROJETO_KEY, null); }
+      aplicarPlano(); marcarNotif();
+      iniciarGlobo();
+      if (eu.conta && eu.conta.status !== "ativa") bloquear(eu.conta.status);
+      else { periodo(estado.periodo || "hoje"); carregarExtras(); }
+      tratarHashInicial();
     }).catch(function () { $("subtitulo").textContent = "Sem conexão com o servidor."; });
+  }
+  var globoIniciado = false;
+  function iniciarGlobo() {
+    var rc = recursosAtuais();
+    if (!globoIniciado && rc.globo !== false) { globoIniciado = true; Globo.iniciar(); }
   }
   $("sair").onclick = function (e) { e.preventDefault(); sair(); };
   document.querySelectorAll("#periodos button").forEach(function (b) { b.onclick = function () { periodo(b.dataset.p); }; });
@@ -1451,13 +2944,21 @@
   var links = document.querySelectorAll("nav.trilho a[href^='#']:not(#sair)");
   if (window.IntersectionObserver) {
     var obs = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) links.forEach(function (a) { a.classList.toggle("ativo", a.getAttribute("href") === "#" + e.target.id); }); }); }, { rootMargin: "-40% 0px -55% 0px" });
-    ["visao", "mapa", "campanhas", "funil", "pedidos", "instalacao", "conta", "clientes"].forEach(function (id) { obs.observe($(id)); });
+    ["visao", "linhaDiag", "mapa", "campanhas", "funil", "criativos", "regras", "whatsapp", "pedidos", "instalacao", "conta", "clientes"].forEach(function (id) { obs.observe($(id)); });
   }
 
+  // ---------- Início ----------
   var hash = location.hash.match(/^#convite=([\w-]+)/);
-  if (hash) { convite = hash[1]; modoLogin = "convite"; mostrarLogin(); }
+  var hashRel = location.hash.match(/^#relatorio=([\w-]+)/);
+  if (hashRel) iniciarPublico(hashRel[1]);
+  else if (hash) { convite = hash[1]; modoLogin = "convite"; mostrarLogin(); }
   else if (!token && !sessao) mostrarLogin(); else entrarNoApp();
-  setInterval(function () { if (!document.hidden && (token || sessao) && !$("app").classList.contains("oculto") && !$("app").querySelector("main").classList.contains("bloqueado")) carregar(); }, 60000);
+  if (!hashRel) registrarSW();
+  function ativo() { return !document.hidden && !$("app").classList.contains("oculto") && !$("app").querySelector("main").classList.contains("bloqueado"); }
+  setInterval(function () { if (ativo() && (token || sessao || publicoToken)) carregar(); }, 60000);
+  // Alertas: a cada ~60 s enquanto a aba está visível.
+  setInterval(function () { if (ativo() && (token || sessao) && !publicoToken) carregarAlertas(); }, 60000);
+  document.addEventListener("visibilitychange", function () { if (ativo() && (token || sessao) && !publicoToken) carregarAlertas(); });
 })();
 </script>
 </body>
