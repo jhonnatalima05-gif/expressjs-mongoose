@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0B0E14">
 <title>Trackcash · Saiba qual anúncio te dá lucro</title>
-<meta name="description" content="Trackcash rastreia cada venda até a campanha, o conjunto e o anúncio que vendeu. Lucro real, ROAS, CPA, mapa de vendas e notificação de cada venda no celular.">
+<meta name="description" content="Trackcash rastreia cada venda até a campanha, o conjunto e o anúncio que vendeu, na Meta, no Google e no TikTok. Lucro real, alertas automáticos, IA que analisa seus números e notificação de cada venda no celular.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%0A%3Cdefs%3E%3CradialGradient%20id%3D%22b%22%20cx%3D%22.3%22%20cy%3D%22.2%22%20r%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2316246B%22/%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%230A1442%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23050B24%22/%3E%3C/radialGradient%3E%3C/defs%3E%0A%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22url%28%23b%29%22/%3E%0A%3Cg%20transform%3D%22translate%288%206.4%29%20scale%28.8%29%22%3E%0A%20%20%3Cpath%20d%3D%22M11.5%208H54L46.7%2019H11.5A5.5%205.5%200%200%201%2011.5%208Z%22%20fill%3D%22%23FFFFFF%22/%3E%0A%20%20%3Crect%20x%3D%2226%22%20y%3D%2215%22%20width%3D%2211%22%20height%3D%2241%22%20rx%3D%223%22%20fill%3D%22%23FFFFFF%22/%3E%0A%20%20%3Crect%20x%3D%226%22%20y%3D%2241%22%20width%3D%227%22%20height%3D%2215%22%20rx%3D%222.6%22%20fill%3D%22%232F6BFF%22/%3E%0A%20%20%3Crect%20x%3D%2215.5%22%20y%3D%2230%22%20width%3D%227%22%20height%3D%2226%22%20rx%3D%222.6%22%20fill%3D%22%232F6BFF%22/%3E%0A%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -152,7 +152,7 @@
   .passo code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; color: #A5F3FC; background: rgba(5,8,15,.6); padding: 2px 6px; border-radius: 6px; }
 
   /* Planos */
-  .planos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 56px; align-items: stretch; max-width: 860px; margin-left: auto; margin-right: auto; }
+  .planos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 56px; align-items: stretch; max-width: 1120px; margin-left: auto; margin-right: auto; }
   .preco .cent { font-size: 24px; letter-spacing: -.01em; }
   .plano { padding: 32px 28px; border-radius: 22px; background: var(--cartao); box-shadow: inset 0 0 0 1px var(--borda); display: flex; flex-direction: column; position: relative; }
   .plano.top { background: linear-gradient(180deg, rgba(47,107,255,.22), rgba(14,26,68,.7) 55%); box-shadow: inset 0 0 0 1.5px rgba(47,107,255,.7), 0 40px 90px -35px rgba(47,107,255,.8); }
@@ -164,6 +164,7 @@
   .preco sup { font-size: 20px; vertical-align: 18px; margin-right: 4px; font-weight: 600; }
   .plano ul { list-style: none; padding: 0; margin: 24px 0 28px; display: grid; gap: 11px; flex: 1; }
   .plano li { display: flex; gap: 10px; font-size: 15px; color: var(--suave); }
+  .plano li b { color: var(--texto); font-weight: 600; }
   .plano li svg { width: 18px; height: 18px; flex: none; color: var(--azul-claro); margin-top: 3px; }
   .plano .btn { width: 100%; }
 
@@ -243,16 +244,70 @@
   .aparece { transform: translateY(12px); transition: opacity .5s ease, transform .5s ease; }
   .f1, .f2 { animation: none; }
 
+  /* Selo de plano nos recursos */
+  .pl { display: inline-block; vertical-align: 2px; margin-left: 8px; padding: 2px 7px; border-radius: 5px; font: 600 11.5px/1.5 Inter, sans-serif; letter-spacing: 0; color: var(--azul-claro); background: rgba(47,107,255,.12); box-shadow: inset 0 0 0 1px rgba(47,107,255,.35); white-space: nowrap; }
+  .rec h3 .pl { font-size: 11px; }
+
+  /* Telas ilustrativas feitas em HTML (IA, alertas, regras) */
+  .demo { border-radius: 12px; background: var(--cartao); box-shadow: 0 0 0 1px var(--borda-forte), 0 40px 80px -40px rgba(0,0,0,.9); overflow: hidden; }
+  .demo-topo { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--borda); background: var(--fundo2); font-size: 14px; font-weight: 600; }
+  .demo-topo svg { width: 18px; height: 18px; color: var(--azul-claro); flex: none; }
+  .demo-topo small { margin-left: auto; font-weight: 500; color: var(--apagado); font-size: 12.5px; }
+  .demo-corpo { padding: 18px; display: grid; gap: 12px; }
+  .msg { max-width: 88%; padding: 12px 14px; border-radius: 10px; font-size: 14.5px; line-height: 1.55; }
+  .msg.eu { justify-self: end; background: var(--azul); color: #fff; border-bottom-right-radius: 3px; }
+  .msg.ia { background: var(--realce); color: var(--texto); box-shadow: inset 0 0 0 1px var(--borda-forte); border-bottom-left-radius: 3px; }
+  .msg.ia b { color: #fff; }
+  .msg.ia .num { color: var(--verde); font-weight: 600; }
+  .msg.ia .neg { color: #FF8A8E; font-weight: 600; }
+  .alerta { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding: 14px; border-radius: 10px; background: var(--realce); box-shadow: inset 0 0 0 1px var(--borda-forte); }
+  .alerta i { width: 10px; height: 10px; border-radius: 50%; margin-top: 6px; background: var(--azul-claro); }
+  .alerta.critico i { background: var(--vermelho); } .alerta.atencao i { background: #E5A93B; }
+  .alerta b { display: block; font-size: 14.5px; }
+  .alerta span { display: block; color: var(--suave); font-size: 13.5px; line-height: 1.5; }
+  .alerta small { display: block; color: var(--apagado); font-size: 12px; margin-top: 4px; }
+  .canais { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
+  .canais span { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 8px; background: var(--cartao); box-shadow: inset 0 0 0 1px var(--borda-forte); font-size: 14px; color: var(--suave); }
+  .canais svg { width: 16px; height: 16px; color: var(--azul-claro); }
+  .regra { padding: 16px; border-radius: 10px; background: var(--realce); box-shadow: inset 0 0 0 1px var(--borda-forte); font-size: 14.5px; }
+  .regra .cab { display: flex; justify-content: space-between; gap: 10px; align-items: center; margin-bottom: 10px; font-weight: 600; }
+  .regra .cab small { font-weight: 500; color: var(--verde); font-size: 12.5px; white-space: nowrap; }
+  .regra .cab small.desl { color: var(--apagado); }
+  .regra p { margin: 0; color: var(--suave); line-height: 1.6; }
+  .regra code { font: 600 13px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--texto); background: var(--fundo); padding: 2px 6px; border-radius: 5px; white-space: nowrap; }
+  .sugestao { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--azul); background: rgba(47,107,255,.08); font-size: 14.5px; }
+  .sugestao span { color: var(--suave); flex: 1 1 220px; } .sugestao span b { color: var(--texto); }
+  .sugestao em { font-style: normal; padding: 7px 12px; border-radius: 7px; background: var(--azul); color: #fff; font-weight: 600; font-size: 13.5px; white-space: nowrap; }
+
+  /* Grade de recursos para equipes */
+  .recursos.quatro { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+  .sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  /* Comparativo dos planos */
+  .comparativo { max-width: 1080px; margin: 64px auto 0; }
+  .comparativo h3 { font-size: 22px; font-weight: 600; text-align: center; margin-bottom: 22px; }
+  .tabela { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 15px; border-radius: 12px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--borda); background: var(--cartao); }
+  .tabela th, .tabela td { padding: 13px 16px; text-align: center; border-bottom: 1px solid var(--borda); }
+  .tabela thead th { font-weight: 600; background: var(--fundo2); color: var(--texto); }
+  .tabela thead th.destq { color: var(--azul-claro); }
+  .tabela tbody th { text-align: left; font-weight: 500; color: var(--suave); }
+  .tabela tbody tr:last-child th, .tabela tbody tr:last-child td { border-bottom: 0; }
+  .tabela tr.grupo th { background: var(--fundo2); color: var(--texto); font-weight: 600; font-size: 13.5px; padding-top: 10px; padding-bottom: 10px; }
+  .tabela td { color: var(--texto); font-weight: 500; }
+  .tabela td svg { width: 18px; height: 18px; color: var(--azul-claro); vertical-align: -3px; }
+  .tabela td .nao { color: var(--apagado); }
+  .tabela th:first-child { width: 46%; }
+
   @media (max-width: 980px) {
     nav.menu { display: none; }
     .dor, .destaque, .destaque.inv { grid-template-columns: minmax(0, 1fr); gap: 40px; }
     .destaque.inv .texto { order: 0; }
     .quadro.globo { justify-self: center; max-width: 560px; }
-    .recursos, .passos, .planos { grid-template-columns: minmax(0, 1fr); }
+    .recursos, .recursos.quatro, .passos, .planos { grid-template-columns: minmax(0, 1fr); }
     .planos { max-width: 460px; margin-left: auto; margin-right: auto; }
     .f1, .f2 { display: none; }
   }
-  @media (min-width: 620px) and (max-width: 980px) { .recursos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 620px) and (max-width: 980px) { .recursos, .recursos.quatro { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 620px) {
     .wrap { padding: 0 16px; }
     section { padding: 76px 0; }
@@ -271,6 +326,8 @@
     .quadro.funil { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: rgba(110,150,255,.35) transparent; }
     .quadro.funil img { width: 760px; max-width: none; }
     .final { margin: 0 16px; } .final .caixa { padding: 54px 22px; }
+    .demo-corpo { padding: 14px; } .msg { max-width: 94%; }
+    .tabela { font-size: 13.5px; } .tabela th, .tabela td { padding: 11px 6px; } .tabela tbody th { padding-left: 12px; } .tabela th:first-child { width: 40%; }
     .cel { transform: scale(.92); transform-origin: top center; margin-bottom: -50px; }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .aparece { opacity: 1; transform: none; } }
@@ -296,6 +353,7 @@
 </g><path d="M51.8246325272641 60.0V24.27311522048364H61.51453295400663V60.0ZM61.51453295400663 40.250355618776666 57.74212897107634 37.73541963015647Q58.407847321005214 31.15220483641536 61.5885016595543 27.342816500711237Q64.76915599810337 23.53342816500711 70.76062114746325 23.53342816500711Q73.3495258416311 23.53342816500711 75.42064959696539 24.38406827880512Q77.49177335229967 25.23470839260313 79.19305357989569 27.157894736842103L73.12761972498814 34.11095305832148Q72.31396396396396 33.22332859174964 71.16744902797534 32.779516358463724Q70.02093409198672 32.33570412517781 68.54155998103366 32.33570412517781Q65.43487434803224 32.33570412517781 63.47470365101944 34.29587482219061Q61.51453295400663 36.25604551920341 61.51453295400663 40.250355618776666Z" fill="currentColor"/><path d="M98.06872925557136 60.73968705547653Q93.18679468942626 60.73968705547653 89.26645329540065 58.298719772403985Q85.34611190137505 55.85775248933144 83.12705073494547 51.64153627311522Q80.90798956851589 47.425320056899004 80.90798956851589 42.17354196301565Q80.90798956851589 36.847795163584635 83.12705073494547 32.63157894736842Q85.34611190137505 28.415362731152204 89.26645329540065 25.974395448079655Q93.18679468942626 23.53342816500711 98.06872925557136 23.53342816500711Q101.91510194404931 23.53342816500711 104.94781887150307 25.086770981507822Q107.98053579895685 26.640113798008535 109.79276908487435 29.413940256045517Q111.60500237079185 32.1877667140825 111.75293978188715 35.66429587482219V48.534850640113795Q111.60500237079185 52.08534850640114 109.79276908487435 54.8221906116643Q107.98053579895685 57.559032716927454 104.94781887150307 59.14935988620199Q101.91510194404931 60.73968705547653 98.06872925557136 60.73968705547653ZM99.84397818871503 51.78947368421053Q103.91225699383594 51.78947368421053 106.42719298245615 49.0896159317212Q108.94212897107634 46.38975817923186 108.94212897107634 42.099573257467995Q108.94212897107634 39.28876244665719 107.79561403508772 37.106685633001426Q106.6490990990991 34.924608819345664 104.61495969653865 33.70412517780939Q102.58082029397819 32.48364153627311 99.84397818871503 32.48364153627311Q97.18110478899953 32.48364153627311 95.14696538643908 33.70412517780939Q93.11282598387862 34.924608819345664 91.96631104789 37.106685633001426Q90.81979611190138 39.28876244665719 90.81979611190138 42.099573257467995Q90.81979611190138 44.98435277382646 91.96631104789 47.16642958748222Q93.11282598387862 49.34850640113798 95.14696538643908 50.56899004267426Q97.18110478899953 51.78947368421053 99.84397818871503 51.78947368421053ZM108.42434803224278 60.0V50.38406827880512L109.97769084874348 41.65576102418208L108.42434803224278 33.075391180654336V24.27311522048364H118.04027975343766V60.0Z" fill="currentColor"/><path d="M142.68551446183025 60.73968705547653Q137.21183025130395 60.73968705547653 132.8476766239924 58.298719772403985Q128.4835229966809 55.85775248933144 125.9685870080607 51.64153627311522Q123.4536510194405 47.425320056899004 123.4536510194405 42.17354196301565Q123.4536510194405 36.847795163584635 125.9685870080607 32.63157894736842Q128.4835229966809 28.415362731152204 132.88466097676627 25.937411095305833Q137.2857989568516 23.45945945945946 142.68551446183025 23.45945945945946Q146.90173067804648 23.45945945945946 150.45222854433382 25.01280227596017Q154.00272641062116 26.56614509246088 156.591631104789 29.450924608819346L150.37825983878616 35.738264580369844Q148.97285443338075 34.18492176386913 147.01268373636793 33.37126600284495Q145.05251303935515 32.55761024182077 142.68551446183025 32.55761024182077Q140.02264106211476 32.55761024182077 137.91453295400663 33.778093883357045Q135.80642484589853 34.998577524893314 134.58594120436226 37.10668563300142Q133.365457562826 39.21479374110953 133.365457562826 42.099573257467995Q133.365457562826 44.9103840682788 134.58594120436226 47.092460881934564Q135.80642484589853 49.274537695590325 137.91453295400663 50.4950213371266Q140.02264106211476 51.71550497866287 142.68551446183025 51.71550497866287Q145.1264817449028 51.71550497866287 147.0866524419156 50.86486486486486Q149.0468231389284 50.014224751066855 150.45222854433382 48.38691322901849L156.73956851588432 54.67425320056899Q154.00272641062116 57.633001422475104 150.45222854433382 59.18634423897582Q146.90173067804648 60.73968705547653 142.68551446183025 60.73968705547653Z" fill="currentColor"/><path d="M184.19561403508774 60.0 170.36346609767665 41.58179231863443 184.1216453295401 24.27311522048364H195.2909198672357L179.16574205784735 43.80085348506401L179.5355855855856 39.066856330014225L196.03060692271222 60.0ZM161.41325272641066 60.0V6.52062588904694H171.1031531531532V60.0Z" fill="currentColor"/><path d="M215.73359412043624 60.73968705547653Q210.25990990990994 60.73968705547653 205.89575628259843 58.298719772403985Q201.5316026552869 55.85775248933144 199.0166666666667 51.64153627311522Q196.5017306780465 47.425320056899004 196.5017306780465 42.17354196301565Q196.5017306780465 36.847795163584635 199.0166666666667 32.63157894736842Q201.5316026552869 28.415362731152204 205.93274063537223 25.937411095305833Q210.3338786154576 23.45945945945946 215.73359412043624 23.45945945945946Q219.94981033665246 23.45945945945946 223.5003082029398 25.01280227596017Q227.05080606922715 26.56614509246088 229.639710763395 29.450924608819346L223.42633949739215 35.738264580369844Q222.02093409198676 34.18492176386913 220.06076339497395 33.37126600284495Q218.10059269796113 32.55761024182077 215.73359412043624 32.55761024182077Q213.07072072072074 32.55761024182077 210.96261261261265 33.778093883357045Q208.85450450450452 34.998577524893314 207.63402086296824 37.10668563300142Q206.41353722143197 39.21479374110953 206.41353722143197 42.099573257467995Q206.41353722143197 44.9103840682788 207.63402086296824 47.092460881934564Q208.85450450450452 49.274537695590325 210.96261261261265 50.4950213371266Q213.07072072072074 51.71550497866287 215.73359412043624 51.71550497866287Q218.1745614035088 51.71550497866287 220.1347321005216 50.86486486486486Q222.0949027975344 50.014224751066855 223.5003082029398 48.38691322901849L229.7876481744903 54.67425320056899Q227.05080606922715 57.633001422475104 223.5003082029398 59.18634423897582Q219.94981033665246 60.73968705547653 215.73359412043624 60.73968705547653Z" fill="#2F6BFF"/><path d="M249.4030109056425 60.73968705547653Q244.5210763394974 60.73968705547653 240.6007349454718 58.298719772403985Q236.6803935514462 55.85775248933144 234.4613323850166 51.64153627311522Q232.242271218587 47.425320056899004 232.242271218587 42.17354196301565Q232.242271218587 36.847795163584635 234.4613323850166 32.63157894736842Q236.6803935514462 28.415362731152204 240.6007349454718 25.974395448079655Q244.5210763394974 23.53342816500711 249.4030109056425 23.53342816500711Q253.24938359412045 23.53342816500711 256.2821005215742 25.086770981507822Q259.314817449028 26.640113798008535 261.1270507349455 29.413940256045517Q262.939284020863 32.1877667140825 263.08722143195826 35.66429587482219V48.534850640113795Q262.939284020863 52.08534850640114 261.1270507349455 54.8221906116643Q259.314817449028 57.559032716927454 256.2821005215742 59.14935988620199Q253.24938359412045 60.73968705547653 249.4030109056425 60.73968705547653ZM251.17825983878618 51.78947368421053Q255.2465386439071 51.78947368421053 257.76147463252727 49.0896159317212Q260.2764106211475 46.38975817923186 260.2764106211475 42.099573257467995Q260.2764106211475 39.28876244665719 259.1298956851589 37.106685633001426Q257.98338074917024 34.924608819345664 255.94924134660977 33.70412517780939Q253.91510194404933 32.48364153627311 251.17825983878618 32.48364153627311Q248.51538643907065 32.48364153627311 246.48124703651018 33.70412517780939Q244.44710763394974 34.924608819345664 243.30059269796112 37.106685633001426Q242.1540777619725 39.28876244665719 242.1540777619725 42.099573257467995Q242.1540777619725 44.98435277382646 243.30059269796112 47.16642958748222Q244.44710763394974 49.34850640113798 246.48124703651018 50.56899004267426Q248.51538643907065 51.78947368421053 251.17825983878618 51.78947368421053ZM259.7586296823139 60.0V50.38406827880512L261.3119724988146 41.65576102418208L259.7586296823139 33.075391180654336V24.27311522048364H269.3745614035088V60.0Z" fill="#2F6BFF"/><path d="M289.43373636794695 60.81365576102418Q286.40101944049314 60.81365576102418 283.47925557136085 60.0Q280.55749170222856 59.18634423897582 278.116524419156 57.74395448079659Q275.6755571360835 56.30156472261736 273.9003082029398 54.23044096728307L279.66986723565674 48.38691322901849Q281.5190848743481 50.45803698435277 283.9600521574206 51.493598862019915Q286.40101944049314 52.52916073968706 289.3597676623993 52.52916073968706Q291.7267662399242 52.52916073968706 292.9472498814605 51.86344238975818Q294.16773352299674 51.1977240398293 294.16773352299674 49.86628733997155Q294.16773352299674 48.38691322901849 292.8732811759128 47.57325746799431Q291.5788288288289 46.75960170697013 289.50770507349455 46.204836415362735Q287.4365813181603 45.65007112375533 285.18053579895684 44.94736842105263Q282.92449027975346 44.24466571834993 280.8533665244192 43.09815078236131Q278.7822427690849 41.95163584637269 277.487790422001 39.91749644381223Q276.19333807491705 37.88335704125178 276.19333807491705 34.62873399715505Q276.19333807491705 31.226173541963014 277.85763394973924 28.711237553342816Q279.5219298245614 26.196301564722617 282.6286154575629 24.79089615931721Q285.7353010905643 23.385490753911803 289.9515173067805 23.385490753911803Q294.38963963963965 23.385490753911803 297.9771218587008 24.938833570412516Q301.564604077762 26.49217638691323 303.9316026552869 29.59886201991465L298.0880749170223 35.44238975817923Q296.460763394974 33.445234708392604 294.4266239924135 32.55761024182077Q292.39248458985304 31.669985775248932 290.02548601232814 31.669985775248932Q287.8803935514462 31.669985775248932 286.73387861545757 32.33570412517781Q285.587363679469 33.001422475106686 285.587363679469 34.18492176386913Q285.587363679469 35.51635846372689 286.8818160265529 36.25604551920341Q288.17626837363684 36.99573257467994 290.2473921289711 37.550497866287344Q292.3185158843054 38.10526315789474 294.5745614035088 38.80796586059744Q296.8306069227122 39.51066856330014 298.8647463252727 40.76813655761024Q300.89888572783315 42.02560455192034 302.19333807491705 44.09672830725462Q303.487790422001 46.167852062588906 303.487790422001 49.42247510668563Q303.487790422001 54.67425320056899 299.7153864390707 57.74395448079659Q295.9429824561404 60.81365576102418 289.43373636794695 60.81365576102418Z" fill="#2F6BFF"/><path d="M333.2368658131817 60.0V39.51066856330014Q333.2368658131817 36.33001422475107 331.239710763395 34.33285917496444Q329.2425557136084 32.33570412517781 326.06190137505934 32.33570412517781Q323.990777619725 32.33570412517781 322.3634660976767 33.22332859174965Q320.7361545756283 34.11095305832148 319.8115457562826 35.738264580369844Q318.886936936937 37.3655761024182 318.886936936937 39.51066856330014L315.1145329540067 37.587482219061165Q315.1145329540067 33.37126600284495 316.8897818871503 30.2275960170697Q318.665030820294 27.083926031294453 321.8087008060693 25.30867709815078Q324.95237079184454 23.53342816500711 329.0206495969654 23.53342816500711Q333.08892840208637 23.53342816500711 336.2325983878616 25.30867709815078Q339.37626837363683 27.083926031294453 341.15151730678053 30.190611664295872Q342.9267662399242 33.29729729729729 342.9267662399242 37.3655761024182V60.0ZM309.19703651019444 60.0V6.52062588904694H318.886936936937V60.0Z" fill="#2F6BFF"/></svg></a>
     <nav class="menu" aria-label="Seções">
       <a href="#recursos">Recursos</a>
+      <a href="#ia">IA</a>
       <a href="#como-funciona">Como funciona</a>
       <a href="#planos">Planos</a>
       <a href="#duvidas">Dúvidas</a>
@@ -311,9 +369,9 @@
   <section class="heroi">
     <div class="grade-fundo"></div>
     <div class="wrap">
-      <div class="selo">Funciona com Hotmart, Kiwify, Eduzz, Cakto e mais</div>
+      <div class="selo">Meta, Google e TikTok · Hotmart, Kiwify, Eduzz, Cakto e mais</div>
       <h1>Saiba exatamente qual anúncio está te dando <em>lucro</em>.</h1>
-      <p class="sub">O Trackcash liga cada venda à campanha, ao conjunto e ao anúncio que vendeu. Você vê o lucro real, o ROAS e o CPA de verdade, em tempo real, e para de escalar no escuro.</p>
+      <p class="sub">O Trackcash liga cada venda à campanha, ao conjunto e ao anúncio que vendeu. Você vê o lucro real, o ROAS e o CPA de verdade, recebe um alerta quando algo sai do normal e para de escalar no escuro.</p>
       <div class="ctas">
         <a class="btn btn-pri" href="#planos">Começar 7 dias grátis</a>
         <a class="btn btn-sec" href="#como-funciona">Ver como funciona</a>
@@ -348,7 +406,7 @@
 
   <div class="faixa wrap">
     Conecta com as ferramentas que você já usa
-    <div class="itens"><span>Meta Ads</span><span>Pixel + API de Conversões</span><span>Hotmart</span><span>Kiwify</span><span>Eduzz</span><span>Monetizze</span><span>Braip</span><span>Perfect Pay</span><span>Ticto</span><span>Cakto</span><span>Qualquer página de vendas</span></div>
+    <div class="itens"><span>Meta Ads</span><span>Google Ads</span><span>TikTok Ads</span><span>API de Conversões</span><span>WhatsApp</span><span>Hotmart</span><span>Kiwify</span><span>Eduzz</span><span>Monetizze</span><span>Braip</span><span>Perfect Pay</span><span>Ticto</span><span>Cakto</span><span>Qualquer página de vendas</span></div>
   </div>
 
   <section>
@@ -377,15 +435,90 @@
       <div class="centro aparece">
         <div class="rotulo">Recursos</div>
         <h2>Tudo o que você precisa para <em>escalar com segurança</em></h2>
-        <p class="sub">Um painel só, feito para quem vive de tráfego pago.</p>
+        <p class="sub">Um painel só, feito para quem vive de tráfego pago. Do clique até o lucro que sobrou no bolso.</p>
       </div>
       <div class="recursos">
-        <div class="rec aparece"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></div><h3>Rastreio por anúncio</h3><p>Cada venda ligada à campanha, ao conjunto e ao anúncio certo, pelas UTMs e pelo código do visitante.</p></div>
-        <div class="rec aparece"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div><h3>Lucro, ROAS e CPA reais</h3><p>Faturamento, gasto, lucro, margem, ROI e custo por venda, por dia e por anúncio, já descontando taxas.</p></div>
-        <div class="rec aparece"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg></div><h3>Mapa de vendas em 3D</h3><p>Um globo mostra de onde vêm as vendas, por estado e cidade, com ranking por região.</p></div>
-        <div class="rec aparece"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></svg></div><h3>Funil de conversão</h3><p>Cliques, visualizações da página, checkouts, vendas iniciadas e aprovadas, com filtro por campanha.</p></div>
-        <div class="rec aparece"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></div><h3>Notificação de cada venda</h3><p>Venda aprovada, Pix gerado e reembolso com a sua comissão, na hora, no celular.</p></div>
-        <div class="rec aparece"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></div><h3>Gasto importado sozinho</h3><p>O investimento de cada anúncio vem da Meta a cada 15 minutos. Nada de planilha.</p></div>
+        <div class="rec aparece"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></div><h3>Rastreio por anúncio</h3><p>Cada venda ligada à campanha, ao conjunto e ao anúncio certo, pelas UTMs e pelo script na sua página. Funciona com todas as plataformas de venda.</p></div>
+        <div class="rec aparece"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg></div><h3>Meta, Google e TikTok num só painel</h3><p>O gasto de cada anúncio é importado sozinho, sem planilha. Compare as três plataformas lado a lado, com a mesma régua. <span class="pl">Google e TikTok no Pro</span></p></div>
+        <div class="rec aparece"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div><h3>Lucro real</h3><p>Desconta taxa do gateway, imposto, comissão de coprodução e o custo de cada produto. Você vê o que sobrou, não só o que faturou.</p></div>
+        <div class="rec aparece"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/><path d="M15 21v-4M19 21v-8" stroke-dasharray="2 2.5"/></svg></div><h3>Previsão do dia e do mês</h3><p>Quanto o dia deve fechar, pelo ritmo das suas vendas em cada horário, e quanto o mês deve fechar, pela média dos últimos 7 dias.</p></div>
+        <div class="rec aparece"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9.5 9.5c0 3 2 5 5 5l1-1.5-2-1-1 1c-1 0-2.5-1.5-2.5-2.5l1-1-1-2z"/></svg></div><h3>WhatsApp rastreado <span class="pl">Pro</span></h3><p>Um link para o anúncio que abre a conversa com um código na mensagem. A venda fechada no WhatsApp volta para a campanha que trouxe o cliente.</p></div>
+        <div class="rec aparece"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 12l9 9 9-9z"/><path d="M9 12h6"/></svg></div><h3>Pix e reembolsos</h3><p>Relatório de Pix gerado e pago, para ver quanto ficou para trás, e reembolsos por campanha, para achar o anúncio que vende para o público errado.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="ia">
+    <div class="wrap destaque">
+      <div class="texto aparece">
+        <div class="rotulo">IA do Trackcash · Pro e Escala</div>
+        <h2>Pergunte em português. A resposta vem <em>dos seus números</em>.</h2>
+        <p class="sub">Uma assistente que lê as suas vendas, o seu gasto e os seus anúncios. Ela não chuta: responde com os dados que estão no seu painel.</p>
+        <ul class="lista">
+          <li><svg aria-hidden="true"><use href="#ok"/></svg><span><b>Pergunte o que quiser</b>: “qual conjunto deu mais lucro esta semana?”, “por que o CPA subiu ontem?”.</span></li>
+          <li><svg aria-hidden="true"><use href="#ok"/></svg><span><b>Diagnóstico do dia</b>: todo dia, um resumo do que melhorou, do que piorou e do que vale fazer.</span></li>
+          <li><svg aria-hidden="true"><use href="#ok"/></svg><span><b>Análise de criativos</b>: quais anúncios estão cansando o público e o que os que vendem têm em comum.</span></li>
+        </ul>
+      </div>
+      <div class="demo aparece" role="img" aria-label="Exemplo de conversa com a IA do Trackcash sobre o lucro dos anúncios">
+        <div class="demo-topo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><path d="M12 8a4 4 0 0 0 4 4 4 4 0 0 0-4 4 4 4 0 0 0-4-4 4 4 0 0 0 4-4z"/></svg>IA do Trackcash<small>Exemplo ilustrativo</small></div>
+        <div class="demo-corpo" aria-hidden="true">
+          <div class="msg eu">Qual anúncio devo escalar hoje?</div>
+          <div class="msg ia">Nos últimos 3 dias, o <b>AD 07 · Depoimento</b> teve CPA de <span class="num">R$ 31,40</span> e lucro de <span class="num">R$ 1.284</span>, com gasto estável. É o melhor candidato.<br><br>Cuidado com o <b>AD 03 · Oferta</b>: o CTR caiu 38% e a frequência passou de 3,1. Sinal de criativo cansado.</div>
+          <div class="msg eu">E o dia, como deve fechar?</div>
+          <div class="msg ia">No ritmo atual, por volta de <b>R$ 4.900</b> de faturamento e <span class="num">R$ 1.650</span> de lucro.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="alertas">
+    <div class="wrap destaque inv">
+      <div class="texto aparece">
+        <div class="rotulo">Alertas automáticos</div>
+        <h2>Saiba do problema <em>antes do prejuízo</em>.</h2>
+        <p class="sub">O Trackcash confere a sua operação a cada 15 minutos. Se um anúncio gasta sem vender, se o webhook para de chegar ou se o script sai da página, você recebe um aviso. Quando o problema some, o alerta fecha sozinho.</p>
+        <ul class="lista">
+          <li><svg aria-hidden="true"><use href="#ok"/></svg><span><b>Gasto sem venda</b>, CPA acima do seu limite e reembolsos fora do normal</span></li>
+          <li><svg aria-hidden="true"><use href="#ok"/></svg><span><b>Webhook ou script parado</b> e queda no Pix pago</span></li>
+          <li><svg aria-hidden="true"><use href="#ok"/></svg><span><b>Resumo diário</b> com faturamento, lucro e ROAS, no horário que você escolher</span></li>
+        </ul>
+        <div class="canais" aria-label="Canais de aviso">
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>Notificação no celular</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>E-mail</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/></svg>WhatsApp</span>
+        </div>
+      </div>
+      <div class="demo aparece" role="img" aria-label="Exemplo de alertas do Trackcash: gasto sem venda, webhook parado e criativo cansado">
+        <div class="demo-topo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>Alertas<small>Exemplo ilustrativo</small></div>
+        <div class="demo-corpo" aria-hidden="true">
+          <div class="alerta critico"><i></i><div><b>Gasto sem venda</b><span>O conjunto “Interesses · Mulheres 25-44” gastou R$ 142,00 hoje e não vendeu.</span><small>há 12 min · Meta Ads</small></div></div>
+          <div class="alerta atencao"><i></i><div><b>Webhook parado</b><span>Nenhuma venda da Kiwify chegou nas últimas 6 horas. Confira a integração.</span><small>há 40 min</small></div></div>
+          <div class="alerta"><i></i><div><b>Criativo cansando</b><span>O CTR do “AD 03 · Oferta” caiu 38% em 3 dias, com frequência 3,1.</span><small>hoje, 9:15 · Pro</small></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="regras">
+    <div class="wrap destaque">
+      <div class="texto aparece">
+        <div class="rotulo">Regras automáticas e copiloto</div>
+        <h2>Regras que <em>trabalham enquanto você dorme</em>.</h2>
+        <p class="sub">Crie regras simples para avisar ou pausar um anúncio, um conjunto ou uma campanha. Cada regra dispara no máximo uma vez por dia para cada item, e tudo fica registrado no histórico.</p>
+        <ul class="lista">
+          <li><svg aria-hidden="true"><use href="#ok"/></svg><span><b>Avisar ou pausar</b> quando o CPA passa do limite ou o gasto não vira venda <span class="pl">Pro</span></span></li>
+          <li><svg aria-hidden="true"><use href="#ok"/></svg><span><b>Copiloto de orçamento</b>: aumente ou reduza o orçamento com um clique na sugestão, ou deixe uma regra fazer isso <span class="pl">Escala</span></span></li>
+          <li><svg aria-hidden="true"><use href="#ok"/></svg><span><b>Você no controle</b>: as ações são feitas na Meta; no Google e no TikTok, as regras avisam.</span></li>
+        </ul>
+      </div>
+      <div class="demo aparece" role="img" aria-label="Exemplo de regras automáticas e de uma sugestão de orçamento do copiloto">
+        <div class="demo-topo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M4 12h6M4 18h10"/><circle cx="17" cy="6" r="2"/><circle cx="13" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>Regras<small>Exemplo ilustrativo</small></div>
+        <div class="demo-corpo" aria-hidden="true">
+          <div class="regra"><div class="cab">Pausar anúncio caro<small>Ativa</small></div><p>Se o <code>CPA de hoje</code> passar de <code>R$ 40</code> depois de gastar <code>R$ 60</code>, <b>pausar o anúncio</b>.</p></div>
+          <div class="regra"><div class="cab">Campanha abaixo do ROAS<small>Ativa</small></div><p>Se o <code>ROAS de hoje</code> ficar abaixo de <code>1,2</code> depois de gastar <code>R$ 100</code>, <b>me avisar</b>.</p></div>
+          <div class="sugestao"><span><b>Copiloto:</b> o conjunto “Lookalike 1%” tem ROAS 3,2 há 3 dias. Aumentar o orçamento de R$ 150 para R$ 180?</span><em>Aumentar 20%</em></div>
+        </div>
       </div>
     </div>
   </section>
@@ -393,7 +526,7 @@
   <section>
     <div class="wrap destaque">
       <div class="texto aparece">
-        <div class="rotulo">Mapa de vendas</div>
+        <div class="rotulo">Mapa de vendas · Pro e Escala</div>
         <h2>Veja o mundo <em>comprando</em> de você.</h2>
         <p class="sub">Cada venda acende no globo, com o estado e a cidade do comprador. Descubra onde seu público está e onde vale investir mais.</p>
         <div class="metricas">
@@ -409,7 +542,7 @@
   <section>
     <div class="wrap">
       <div class="centro aparece">
-        <div class="rotulo">Funil</div>
+        <div class="rotulo">Funil · Pro e Escala</div>
         <h2>Descubra onde você está <em>perdendo dinheiro</em>.</h2>
         <p class="sub">Do clique no anúncio até a venda aprovada, etapa por etapa. Se a página não converte ou o checkout trava, você vê na hora. Clique em uma campanha e o funil mostra só ela.</p>
       </div>
@@ -420,13 +553,14 @@
   <section class="celular-sec">
     <div class="wrap destaque">
       <div class="texto aparece">
-        <div class="rotulo">Notificações</div>
+        <div class="rotulo">App no celular</div>
         <h2>Cada venda, <em>no seu bolso</em>.</h2>
-        <p class="sub">Receba no celular cada venda aprovada, Pix gerado e reembolso, com a sua comissão. Aquele barulhinho que todo produtor gosta de ouvir.</p>
+        <p class="sub">Instale o Trackcash na tela inicial do celular, direto do navegador, sem loja de aplicativos. Receba cada venda aprovada, Pix gerado e reembolso, com a sua comissão. Aquele barulhinho que todo produtor gosta de ouvir.</p>
         <ul class="lista">
           <li><svg><use href="#ok"/></svg><span><b>Venda aprovada no Pix ou no cartão</b>, com a sua comissão</span></li>
           <li><svg><use href="#ok"/></svg><span><b>Pix gerado</b>, para você acompanhar quem ainda vai pagar</span></li>
           <li><svg><use href="#ok"/></svg><span><b>Resumo do dia</b> com faturamento, lucro e ROAS</span></li>
+          <li><svg><use href="#ok"/></svg><span><b>O painel inteiro</b>, com filtros e alertas, em tela de celular</span></li>
         </ul>
       </div>
       <div class="aparece">
@@ -463,6 +597,22 @@
     </div>
   </section>
 
+  <section id="equipe">
+    <div class="wrap">
+      <div class="centro aparece">
+        <div class="rotulo">Equipes, agências e gestores</div>
+        <h2>Feito para quem cuida de <em>mais de uma operação</em></h2>
+        <p class="sub">Dê acesso para o seu time, separe cada produto ou cliente e mostre os resultados sem mandar print.</p>
+      </div>
+      <div class="recursos quatro">
+        <div class="rec aparece"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg></div><h3>Equipe</h3><p>Convide pessoas com acesso de administrador ou só de leitura. Até 2 membros no Pro e 10 no Escala.</p></div>
+        <div class="rec aparece"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div><h3>Projetos <span class="pl">Escala</span></h3><p>Até 5 operações separadas, cada uma com as suas contas, custos e números, todas no mesmo login.</p></div>
+        <div class="rec aparece"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></div><h3>Relatório para cliente <span class="pl">Escala</span></h3><p>Um link só de leitura com os resultados da operação, para o cliente acompanhar sem entrar no painel.</p></div>
+        <div class="rec aparece"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7 4 12l5 5M15 7l5 5-5 5"/></svg></div><h3>ChatGPT e Claude <span class="pl">Pro</span></h3><p>Conecte o seu ChatGPT ou Claude aos dados do Trackcash (MCP) e faça perguntas por lá, com uma chave que você pode revogar.</p></div>
+      </div>
+    </div>
+  </section>
+
   <section id="como-funciona">
     <div class="wrap">
       <div class="centro aparece">
@@ -472,8 +622,8 @@
       </div>
       <div class="passos">
         <div class="passo aparece"><h3>Cole o script na página</h3><p>Uma linha no <code>&lt;head&gt;</code> da sua página de vendas. Ela guarda a origem do visitante e leva até o checkout.</p></div>
-        <div class="passo aparece"><h3>Conecte a Meta e a sua plataforma</h3><p>Cole o webhook na sua plataforma de vendas e o token da sua conta de anúncios. O gasto passa a ser importado sozinho.</p></div>
-        <div class="passo aparece"><h3>Veja o lucro de cada anúncio</h3><p>Pronto: cada venda aparece no painel, no globo e no funil, ligada ao anúncio que vendeu.</p></div>
+        <div class="passo aparece"><h3>Conecte os anúncios e a sua plataforma</h3><p>Cole o webhook na sua plataforma de vendas e conecte a sua conta da Meta (ou do Google e do TikTok, no Pro). O gasto passa a ser importado sozinho.</p></div>
+        <div class="passo aparece"><h3>Veja o lucro de cada anúncio</h3><p>Pronto: cada venda aparece no painel ligada ao anúncio que vendeu, e os alertas passam a vigiar a operação por você.</p></div>
       </div>
     </div>
   </section>
@@ -490,11 +640,15 @@
           <h3>Essencial</h3><div class="para">Para quem está começando a anunciar</div>
           <div class="preco"><sup>R$</sup>57<span class="cent">,90</span><small> /mês</small></div><div class="apos">após 7 dias grátis</div>
           <ul>
-            <li><svg><use href="#ok"/></svg>1 conta de anúncios da Meta</li>
-            <li><svg><use href="#ok"/></svg>Todas as plataformas de venda</li>
-            <li><svg><use href="#ok"/></svg>Painel com lucro, ROAS e CPA por campanha</li>
-            <li><svg><use href="#ok"/></svg>Notificação de vendas</li>
-            <li><svg><use href="#ok"/></svg>Suporte por e-mail</li>
+            <li><svg aria-hidden="true"><use href="#ok"/></svg><span>1 conta de anúncios da Meta</span></li>
+            <li><svg aria-hidden="true"><use href="#ok"/></svg><span>Painel de vendas e lucro: ROAS, CPA e margem por campanha, conjunto e anúncio</span></li>
+            <li><svg aria-hidden="true"><use href="#ok"/></svg><span>Rastreio por UTMs e script na página</span></li>
+            <li><svg aria-hidden="true"><use href="#ok"/></svg><span>Todas as plataformas de venda</span></li>
+            <li><svg aria-hidden="true"><use href="#ok"/></svg><span>Custos, impostos, coprodução e custo de produto</span></li>
+            <li><svg aria-hidden="true"><use href="#ok"/></svg><span>Reembolsos por campanha e relatório de Pix</span></li>
+            <li><svg aria-hidden="true"><use href="#ok"/></svg><span>Alertas automáticos: gasto sem venda, webhook parado e mais</span></li>
+            <li><svg aria-hidden="true"><use href="#ok"/></svg><span>Resumo diário e previsão do dia e do mês</span></li>
+            <li><svg aria-hidden="true"><use href="#ok"/></svg><span>App instalável com notificação de cada venda</span></li>
           </ul>
           <a class="btn btn-sec" href="#planos" data-plano="essencial">Começar 7 dias grátis</a>
         </div>
@@ -503,14 +657,65 @@
           <h3>Pro</h3><div class="para">Para quem já escala todos os dias</div>
           <div class="preco"><sup>R$</sup>97<span class="cent">,90</span><small> /mês</small></div><div class="apos">após 7 dias grátis</div>
           <ul>
-            <li><svg><use href="#ok"/></svg>Até 5 contas de anúncios da Meta</li>
-            <li><svg><use href="#ok"/></svg>Tudo do Essencial</li>
-            <li><svg><use href="#ok"/></svg>Globo de vendas e funil por campanha, conjunto e anúncio</li>
-            <li><svg><use href="#ok"/></svg>Envio das vendas para o seu Pixel (API de Conversões)</li>
-            <li><svg><use href="#ok"/></svg>Suporte no WhatsApp</li>
+            <li><svg aria-hidden="true"><use href="#ok"/></svg><span><b>Tudo do Essencial</b></span></li>
+            <li><svg aria-hidden="true"><use href="#ok"/></svg><span>Até 5 contas de anúncio em cada plataforma</span></li>
+            <li><svg aria-hidden="true"><use href="#ok"/></svg><span>Google Ads e TikTok Ads</span></li>
+            <li><svg aria-hidden="true"><use href="#ok"/></svg><span>IA do Trackcash: assistente e diagnóstico diário com sugestões</span></li>
+            <li><svg aria-hidden="true"><use href="#ok"/></svg><span>Detector de criativo cansado e análise de criativos com IA</span></li>
+            <li><svg aria-hidden="true"><use href="#ok"/></svg><span>Regras automáticas para avisar ou pausar</span></li>
+            <li><svg aria-hidden="true"><use href="#ok"/></svg><span>Rastreio de vendas pelo WhatsApp</span></li>
+            <li><svg aria-hidden="true"><use href="#ok"/></svg><span>API de Conversões: devolve as vendas para Meta, Google e TikTok</span></li>
+            <li><svg aria-hidden="true"><use href="#ok"/></svg><span>Conexão com ChatGPT e Claude (MCP)</span></li>
+            <li><svg aria-hidden="true"><use href="#ok"/></svg><span>Globo de vendas e funil de conversão</span></li>
+            <li><svg aria-hidden="true"><use href="#ok"/></svg><span>Equipe com até 2 membros</span></li>
           </ul>
           <a class="btn btn-pri" href="#planos" data-plano="pro">Começar 7 dias grátis</a>
         </div>
+        <div class="plano aparece">
+          <h3>Escala</h3><div class="para">Para agências, gestores e várias operações</div>
+          <div class="preco"><sup>R$</sup>197<span class="cent">,90</span><small> /mês</small></div><div class="apos">após 7 dias grátis</div>
+          <ul>
+            <li><svg aria-hidden="true"><use href="#ok"/></svg><span><b>Tudo do Pro</b></span></li>
+            <li><svg aria-hidden="true"><use href="#ok"/></svg><span>Até 20 contas de anúncio em cada plataforma</span></li>
+            <li><svg aria-hidden="true"><use href="#ok"/></svg><span>Copiloto de orçamento: aumente ou reduza com um clique ou por regra</span></li>
+            <li><svg aria-hidden="true"><use href="#ok"/></svg><span>5 projetos para operações separadas</span></li>
+            <li><svg aria-hidden="true"><use href="#ok"/></svg><span>Equipe com até 10 membros</span></li>
+            <li><svg aria-hidden="true"><use href="#ok"/></svg><span>Link de relatório para o cliente (agências e gestores)</span></li>
+          </ul>
+          <a class="btn btn-sec" href="#planos" data-plano="escala">Começar 7 dias grátis</a>
+        </div>
+      </div>
+
+      <div class="comparativo aparece">
+        <h3>Compare os planos</h3>
+        <table class="tabela">
+          <caption class="sr">Recursos incluídos em cada plano do Trackcash</caption>
+          <thead><tr><th scope="col">Recurso</th><th scope="col">Essencial</th><th scope="col" class="destq">Pro</th><th scope="col">Escala</th></tr></thead>
+          <tbody>
+            <tr class="grupo"><th colspan="4" scope="colgroup">Básico</th></tr>
+            <tr><th scope="row">Contas de anúncio por plataforma</th><td>1 (Meta)</td><td>5</td><td>20</td></tr>
+            <tr><th scope="row">Painel de lucro, UTMs e script</th><td><svg role="img" aria-label="Incluso"><use href="#ok"/></svg></td><td><svg role="img" aria-label="Incluso"><use href="#ok"/></svg></td><td><svg role="img" aria-label="Incluso"><use href="#ok"/></svg></td></tr>
+            <tr><th scope="row">Todas as plataformas de venda</th><td><svg role="img" aria-label="Incluso"><use href="#ok"/></svg></td><td><svg role="img" aria-label="Incluso"><use href="#ok"/></svg></td><td><svg role="img" aria-label="Incluso"><use href="#ok"/></svg></td></tr>
+            <tr><th scope="row">Custos, impostos e coprodução</th><td><svg role="img" aria-label="Incluso"><use href="#ok"/></svg></td><td><svg role="img" aria-label="Incluso"><use href="#ok"/></svg></td><td><svg role="img" aria-label="Incluso"><use href="#ok"/></svg></td></tr>
+            <tr><th scope="row">Reembolsos e relatório de Pix</th><td><svg role="img" aria-label="Incluso"><use href="#ok"/></svg></td><td><svg role="img" aria-label="Incluso"><use href="#ok"/></svg></td><td><svg role="img" aria-label="Incluso"><use href="#ok"/></svg></td></tr>
+            <tr><th scope="row">Alertas, resumo diário e previsão</th><td><svg role="img" aria-label="Incluso"><use href="#ok"/></svg></td><td><svg role="img" aria-label="Incluso"><use href="#ok"/></svg></td><td><svg role="img" aria-label="Incluso"><use href="#ok"/></svg></td></tr>
+            <tr><th scope="row">App com notificação de venda</th><td><svg role="img" aria-label="Incluso"><use href="#ok"/></svg></td><td><svg role="img" aria-label="Incluso"><use href="#ok"/></svg></td><td><svg role="img" aria-label="Incluso"><use href="#ok"/></svg></td></tr>
+            <tr class="grupo"><th colspan="4" scope="colgroup">Crescimento</th></tr>
+            <tr><th scope="row">Google Ads e TikTok Ads</th><td><span class="nao" aria-label="Não incluso">–</span></td><td><svg role="img" aria-label="Incluso"><use href="#ok"/></svg></td><td><svg role="img" aria-label="Incluso"><use href="#ok"/></svg></td></tr>
+            <tr><th scope="row">IA do Trackcash</th><td><span class="nao" aria-label="Não incluso">–</span></td><td><svg role="img" aria-label="Incluso"><use href="#ok"/></svg></td><td><svg role="img" aria-label="Incluso"><use href="#ok"/></svg></td></tr>
+            <tr><th scope="row">Criativo cansado e análise de criativos</th><td><span class="nao" aria-label="Não incluso">–</span></td><td><svg role="img" aria-label="Incluso"><use href="#ok"/></svg></td><td><svg role="img" aria-label="Incluso"><use href="#ok"/></svg></td></tr>
+            <tr><th scope="row">Regras automáticas (avisar e pausar)</th><td><span class="nao" aria-label="Não incluso">–</span></td><td><svg role="img" aria-label="Incluso"><use href="#ok"/></svg></td><td><svg role="img" aria-label="Incluso"><use href="#ok"/></svg></td></tr>
+            <tr><th scope="row">Rastreio do WhatsApp</th><td><span class="nao" aria-label="Não incluso">–</span></td><td><svg role="img" aria-label="Incluso"><use href="#ok"/></svg></td><td><svg role="img" aria-label="Incluso"><use href="#ok"/></svg></td></tr>
+            <tr><th scope="row">API de Conversões</th><td><span class="nao" aria-label="Não incluso">–</span></td><td><svg role="img" aria-label="Incluso"><use href="#ok"/></svg></td><td><svg role="img" aria-label="Incluso"><use href="#ok"/></svg></td></tr>
+            <tr><th scope="row">ChatGPT e Claude (MCP)</th><td><span class="nao" aria-label="Não incluso">–</span></td><td><svg role="img" aria-label="Incluso"><use href="#ok"/></svg></td><td><svg role="img" aria-label="Incluso"><use href="#ok"/></svg></td></tr>
+            <tr><th scope="row">Globo e funil</th><td><span class="nao" aria-label="Não incluso">–</span></td><td><svg role="img" aria-label="Incluso"><use href="#ok"/></svg></td><td><svg role="img" aria-label="Incluso"><use href="#ok"/></svg></td></tr>
+            <tr class="grupo"><th colspan="4" scope="colgroup">Operação</th></tr>
+            <tr><th scope="row">Copiloto de orçamento</th><td><span class="nao" aria-label="Não incluso">–</span></td><td><span class="nao" aria-label="Não incluso">–</span></td><td><svg role="img" aria-label="Incluso"><use href="#ok"/></svg></td></tr>
+            <tr><th scope="row">Membros da equipe</th><td><span class="nao" aria-label="Não incluso">–</span></td><td>2</td><td>10</td></tr>
+            <tr><th scope="row">Projetos separados</th><td><span class="nao" aria-label="Não incluso">–</span></td><td><span class="nao" aria-label="Não incluso">–</span></td><td>5</td></tr>
+            <tr><th scope="row">Relatório para cliente</th><td><span class="nao" aria-label="Não incluso">–</span></td><td><span class="nao" aria-label="Não incluso">–</span></td><td><svg role="img" aria-label="Incluso"><use href="#ok"/></svg></td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
   </section>
@@ -523,11 +728,17 @@
       </div>
       <div class="faq">
         <details class="aparece"><summary>Preciso saber programar?</summary><p>Não. Você só cola uma linha de código na sua página de vendas (como faz com o Pixel) e configura o webhook na sua plataforma de vendas. A gente te mostra o passo a passo dentro do painel.</p></details>
-        <details class="aparece"><summary>Quais plataformas funcionam?</summary><p>Anúncios na Meta (Facebook e Instagram) e vendas pela Hotmart, Kiwify, Eduzz, Monetizze, Braip, Perfect Pay, Ticto e Cakto, no Pix, cartão e boleto.</p></details>
+        <details class="aparece"><summary>Quais plataformas funcionam?</summary><p>Anúncios na Meta (Facebook e Instagram) em todos os planos, e no Google Ads e TikTok Ads a partir do Pro. Vendas pela Hotmart, Kiwify, Eduzz, Monetizze, Braip, Perfect Pay, Ticto e Cakto, no Pix, cartão e boleto.</p></details>
+        <details class="aparece"><summary>Funciona com Google e TikTok?</summary><p>Sim, nos planos Pro e Escala. Você conecta as contas do Google Ads e do TikTok Ads, o gasto é importado sozinho e as vendas aparecem ligadas às campanhas de cada plataforma, no mesmo painel da Meta. As vendas também podem ser devolvidas para o Google e o TikTok pela API de Conversões.</p></details>
+        <details class="aparece"><summary>Como funciona o rastreio do WhatsApp?</summary><p>Você gera um link de WhatsApp no painel e usa no anúncio. Quando alguém clica, o Trackcash guarda de qual campanha, conjunto e anúncio a pessoa veio e abre a conversa com um código curto na mensagem. Ao fechar a venda, você registra pelo painel e ela entra no relatório da campanha certa. Disponível no Pro e no Escala.</p></details>
+        <details class="aparece"><summary>Preciso de chave de IA?</summary><p>Não. A IA do Trackcash já está inclusa nos planos Pro e Escala, sem custo extra e sem precisar de conta na OpenAI ou em outro serviço. Se quiser usar o seu próprio ChatGPT ou Claude, dá para conectar pelo MCP com uma chave gerada no painel.</p></details>
         <details class="aparece"><summary>Por que os números são diferentes do Gerenciador de Anúncios?</summary><p>O Gerenciador estima as conversões pelo Pixel, que perde vendas por bloqueio de cookies, iOS e pagamentos feitos mais tarde. O Trackcash usa a venda que vem do seu checkout, então mostra o que realmente entrou.</p></details>
-        <details class="aparece"><summary>O Trackcash melhora as minhas campanhas?</summary><p>Sim. Além de mostrar o que vende, ele envia as vendas de volta para a Meta pela API de Conversões, com os dados do clique. Isso ajuda o algoritmo a encontrar mais compradores (plano Pro).</p></details>
+        <details class="aparece"><summary>O Trackcash mexe nas minhas campanhas sozinho?</summary><p>Só se você mandar. As regras automáticas (Pro) podem pausar um anúncio, um conjunto ou uma campanha na Meta quando a condição que você definiu acontece. O copiloto (Escala) ajusta o orçamento quando você clica na sugestão ou cria uma regra para isso. Tudo fica registrado no histórico. Sem regras ativas, o Trackcash só lê os dados.</p></details>
+        <details class="aparece"><summary>O Trackcash melhora as minhas campanhas?</summary><p>Ajuda. Além de mostrar o que vende, ele envia as vendas de volta para a Meta, o Google e o TikTok pela API de Conversões, com os dados do clique. Isso dá ao algoritmo mais sinal para encontrar compradores (planos Pro e Escala).</p></details>
         <details class="aparece"><summary>Como funciona o teste grátis?</summary><p>Você assina com o cartão e usa tudo do plano por 7 dias sem pagar nada. No 8º dia a primeira mensalidade é cobrada. Se cancelar antes, não paga nada.</p></details>
-        <details class="aparece"><summary>Posso cancelar quando quiser?</summary><p>Pode. Não tem fidelidade: você cancela a qualquer momento e não é cobrado no mês seguinte. Também dá para trocar de plano quando quiser.</p></details>
+        <details class="aparece"><summary>Posso trocar de plano?</summary><p>Pode, a qualquer momento. Ao subir de plano, os recursos novos são liberados assim que a troca é confirmada. Ao descer, os recursos que não fazem parte do novo plano deixam de aparecer, mas os seus dados de vendas continuam lá.</p></details>
+        <details class="aparece"><summary>Posso cancelar quando quiser?</summary><p>Pode. Não tem fidelidade: você cancela a qualquer momento e não é cobrado no mês seguinte.</p></details>
+        <details class="aparece"><summary>Meus dados ficam seguros?</summary><p>Sim. Os tokens das suas contas de anúncio e das plataformas ficam guardados no servidor e nunca aparecem inteiros no painel. Senhas e chaves de acesso são guardadas com criptografia de mão única. Membros da equipe podem ter acesso só de leitura, e o link de relatório para cliente não permite alterar nada. Seus dados não são vendidos nem compartilhados.</p></details>
       </div>
     </div>
   </section>
@@ -564,7 +775,7 @@
 
 <script>
   // Links de checkout de cada plano: cole aqui o link da Cakto (ou outro checkout) de cada plano.
-  var LINKS_DOS_PLANOS = { essencial: "", pro: "" };
+  var LINKS_DOS_PLANOS = { essencial: "", pro: "", escala: "" };
   document.querySelectorAll("[data-plano]").forEach(function (a) { var l = LINKS_DOS_PLANOS[a.dataset.plano]; if (l) a.href = l; });
   document.getElementById("ano").textContent = new Date().getFullYear();
   var topo = document.getElementById("topo");
