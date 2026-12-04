@@ -57,6 +57,11 @@ routes.post("/evento", express.text({ type: "text/plain", limit: "16kb" }), asyn
   res.sendStatus(204);
 });
 
+// Pontos dos continentes para o globo do painel (Natural Earth, domínio público).
+routes.get("/terra.json", (_req, res) => {
+  res.set("Cache-Control", "public, max-age=86400").sendFile(path.resolve("rastreio/web/terra.json"));
+});
+
 // Painel: a página é pública, os dados exigem o token (o mesmo do JARVIS).
 routes.get("/painel", (_req, res) => res.sendFile(path.resolve("rastreio/web/painel.html")));
 

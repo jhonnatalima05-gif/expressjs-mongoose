@@ -61,6 +61,11 @@ const PedidoSchema = new Schema(
     anuncioId: { type: String, index: true },
     anuncioNome: String,
     posicionamento: String,
+    // Localização (endereço do checkout ou DDD do telefone)
+    pais: String,
+    estado: String, // UF
+    cidade: String,
+    localPor: String, // endereco | ddd | ddi
     criadoEm: { type: Date, index: true },
     pagoEm: Date,
   },

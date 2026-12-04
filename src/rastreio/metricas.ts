@@ -10,10 +10,10 @@ function num(name: string, fallback: number) {
 // Fuso de Brasília (sem horário de verão desde 2019).
 const OFFSET = process.env.RASTREIO_UTC_OFFSET || "-03:00";
 
+const offsetMin = Number(OFFSET.slice(0, 3)) * 60 + Number(OFFSET[0] + OFFSET.slice(4, 6));
+
 function diaLocal(d: Date) {
-  const h = Number(OFFSET.slice(0, 3));
-  const m = Number(OFFSET[0] + OFFSET.slice(4, 6));
-  return new Date(d.getTime() + (h * 60 + m) * 60_000).toISOString().slice(0, 10);
+  return new Date(d.getTime() + offsetMin * 60_000).toISOString().slice(0, 10);
 }
 
 function div(a: number, b: number) {
@@ -110,6 +110,8 @@ export async function resumo(de: string, ate: string, nivel: Nivel = "campanha")
   };
   const porMetodo = new Map<string, { metodo: string; geradas: number; aprovadas: number; faturamento: number }>();
   const porFonte = new Map<string, { fonte: string; vendas: number; faturamento: number }>();
+  const porLocal = new Map<string, { pais: string; uf?: string; vendas: number; faturamento: number }>();
+  const porHora = Array.from({ length: 24 }, (_, h) => ({ hora: h, vendas: 0, faturamento: 0 }));
   const porProduto = new Map<string, { produto: string; vendas: number; faturamento: number }>();
   const semOrigem = { vendas: 0, faturamento: 0 };
 
@@ -143,6 +145,15 @@ export async function resumo(de: string, ate: string, nivel: Nivel = "campanha")
         if (!porFonte.has(fonte)) porFonte.set(fonte, { fonte, vendas: 0, faturamento: 0 });
         porFonte.get(fonte)!.vendas += 1;
         porFonte.get(fonte)!.faturamento += valor;
+        const chaveLocal = p.pais ? `${p.pais}:${p.estado || ""}` : "";
+        if (chaveLocal) {
+          if (!porLocal.has(chaveLocal)) porLocal.set(chaveLocal, { pais: p.pais, uf: p.estado || undefined, vendas: 0, faturamento: 0 });
+          porLocal.get(chaveLocal)!.vendas += 1;
+          porLocal.get(chaveLocal)!.faturamento += valor;
+        }
+        const hora = new Date(p.ref.getTime() + offsetMin * 60_000).getUTCHours();
+        porHora[hora].vendas += 1;
+        porHora[hora].faturamento += valor;
         const prod = p.produto || "—";
         if (!porProduto.has(prod)) porProduto.set(prod, { produto: prod, vendas: 0, faturamento: 0 });
         porProduto.get(prod)!.vendas += 1;
@@ -209,7 +220,11 @@ export async function resumo(de: string, ate: string, nivel: Nivel = "campanha")
     .sort((a: any, b: any) => b.ref.getTime() - a.ref.getTime())
     .slice(0, 25)
     .map((p: any) => ({
+      id: String(p._id || p.pedidoId),
       quando: p.ref,
+      pais: p.pais,
+      uf: p.estado,
+      cidade: p.cidade,
       status: p.status,
       valor: p.valor,
       metodo: p.metodo,
@@ -258,6 +273,8 @@ export async function resumo(de: string, ate: string, nivel: Nivel = "campanha")
     semOrigem: { vendas: semOrigem.vendas, faturamento: r2(semOrigem.faturamento) },
     porMetodo: [...porMetodo.values()].map((m) => ({ ...m, faturamento: r2(m.faturamento), conversao: div(m.aprovadas, m.geradas) })),
     porFonte: [...porFonte.values()].sort((a, b) => b.faturamento - a.faturamento),
+    porLocal: [...porLocal.values()].map((l) => ({ ...l, faturamento: r2(l.faturamento) })).sort((a, b) => b.faturamento - a.faturamento),
+    porHora: porHora.map((h) => ({ ...h, faturamento: r2(h.faturamento) })),
     porProduto: [...porProduto.values()].sort((a, b) => b.faturamento - a.faturamento),
     ultimas,
   };

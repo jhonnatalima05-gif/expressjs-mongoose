@@ -1,4 +1,5 @@
 import { PedidoModel, VisitaModel } from "./models";
+import { localDaVenda } from "./local";
 import { destrinchar, extrairOrigem, podeTrocarStatus, statusDoPedido } from "./atribuicao";
 import type { VendaNormalizada } from "../jarvis/webhook-vendas";
 
@@ -49,6 +50,7 @@ export async function registrarPedido(v: VendaNormalizada) {
     campos.statusOriginal = v.status || v.evento;
     if (status === "aprovado" && !campos.pagoEm) campos.pagoEm = new Date();
   }
+  if (!existente?.pais) Object.assign(campos, localDaVenda(raw, v.cliente));
   // Origem: grava só o que ainda não existe (o primeiro evento com UTM manda).
   const temOrigem = Object.values(origem).some(Boolean);
   if (temOrigem && !existente?.utm_source && !existente?.utm_campaign) {

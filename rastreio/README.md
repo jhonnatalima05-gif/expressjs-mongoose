@@ -17,6 +17,7 @@ Anúncio (UTMs dinâmicas) ──► Página de vendas + /r/t.js ──► Check
 2. **Webhook** (`/webhook`, o mesmo de antes): cada evento atualiza **um** pedido por id, com o status mais recente (pendente → aprovado → reembolsado/chargeback; um evento atrasado não desfaz um mais novo). As UTMs vêm do próprio webhook; o que faltar é completado pela visita do `sck`.
 3. **Evento de compra da Meta (CAPI)**: agora vai com `fbc`, `fbp`, IP e navegador do visitante — melhora a correspondência do evento com o clique.
 4. **Gasto**: importado por anúncio e por dia (hoje e ontem a cada 15 min).
+5. **Localização**: cada venda recebe estado/cidade pelo endereço do checkout; quando não há endereço (comum no Pix), o estado vem do DDD do telefone. O painel mostra isso num globo 3D (desenhado em canvas, sem bibliotecas externas; continentes de `rastreio/web/terra.json`, gerado a partir do Natural Earth, domínio público).
 
 ## Instalação (3 passos)
 
