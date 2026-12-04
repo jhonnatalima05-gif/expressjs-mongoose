@@ -2,12 +2,15 @@
 //
 // Cakto (docs.cakto.com.br/conceitos/webhooks): { secret, event, data }, valores em REAIS,
 //   data pode ser objeto (V1) ou lista (V2), código PIX em data.pix.qrCode.
-// Ticto e outras: formato "achatado" (status, payment_method, customer, amount na raiz).
+// Hotmart, Kiwify, Eduzz, Monetizze, Braip, Perfect Pay e Ticto: ver ./plataformas.ts.
+// Outras: formato "achatado" (status, payment_method, customer, amount na raiz).
 
 import crypto from "crypto";
+import type { Origem } from "../rastreio/atribuicao";
+import { detectarPlataforma, Plataforma, traduzir } from "./plataformas";
 
 export type VendaNormalizada = {
-  plataforma: "cakto" | "generica";
+  plataforma: Plataforma | "generica";
   evento?: string; // ex.: pix_gerado, purchase_approved (Cakto)
   pedidoId?: string; // chave para não processar o mesmo evento duas vezes
   orderId?: string; // id do pedido no gateway (igual em todos os eventos do mesmo pedido)
@@ -18,6 +21,13 @@ export type VendaNormalizada = {
   cliente: { nome?: string; email?: string; telefone?: string; cidade?: string; estado?: string };
   pixCodigo?: string;
   pixLink?: string;
+  // Opcionais, quando a plataforma informa (o rastreio usa para o painel).
+  origem?: Origem; // UTMs/sck/src já localizados no payload
+  criadoEm?: Date;
+  pagoEm?: Date;
+  taxas?: number; // R$
+  comissao?: number; // R$ que fica para o produtor
+  tipoOferta?: string;
   raw: any;
 };
 
@@ -127,8 +137,12 @@ function generica(body: any): VendaNormalizada {
   };
 }
 
-export function normalizarWebhook(body: any): VendaNormalizada[] {
-  return ehCakto(body) ? deCakto(body) : [generica(body || {})];
+// Sem plataforma informada, reconhece pelo formato do corpo.
+export function normalizarWebhook(body: any, plataforma?: Plataforma): VendaNormalizada[] {
+  const p = plataforma || detectarPlataforma(body);
+  if (p === "cakto" || (!p && ehCakto(body))) return deCakto(body);
+  if (p) return [traduzir(p, body)];
+  return [generica(body || {})];
 }
 
 // Log sem dados pessoais nem o secret.

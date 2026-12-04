@@ -20,7 +20,8 @@ function numero(v: any): number | undefined {
 export async function registrarPedido(v: VendaNormalizada) {
   if (!v.orderId || v.evento === "checkout_abandonment") return null;
   const raw = v.raw || {};
-  const origem = extrairOrigem(raw);
+  // O que o tradutor da plataforma já achou vale mais que a busca genérica no payload.
+  const origem = { ...extrairOrigem(raw), ...(v.origem || {}) };
 
   // O sck é o id do visitante que o script colocou no link do checkout: completa o que faltar.
   const visita = origem.sck ? await VisitaModel.findOne({ vid: origem.sck }).lean() : null;
@@ -38,12 +39,12 @@ export async function registrarPedido(v: VendaNormalizada) {
     plataforma: v.plataforma,
     metodo: v.metodo || existente?.metodo,
     valor: v.valorReais || existente?.valor,
-    taxas: numero(raw.fees) ?? existente?.taxas,
+    taxas: v.taxas ?? numero(raw.fees) ?? existente?.taxas,
     produto: v.produto || existente?.produto,
-    tipoOferta: raw.offer_type || existente?.tipoOferta,
+    tipoOferta: v.tipoOferta || raw.offer_type || existente?.tipoOferta,
     clienteEmail: v.cliente.email ? String(v.cliente.email).toLowerCase().trim() : existente?.clienteEmail,
-    criadoEm: existente?.criadoEm || data(raw.createdAt || raw.created_at) || new Date(),
-    pagoEm: data(raw.paidAt || raw.paid_at || raw.approved_date) || existente?.pagoEm,
+    criadoEm: existente?.criadoEm || v.criadoEm || data(raw.createdAt || raw.created_at) || new Date(),
+    pagoEm: v.pagoEm || data(raw.paidAt || raw.paid_at || raw.approved_date) || existente?.pagoEm,
   };
   if (trocar) {
     campos.status = status;

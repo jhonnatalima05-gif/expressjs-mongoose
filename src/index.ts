@@ -14,6 +14,7 @@ import rastreioRoutes from "./rastreio/routes";
 import { registrarPedido } from "./rastreio/pedidos";
 import { iniciarSincronizacaoGastos } from "./rastreio/meta-gastos";
 import { caktoAutentico, ehCakto, normalizarWebhook, resumoParaLog, VendaNormalizada } from "./jarvis/webhook-vendas";
+import { detectarPlataforma, NOMES, Plataforma, PLATAFORMAS, webhookAutentico } from "./jarvis/plataformas";
 
 const app = express();
 const port = process.env.PORT || 3333;
@@ -22,6 +23,8 @@ const port = process.env.PORT || 3333;
 app.use(express.json({ verify: (req, _res, buf) => ((req as any).rawBody = buf) }));
 app.use(express.raw({ type: "application/vnd.custom-type" }));
 app.use(express.text({ type: "text/html" }));
+// Monetizze, Braip e o postback antigo da Eduzz mandam formulário (x-www-form-urlencoded).
+app.use(express.urlencoded({ extended: true, limit: "1mb", verify: (req, _res, buf) => ((req as any).rawBody = buf) }));
 
 function sha256(value: string) {
   return crypto.createHash("sha256").update(value.trim().toLowerCase()).digest("hex");
@@ -39,19 +42,32 @@ app.use("/countries", countryRoutes);
 app.use("/jarvis", jarvisRoutes);
 app.use("/r", rastreioRoutes); // rastreio de vendas: script, coleta e painel
 
-// Webhook de vendas: Cakto (formato oficial) e Ticto/outras (formato achatado).
-app.post("/webhook", async (req, res) => {
+// Webhook de vendas. Cada plataforma tem o seu endereço (/webhook/hotmart, /webhook/kiwify...);
+// o /webhook sem nome reconhece a plataforma pelo formato do corpo.
+async function receberWebhook(req: express.Request, res: express.Response) {
   try {
     const body = req.body || {};
-    if (ehCakto(body) && !caktoAutentico((req as any).rawBody, req.headers, body)) {
-      console.warn("⚠️ Webhook com assinatura inválida recusado.");
+    const informada = req.params.plataforma?.toLowerCase().replace(/[^a-z]/g, "") as Plataforma | undefined;
+    if (informada && !PLATAFORMAS.includes(informada)) {
+      return res.status(404).json({ ok: false, error: "plataforma_desconhecida", aceitas: PLATAFORMAS });
+    }
+    const plataforma = informada || detectarPlataforma(body);
+
+    const autentico =
+      plataforma === "cakto" || (!plataforma && ehCakto(body))
+        ? caktoAutentico((req as any).rawBody, req.headers, body)
+        : plataforma
+          ? webhookAutentico(plataforma, { headers: req.headers, query: req.query as any, body, rawBody: (req as any).rawBody })
+          : true;
+    if (!autentico) {
+      console.warn(`⚠️ Webhook ${plataforma ? NOMES[plataforma] : ""} com token/assinatura inválido recusado.`);
       return res.status(401).json({ ok: false, error: "invalid_signature" });
     }
 
     const resultados = [];
-    for (const venda of normalizarWebhook(body)) resultados.push(await processarVenda(venda));
+    for (const venda of normalizarWebhook(body, plataforma)) resultados.push(await processarVenda(venda));
     const falhouMeta = resultados.some((r: any) => r.meta_error);
-    return res.status(falhouMeta ? 500 : 200).json({ ok: !falhouMeta, resultados });
+    return res.status(falhouMeta ? 500 : 200).json({ ok: !falhouMeta, plataforma: plataforma || "generica", resultados });
   } catch (error: any) {
     console.error("❌ ERRO WEBHOOK:", error);
     return res.status(500).json({
@@ -59,7 +75,9 @@ app.post("/webhook", async (req, res) => {
       error: error?.message || "unknown_error",
     });
   }
-});
+}
+app.post("/webhook", receberWebhook);
+app.post("/webhook/:plataforma", receberWebhook);
 
 async function processarVenda(v: VendaNormalizada) {
   console.log("🔥 WEBHOOK RECEBIDO:", JSON.stringify(resumoParaLog(v)));
@@ -118,7 +136,8 @@ async function processarVenda(v: VendaNormalizada) {
       {
         event_name: "Purchase",
         event_time: Math.floor(Date.now() / 1000),
-        event_id: v.pedidoId ? v.pedidoId.split(":")[0] : undefined, // evita compra contada duas vezes
+        // Id do pedido no gateway (sem o prefixo da plataforma): evita compra contada duas vezes.
+        event_id: v.orderId ? v.orderId.split(":").slice(1).join(":") : v.pedidoId?.split(":")[0],
         action_source: "website",
         user_data: {
           em: email ? [sha256(email)] : undefined,

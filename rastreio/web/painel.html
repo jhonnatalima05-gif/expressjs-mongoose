@@ -264,6 +264,11 @@
   .titulo .divisor { width: 1px; height: 34px; background: var(--borda-forte); }
   nav.trilho .marca { color: #fff; filter: drop-shadow(0 6px 14px rgba(47,107,255,.45)); }
 
+  table.webhooks { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 13px; }
+  table.webhooks th, table.webhooks td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--borda); white-space: nowrap; }
+  table.webhooks th { color: var(--suave); font-weight: 500; }
+  table.webhooks code { color: #a5f3fc; }
+
   /* ---------- Login ---------- */
   #login { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
   #login .card { width: 100%; max-width: 400px; padding: 32px 28px; text-align: center; }
@@ -480,8 +485,9 @@
       <pre id="snipScript"></pre>
       <p><b>2. Parâmetros de URL nos anúncios da Meta</b> (Anúncio → Rastreamento → Parâmetros de URL):</p>
       <pre>utm_source=FB&amp;utm_campaign={{campaign.name}}|{{campaign.id}}&amp;utm_medium={{adset.name}}|{{adset.id}}&amp;utm_content={{ad.name}}|{{ad.id}}&amp;utm_term={{placement}}</pre>
-      <p><b>3. Webhook do gateway</b> (Cakto, Ticto, Kiwify…) apontando para:</p>
-      <pre id="snipWebhook"></pre>
+      <p><b>3. Webhook da plataforma de vendas.</b> Cadastre o endereço da sua plataforma e marque todos os eventos de venda (aprovada, Pix/boleto gerado, recusada, reembolso, chargeback):</p>
+      <div class="rolagem"><table class="webhooks"><thead><tr><th>Plataforma</th><th>Endereço do webhook</th><th>Token (variável no servidor)</th></tr></thead><tbody id="snipWebhooks"></tbody></table></div>
+      <p style="font-size:13px">O token é opcional, mas recomendado: copie o token/chave que a plataforma mostra na tela do webhook e salve na variável indicada. Assim o servidor recusa avisos falsos.</p>
       <p>Botão que abre o checkout por JavaScript? Use <code>location.href = Rastreio.link("https://pay.cakto.com.br/SEU_LINK")</code>.</p>
     </details>
   </main>
@@ -1044,7 +1050,11 @@
   }
 
   $("snipScript").textContent = '<script src="' + location.origin + '/r/t.js" async><\/script>';
-  $("snipWebhook").textContent = location.origin + "/webhook";
+  $("snipWebhooks").innerHTML = [
+    ["Hotmart", "hotmart", "HOTMART_WEBHOOK_TOKEN (hottok)"], ["Kiwify", "kiwify", "KIWIFY_WEBHOOK_TOKEN"], ["Eduzz", "eduzz", "EDUZZ_WEBHOOK_TOKEN"],
+    ["Monetizze", "monetizze", "MONETIZZE_WEBHOOK_TOKEN (chave única)"], ["Braip", "braip", "BRAIP_WEBHOOK_TOKEN"], ["Perfect Pay", "perfectpay", "PERFECTPAY_WEBHOOK_TOKEN"],
+    ["Ticto", "ticto", "TICTO_WEBHOOK_TOKEN"], ["Cakto", "cakto", "CAKTO_WEBHOOK_SECRET"]
+  ].map(function (p) { return "<tr><td>" + p[0] + "</td><td><code>" + esc(location.origin) + "/webhook/" + p[1] + "</code></td><td><code>" + p[2] + "</code></td></tr>"; }).join("");
 
   if (!token) mostrarLogin(); else entrarNoApp();
   setInterval(function () { if (!document.hidden && token && !$("app").classList.contains("oculto")) carregar(); }, 60000);

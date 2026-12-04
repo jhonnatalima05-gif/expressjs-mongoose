@@ -1,6 +1,6 @@
 # 📊 Rastreio de vendas
 
-Painel de rastreamento de vendas: liga cada venda do gateway (Cakto, Ticto, Kiwify...) à campanha, conjunto e anúncio da Meta que a gerou, e cruza com o gasto para mostrar **lucro, ROAS, ROI e CPA** de verdade.
+Painel de rastreamento de vendas: liga cada venda da plataforma (Hotmart, Kiwify, Eduzz, Monetizze, Braip, Perfect Pay, Ticto, Cakto) à campanha, conjunto e anúncio da Meta que a gerou, e cruza com o gasto para mostrar **lucro, ROAS, ROI e CPA** de verdade.
 
 ## Como funciona
 
@@ -31,9 +31,29 @@ Anúncio (UTMs dinâmicas) ──► Página de vendas + /r/t.js ──► Check
    utm_source=FB&utm_campaign={{campaign.name}}|{{campaign.id}}&utm_medium={{adset.name}}|{{adset.id}}&utm_content={{ad.name}}|{{ad.id}}&utm_term={{placement}}
    ```
    O `|id` no final faz a venda casar com o gasto mesmo que você renomeie a campanha.
-3. **Variáveis** no servidor: `META_ACCESS_TOKEN` (com `ads_read`), `META_AD_ACCOUNT_ID`, `JARVIS_API_TOKEN` e, opcionalmente, `RASTREIO_IMPOSTO_PCT`, `RASTREIO_TAXA_GATEWAY_PCT`, `RASTREIO_CUSTO_POR_VENDA`.
+3. **Webhook da plataforma de vendas**: cadastre o endereço da sua plataforma e marque todos os eventos de venda (ver tabela abaixo).
+4. **Variáveis** no servidor: `META_ACCESS_TOKEN` (com `ads_read`), `META_AD_ACCOUNT_ID`, `JARVIS_API_TOKEN` e, opcionalmente, `RASTREIO_IMPOSTO_PCT`, `RASTREIO_TAXA_GATEWAY_PCT`, `RASTREIO_CUSTO_POR_VENDA`.
 
 Painel: `https://SEU-SERVIDOR/r/painel` (login com o `JARVIS_API_TOKEN`).
+
+## Plataformas de venda
+
+Cada plataforma tem o seu endereço. O `/webhook` sem nome continua funcionando e reconhece a plataforma pelo formato do aviso. Os tradutores ficam em `src/jarvis/plataformas.ts`.
+
+| Plataforma | Endereço do webhook | Token (opcional, recomendado) | Como a origem chega |
+|---|---|---|---|
+| Hotmart | `/webhook/hotmart` (webhook 2.0) | `HOTMART_WEBHOOK_TOKEN` = hottok (header `X-HOTMART-HOTTOK`) | `sck`/`src` do link → visita do script |
+| Kiwify | `/webhook/kiwify` | `KIWIFY_WEBHOOK_TOKEN` (assinatura `?signature=`) | `TrackingParameters` (utm_*, sck, src) |
+| Eduzz | `/webhook/eduzz` (webhook novo ou postback antigo) | `EDUZZ_WEBHOOK_TOKEN` | `utm` / `utm_*` |
+| Monetizze | `/webhook/monetizze` (postback) | `MONETIZZE_WEBHOOK_TOKEN` = chave única | `utm_*`, `src` |
+| Braip | `/webhook/braip` (postback) | `BRAIP_WEBHOOK_TOKEN` = basic_authentication | `utm_*`, `src` |
+| Perfect Pay | `/webhook/perfectpay` | `PERFECTPAY_WEBHOOK_TOKEN` = token | `metadata` (utm_*, src) |
+| Ticto | `/webhook/ticto` | `TICTO_WEBHOOK_TOKEN` = token | `tracking` (utm_*, sck) |
+| Cakto | `/webhook/cakto` | `CAKTO_WEBHOOK_SECRET` | `utm_*`, `sck` no próprio pedido |
+
+Sem a variável do token, o aviso é aceito e o log mostra um alerta. Status e método de cada plataforma viram um vocabulário só (`paid`, `waiting_payment`, `refused`, `canceled`, `refund_requested`, `refunded`, `chargeback` / `pix`, `credit_card`, `boleto`), e valores em centavos (Kiwify, Braip, Ticto) são convertidos para reais.
+
+Se uma plataforma mudar o formato do aviso, ajuste o tradutor dela em `plataformas.ts`: cada um tenta os caminhos conhecidos e, se não achar, procura o campo pelo nome em qualquer lugar do corpo.
 
 ## Métricas
 
