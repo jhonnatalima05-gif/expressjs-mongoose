@@ -292,6 +292,7 @@ routes.get("/api/admin/contas", autenticar, soDono, async (_req, res) => {
       plano: c.plano,
       status: c.status,
       temSenha: Boolean(c.senhaHash),
+      testeAte: c.testeAte && new Date(c.testeAte) > new Date() ? c.testeAte : null,
       ultimoEvento: c.ultimoEvento || "",
       ultimoEventoEm: c.ultimoEventoEm || null,
       criadaEm: c.createdAt,

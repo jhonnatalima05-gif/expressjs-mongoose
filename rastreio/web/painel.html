@@ -8,40 +8,34 @@
 <title>Trackcash · Painel de Vendas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --fundo: #040920;
-    --painel: rgba(11, 20, 52, .72);
-    --painel-solido: #0a1440;
-    --borda: rgba(110, 150, 255, .12);
-    --borda-forte: rgba(110, 150, 255, .26);
-    --texto: #e6edf7;
-    --suave: #8a9ab2;
-    --apagado: #56657c;
-    --ciano: #22d3ee;
+    --fundo: #0B0E14;
+    --painel: #11151C;
+    --painel-solido: #11151C;
+    --campo: #0D1117;
+    --realce: #1A1F29;
+    --borda: #1E2430;
+    --borda-forte: #2A3140;
+    --texto: #E8EBF0;
+    --suave: #98A1B0;
+    --apagado: #646E80;
+    --ciano: #5B87FF;      /* destaque (azul da marca, mais claro para texto em fundo escuro) */
     --azul: #2F6BFF;
-    --violeta: #8b5cf6;
-    --magenta: #f472b6;
-    --verde: #34d399;
-    --vermelho: #fb7185;
-    --ambar: #fbbf24;
-    --num: "Space Grotesk", "Inter", system-ui, sans-serif;
+    --violeta: #7C8AA5;
+    --magenta: #E39B4B;    /* investimento */
+    --verde: #2EB67D;
+    --vermelho: #E5484D;
+    --ambar: #D9A13B;
+    --num: "Inter", system-ui, sans-serif;
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
     margin: 0; min-height: 100vh; color: var(--texto); background: var(--fundo);
     font: 14px/1.5 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    -webkit-font-smoothing: antialiased;
-  }
-  body::before {
-    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-    background:
-      radial-gradient(900px 520px at 72% -8%, rgba(47,107,255,.16), transparent 60%),
-      radial-gradient(700px 480px at -10% 30%, rgba(139,92,246,.10), transparent 60%),
-      linear-gradient(rgba(120,170,255,.035) 1px, transparent 1px) 0 0 / 44px 44px,
-      linear-gradient(90deg, rgba(120,170,255,.035) 1px, transparent 1px) 0 0 / 44px 44px;
+    -webkit-font-smoothing: antialiased; font-feature-settings: "tnum" 1, "cv11" 1;
   }
   a { color: inherit; }
   button, input { font: inherit; color: inherit; }
@@ -281,6 +275,7 @@
   .erro { color: var(--vermelho); font-size: 13px; min-height: 20px; margin-top: 10px; }
   .aviso { border-color: rgba(251,191,36,.35); color: #fde68a; font-size: 13px; padding: 12px 16px; }
 
+
   /* ---------- Responsivo ---------- */
   /* ---------- Contas ---------- */
   #login form { margin: 0; }
@@ -339,6 +334,88 @@
     .rolagem { margin: 0 -18px; }
   }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+  /* ---------- Tema sóbrio (sobrepõe o estilo antigo) ---------- */
+  nav.trilho { background: #0D1016; backdrop-filter: none; }
+  nav.trilho a { border-radius: 8px; }
+  nav.trilho a:hover { background: var(--realce); color: var(--texto); }
+  nav.trilho a.ativo { background: var(--realce); color: var(--texto); box-shadow: none; outline: none; }
+  nav.trilho a:focus-visible { outline: 2px solid var(--azul); outline-offset: 1px; }
+  nav.trilho .marca { filter: none; }
+  .titulo h1 { font: 600 17px/1.2 Inter, sans-serif; letter-spacing: -.01em; }
+  .vivo { letter-spacing: 0; font-weight: 500; font-size: 12px; color: var(--suave); padding: 0; border: 0; background: none; }
+  .vivo i { width: 6px; height: 6px; box-shadow: none; animation: none; }
+  .segmentado, .datas { border-radius: 8px; background: var(--painel); }
+  .segmentado button { border-radius: 6px; }
+  .segmentado button.ativo { background: var(--realce); color: var(--texto); box-shadow: inset 0 0 0 1px var(--borda-forte); }
+  .btn-icone { width: 34px; height: 34px; border-radius: 6px; background: transparent; color: var(--suave); }
+  .btn-icone:hover { background: var(--realce); color: var(--texto); }
+  #notif.ligado { background: rgba(46,182,125,.12); color: var(--verde); }
+  .card { border-radius: 12px; backdrop-filter: none; box-shadow: none; }
+  .card::before { display: none; }
+  .cab { margin-bottom: 16px; }
+  .cab h2 { font: 600 14px/1.3 Inter, sans-serif; letter-spacing: 0; text-transform: none; color: var(--texto); }
+  .cab h2 b { font-weight: 600; }
+  .kpi { padding: 16px 18px 12px; }
+  .kpi .rot { font-size: 13px; color: var(--suave); }
+  .kpi .rot i { width: auto; height: auto; background: none; color: var(--apagado); }
+  .kpi .val { font: 600 24px/1.2 Inter, sans-serif; letter-spacing: -.02em; }
+  .chip, .dica { border-radius: 8px; backdrop-filter: none; }
+  .chip { background: rgba(13,17,23,.9); }
+  .chip b { font: 600 18px/1.2 Inter, sans-serif; }
+  .escala .barra { background: linear-gradient(90deg, #3E5FA8, #8FB0FF); }
+  .ferramentas button { border-radius: 6px; background: var(--campo); }
+  .ferramentas button:hover, .ferramentas button.ativo { color: var(--texto); border-color: var(--borda-forte); background: var(--realce); }
+  .rank .trilha, .metodo .trilha, .mini-barra { background: var(--realce); }
+  .metodo .trilha i, .mini-barra i { background: var(--ciano); }
+  .horas i { background: var(--ciano); opacity: .9; border-radius: 2px 2px 0 0; }
+  .item { border-radius: 8px; }
+  .item:hover { background: var(--realce); }
+  .item .ico { border-radius: 8px; }
+  @keyframes brilho { 0% { background: rgba(46,182,125,.14); } 100% { background: transparent; } }
+  th { letter-spacing: .04em; font-weight: 500; }
+  tbody tr:hover { background: rgba(255,255,255,.02); }
+  .pilula { border-radius: 6px; font: 600 12px Inter, sans-serif; }
+  .funil .col + .col::before { background: var(--borda); }
+  .funil .col h3 { font: 500 12px/1.3 Inter, sans-serif; letter-spacing: .02em; text-transform: none; }
+  .funil .pct { font: 600 20px/1 Inter, sans-serif; text-shadow: none; }
+  .funil .base b { font: 600 15px/1.2 Inter, sans-serif; }
+  .funil .base span { border-radius: 6px; }
+  .chip-filtro { border-radius: 6px; border-color: var(--borda-forte); background: var(--realce); color: var(--texto); }
+  .chip-filtro b { background: var(--borda-forte); }
+  #tabela tbody tr.selecionada { background: rgba(91,135,255,.07); box-shadow: inset 2px 0 0 var(--azul); }
+  #tabela tbody tr.selecionada td.nome b { color: var(--texto); }
+  #tabela tbody tr:hover td.nome .ver-funil, #tabela tbody tr.selecionada td.nome .ver-funil { color: var(--suave); }
+  details.card summary { font: 600 14px Inter, sans-serif; }
+  details.card summary::before { color: var(--suave); }
+  pre { background: var(--campo); border-radius: 8px; color: #C9D1DE; }
+  table.webhooks code { color: #C9D1DE; }
+  #login .card { padding: 36px 32px; text-align: left; }
+  #login .logo-login { margin: 0 0 24px; height: 34px; }
+  #login h1 { font: 600 20px Inter, sans-serif; margin: 0 0 4px; }
+  #login input { border-radius: 8px; background: var(--campo); }
+  #login input:focus, .form-grid input:focus, .form-linha input:focus, .form-linha select:focus { outline: 2px solid rgba(47,107,255,.5); outline-offset: 0; border-color: var(--azul); }
+  .btn { border-radius: 8px; background: var(--azul); box-shadow: none; font-weight: 600; transition: background .15s; }
+  .btn:hover { background: #2559DB; }
+  .btn:disabled { opacity: .6; cursor: default; }
+  .btn-sec { background: var(--realce); color: var(--texto); box-shadow: inset 0 0 0 1px var(--borda-forte); }
+  .btn-sec:hover { background: #222836; }
+  .links-login a, .link { color: var(--ciano); }
+  .campo, .form-grid input, .form-linha input, .form-linha select, #tabClientes select { border-radius: 8px; background: var(--campo); }
+  #conta h3 { font: 600 13px Inter, sans-serif; letter-spacing: 0; text-transform: none; color: var(--texto); margin: 26px 0 4px; }
+  .selo { border-radius: 6px; font: 600 11.5px Inter, sans-serif; letter-spacing: .02em; text-transform: none; background: var(--realce); color: var(--suave); box-shadow: inset 0 0 0 1px var(--borda-forte); }
+  .selo.pro { background: rgba(47,107,255,.14); color: #A9C1FF; box-shadow: inset 0 0 0 1px rgba(47,107,255,.35); }
+  .selo.teste { background: rgba(46,182,125,.12); color: #7FD8AE; box-shadow: inset 0 0 0 1px rgba(46,182,125,.3); }
+  .selo.atrasada { background: rgba(217,161,59,.12); color: #E9C27A; box-shadow: none; }
+  .selo.cancelada { background: rgba(229,72,77,.12); color: #F09A9D; box-shadow: none; }
+  .upsell { background: var(--painel); border-color: var(--borda-forte); }
+  .upsell h2, #bloqueio h2 { font: 600 15px Inter, sans-serif; }
+  .aviso { background: rgba(217,161,59,.06); border-color: rgba(217,161,59,.28); color: #E9C27A; }
+  @media (max-width: 760px) {
+    .kpi { padding: 14px 12px 10px; } .kpi .val { font-size: 20px; } .chip b { font-size: 16px; }
+    #login .card { padding: 28px 22px; }
+  }
+
 </style>
 </head>
 <body>
@@ -417,7 +494,7 @@
           <h1>Painel de Vendas</h1>
           <p id="subtitulo">Carregando…</p>
         </div>
-        <span class="vivo"><i></i>AO VIVO</span>
+        <span class="vivo"><i></i>Ao vivo</span>
       </div>
       <div class="controles">
         <div class="segmentado" id="periodos">
@@ -651,8 +728,8 @@
     var c = PAIS[l.pais]; if (!c) return null;
     return { id: l.pais + ":", nome: l.pais === "BR" ? "Brasil (sem estado)" : nomePais(l.pais), curto: l.pais, lat: c[0], lon: c[1] };
   }
-  // Escala de cor: ciano → violeta → magenta → âmbar
-  var CORES = [[34, 211, 238], [139, 92, 246], [244, 114, 182], [251, 191, 36]];
+  // Escala de cor: azul escuro → azul claro (menos vendas → mais vendas)
+  var CORES = [[62, 95, 168], [91, 135, 255], [143, 176, 255]];
   function cor(t, a) {
     t = Math.max(0, Math.min(1, t)) * (CORES.length - 1);
     var i = Math.min(CORES.length - 2, Math.floor(t)), f = t - i, c0 = CORES[i], c1 = CORES[i + 1];
@@ -692,16 +769,16 @@
 
       // Atmosfera
       var g = ctx.createRadialGradient(cx, cy, raio * .92, cx, cy, raio * 1.32);
-      g.addColorStop(0, "rgba(34,211,238,.28)"); g.addColorStop(.35, "rgba(47,107,255,.10)"); g.addColorStop(1, "rgba(47,107,255,0)");
+      g.addColorStop(0, "rgba(91,135,255,.10)"); g.addColorStop(.35, "rgba(47,107,255,.04)"); g.addColorStop(1, "rgba(47,107,255,0)");
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, raio * 1.32, 0, Math.PI * 2); ctx.fill();
       // Esfera
       var s = ctx.createRadialGradient(cx - raio * .35, cy - raio * .4, raio * .1, cx, cy, raio);
-      s.addColorStop(0, "#14233b"); s.addColorStop(.7, "#0a1426"); s.addColorStop(1, "#060c18");
+      s.addColorStop(0, "#171C26"); s.addColorStop(.7, "#11151C"); s.addColorStop(1, "#0D1016");
       ctx.fillStyle = s; ctx.beginPath(); ctx.arc(cx, cy, raio, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "rgba(34,211,238,.35)"; ctx.lineWidth = 1; ctx.stroke();
+      ctx.strokeStyle = "rgba(152,161,176,.25)"; ctx.lineWidth = 1; ctx.stroke();
 
       // Grade (meridianos e paralelos)
-      ctx.strokeStyle = "rgba(120,170,255,.07)"; ctx.lineWidth = 1;
+      ctx.strokeStyle = "rgba(152,161,176,.06)"; ctx.lineWidth = 1;
       ctx.beginPath();
       for (var lon = -180; lon < 180; lon += 20) linha(function (k) { return [k, lon]; }, -90, 90);
       for (var lat = -60; lat <= 60; lat += 20) linha(function (k) { return [lat, k]; }, -180, 180);
@@ -712,7 +789,7 @@
       for (var i = 0; i < terra.length; i += 2) {
         var p = projetar(terra[i + 1] / 10, terra[i] / 10);
         if (p.v <= 0.02) continue;
-        ctx.fillStyle = "rgba(125,211,252," + (0.12 + 0.6 * p.v).toFixed(2) + ")";
+        ctx.fillStyle = "rgba(152,161,176," + (0.10 + 0.45 * p.v).toFixed(2) + ")";
         ctx.fillRect(p.x - tam / 2, p.y - tam / 2, tam, tam);
       }
 
@@ -727,11 +804,11 @@
         var c = cor(m.t);
         // pulso
         var fase = ((t / 1000 + idx * .37) % 2.2) / 2.2;
-        ctx.strokeStyle = cor(m.t, (1 - fase) * .7); ctx.lineWidth = 1.5;
+        ctx.strokeStyle = cor(m.t, (1 - fase) * .3); ctx.lineWidth = 1;
         ctx.beginPath(); ctx.arc(p.x, p.y, r + fase * r * 2.2, 0, Math.PI * 2); ctx.stroke();
         // brilho
         var gl = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 2.6);
-        gl.addColorStop(0, cor(m.t, .55)); gl.addColorStop(1, cor(m.t, 0));
+        gl.addColorStop(0, cor(m.t, .18)); gl.addColorStop(1, cor(m.t, 0));
         ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(p.x, p.y, r * 2.6, 0, Math.PI * 2); ctx.fill();
         // coluna
         var lg = ctx.createLinearGradient(p.x, p.y, tx, ty);
@@ -753,7 +830,7 @@
           var bate = rotulos.some(function (c) { return caixa[0] < c[0] + c[2] && c[0] < caixa[0] + caixa[2] && caixa[1] < c[1] + c[3] && c[1] < caixa[1] + caixa[3]; });
           if (!bate) {
             rotulos.push(caixa);
-            ctx.fillStyle = "rgba(5,8,15,.72)"; ctx.strokeStyle = cor(m.t, .55); ctx.lineWidth = 1;
+            ctx.fillStyle = "rgba(13,17,23,.85)"; ctx.strokeStyle = "rgba(152,161,176,.3)"; ctx.lineWidth = 1;
             ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(caixa[0], caixa[1], caixa[2], caixa[3], 6); else ctx.rect(caixa[0], caixa[1], caixa[2], caixa[3]); ctx.fill(); ctx.stroke();
             ctx.fillStyle = "rgba(230,237,247," + (.45 + .55 * p.v).toFixed(2) + ")"; ctx.textAlign = "left";
             ctx.fillText(txt, lx + 3, ly + 1);
@@ -767,7 +844,7 @@
       pings.forEach(function (pg) {
         var p = projetar(pg.lat, pg.lon); if (p.v <= 0) return;
         var k = (t - pg.t0) / 2600;
-        ctx.strokeStyle = "rgba(52,211,153," + (1 - k).toFixed(2) + ")"; ctx.lineWidth = 2.5;
+        ctx.strokeStyle = "rgba(46,182,125," + (1 - k).toFixed(2) + ")"; ctx.lineWidth = 2.5;
         ctx.beginPath(); ctx.arc(p.x, p.y, 6 + k * 60, 0, Math.PI * 2); ctx.stroke();
       });
 
@@ -882,7 +959,7 @@
     var pts = serie.map(function (v, i) { return [i / (serie.length - 1) * w, h - 3 - (v - min) / ((max - min) || 1) * (h - 6)]; });
     var d = pts.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join("");
     var id = "g" + Math.random().toString(36).slice(2, 8);
-    return '<svg class="spark" viewBox="0 0 ' + w + " " + h + '" preserveAspectRatio="none"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + corV + '" stop-opacity=".35"/><stop offset="1" stop-color="' + corV + '" stop-opacity="0"/></linearGradient></defs>' +
+    return '<svg class="spark" viewBox="0 0 ' + w + " " + h + '" preserveAspectRatio="none"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + corV + '" stop-opacity=".16"/><stop offset="1" stop-color="' + corV + '" stop-opacity="0"/></linearGradient></defs>' +
       '<path d="' + d + "L" + w + " " + h + "L0 " + h + 'Z" fill="url(#' + id + ')"/><path d="' + d + '" fill="none" stroke="' + corV + '" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg>';
   }
   function kpi(rot, val, sub, corV, serie, classe) {
@@ -905,12 +982,12 @@
     var sCpa = d.diario.map(function (x) { return x.vendas ? x.gasto / x.vendas : 0; });
 
     $("kpis").innerHTML = [
-      kpi("Faturamento", R(r.faturamento), "ticket médio " + R(r.ticketMedio), "#22d3ee", sFat),
-      kpi("Lucro", R(r.lucro), "margem " + P(r.margem), "#34d399", sLucro, cls(r.lucro)),
-      kpi("Investimento", R(r.gasto), "CPC " + R(r.cpc) + " · CTR " + P(r.ctr), "#f472b6", sGasto),
-      kpi("ROAS", X(r.roas), "ROI " + P(r.roi), "#8b5cf6", sRoas, r.roas == null ? "" : cls(r.lucro)),
-      kpi("Vendas", N(r.vendas), N(r.pendentes) + " pendentes · " + Rc(r.valorPendente), "#2F6BFF", sVend),
-      kpi("CPA", R(r.cpa), N(r.checkouts) + " checkouts iniciados", "#fbbf24", sCpa)
+      kpi("Faturamento", R(r.faturamento), "ticket médio " + R(r.ticketMedio), "#5B87FF", sFat),
+      kpi("Lucro", R(r.lucro), "margem " + P(r.margem), "#2EB67D", sLucro, cls(r.lucro)),
+      kpi("Investimento", R(r.gasto), "CPC " + R(r.cpc) + " · CTR " + P(r.ctr), "#E39B4B", sGasto),
+      kpi("ROAS", X(r.roas), "ROI " + P(r.roi), "#7C8AA5", sRoas, r.roas == null ? "" : cls(r.lucro)),
+      kpi("Vendas", N(r.vendas), N(r.pendentes) + " pendentes · " + Rc(r.valorPendente), "#5B87FF", sVend),
+      kpi("CPA", R(r.cpa), N(r.checkouts) + " checkouts iniciados", "#7C8AA5", sCpa)
     ].join("");
 
     // Mapa + ranking
@@ -1014,13 +1091,11 @@
     })();
     var forma = cima + inverso + "Z";
     var svg = '<svg viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" aria-hidden="true"><defs>' +
-      '<linearGradient id="fg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#22d3ee"/><stop offset=".3" stop-color="#2F6BFF"/><stop offset=".65" stop-color="#8b5cf6"/><stop offset="1" stop-color="#f472b6"/></linearGradient>' +
+      '<linearGradient id="fg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#2F6BFF"/><stop offset="1" stop-color="#5B87FF"/></linearGradient>' +
       '<linearGradient id="fv" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>' +
       '<filter id="fb" x="-5%" y="-40%" width="110%" height="180%"><feGaussianBlur stdDeviation="9"/></filter></defs>' +
-      '<path d="' + forma + '" fill="url(#fg)" opacity=".55" filter="url(#fb)"/>' +
-      '<path d="' + forma + '" fill="url(#fg)" opacity=".92"/>' +
-      '<path d="' + forma + '" fill="url(#fv)"/>' +
-      '<path d="' + cima + '" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.2" vector-effect="non-scaling-stroke"/>' + '</svg>';
+      '<path d="' + forma + '" fill="url(#fg)" opacity=".75"/>' +
+      '<path d="' + cima + '" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="1" vector-effect="non-scaling-stroke"/>' + '</svg>';
     var cols = etapas.map(function (e, i) {
       var v = e[2] || 0, pct = v / topo;
       var ant = i ? etapas[i - 1][2] || 0 : 0, taxa = i && ant ? v / ant : null;
@@ -1046,7 +1121,7 @@
 
   function saude(r, metodos) {
     var ap = r.taxaAprovacao || 0, C = 2 * Math.PI * 52;
-    $("anel").innerHTML = '<svg viewBox="0 0 120 120"><defs><linearGradient id="ga" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#34d399"/></linearGradient></defs><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(120,170,255,.1)" stroke-width="10"/>' +
+    $("anel").innerHTML = '<svg viewBox="0 0 120 120"><defs><linearGradient id="ga" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2EB67D"/><stop offset="1" stop-color="#2EB67D"/></linearGradient></defs><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(120,170,255,.1)" stroke-width="10"/>' +
       '<circle cx="60" cy="60" r="52" fill="none" stroke="url(#ga)" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + (C * ap).toFixed(1) + " " + C.toFixed(1) + '"/></svg><div><div><b>' + (r.taxaAprovacao == null ? "—" : Math.round(ap * 100) + "%") + "</b><span>aprovação</span></div></div>";
     var linhas = [["Aprovadas", r.vendas, "var(--verde)"], ["Pendentes", r.pendentes, "var(--ambar)"], ["Recusadas", r.recusados, "var(--vermelho)"], ["Canceladas", r.cancelados, "var(--apagado)"], ["Reembolsos", r.reembolsados, "var(--magenta)"], ["Chargebacks", r.chargebacks, "var(--vermelho)"]];
     $("linhasStatus").innerHTML = linhas.map(function (l) { return '<div><span><i style="background:' + l[2] + '"></i>' + l[0] + "</span><b>" + N(l[1]) + "</b></div>"; }).join("");
@@ -1075,24 +1150,24 @@
       }).join("");
     }
     var s = '<svg viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" role="img" aria-label="Gráfico de faturamento"><defs>' +
-      '<linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22d3ee" stop-opacity=".35"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></linearGradient>' +
-      '<linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f472b6" stop-opacity=".22"/><stop offset="1" stop-color="#f472b6" stop-opacity="0"/></linearGradient></defs>';
+      '<linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5B87FF" stop-opacity=".18"/><stop offset="1" stop-color="#5B87FF" stop-opacity="0"/></linearGradient>' +
+      '<linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E39B4B" stop-opacity=".12"/><stop offset="1" stop-color="#E39B4B" stop-opacity="0"/></linearGradient></defs>';
     for (var i = 0; i <= 4; i++) {
       var v = min + (max - min) * i / 4;
-      s += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="rgba(120,170,255,.08)" stroke-dasharray="3 4"/><text x="' + (m.l - 10) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + Rc(v) + "</text>";
+      s += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="rgba(152,161,176,.08)"/><text x="' + (m.l - 10) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + Rc(v) + "</text>";
     }
     var passo = Math.ceil(serie.length / 10);
     serie.forEach(function (p, i) { if (i % passo === 0 || i === serie.length - 1) s += '<text x="' + x(i) + '" y="' + (H - 6) + '" text-anchor="middle">' + p.rot + "</text>"; });
     if (serie.length > 1) {
       s += '<path d="' + caminho("faturamento") + "L" + x(serie.length - 1) + " " + y(min) + "L" + x(0) + " " + y(min) + 'Z" fill="url(#gf)"/>';
-      s += '<path d="' + caminho("faturamento") + '" fill="none" stroke="#22d3ee" stroke-width="2.4" vector-effect="non-scaling-stroke"/>';
+      s += '<path d="' + caminho("faturamento") + '" fill="none" stroke="#5B87FF" stroke-width="2" vector-effect="non-scaling-stroke"/>';
       if (!umDia) {
         s += '<path d="' + caminho("gasto") + "L" + x(serie.length - 1) + " " + y(min) + "L" + x(0) + " " + y(min) + 'Z" fill="url(#gg)"/>';
-        s += '<path d="' + caminho("gasto") + '" fill="none" stroke="#f472b6" stroke-width="2" vector-effect="non-scaling-stroke"/>';
-        s += '<path d="' + caminho("lucro") + '" fill="none" stroke="#34d399" stroke-width="2" stroke-dasharray="5 5" vector-effect="non-scaling-stroke"/>';
+        s += '<path d="' + caminho("gasto") + '" fill="none" stroke="#E39B4B" stroke-width="1.6" vector-effect="non-scaling-stroke"/>';
+        s += '<path d="' + caminho("lucro") + '" fill="none" stroke="#2EB67D" stroke-width="1.6" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>';
       }
     }
-    s += '<line id="guia" y1="' + m.t + '" y2="' + (H - m.b) + '" stroke="rgba(34,211,238,.5)" opacity="0"/><rect id="alvoG" x="' + m.l + '" y="0" width="' + (W - m.l - m.r) + '" height="' + H + '" fill="transparent"/></svg><div class="dica oculto" id="dicaG" style="transform:translate(-50%,0)"></div>';
+    s += '<line id="guia" y1="' + m.t + '" y2="' + (H - m.b) + '" stroke="rgba(152,161,176,.4)" opacity="0"/><rect id="alvoG" x="' + m.l + '" y="0" width="' + (W - m.l - m.r) + '" height="' + H + '" fill="transparent"/></svg><div class="dica oculto" id="dicaG" style="transform:translate(-50%,0)"></div>';
     $("grafico").innerHTML = s;
     var svg = $("grafico").querySelector("svg"), guia = $("guia"), dicaG = $("dicaG");
     svg.addEventListener("mousemove", function (e) {
@@ -1180,7 +1255,7 @@
       .then(function (d) {
         fim();
         if (d.error) return erro(d.error);
-        if (modoLogin === "esqueci") { modo("cliente"); $("erroLogin").style.color = "#34d399"; $("erroLogin").textContent = "Se esse e-mail tiver conta, o link chega em instantes."; return; }
+        if (modoLogin === "esqueci") { modo("cliente"); $("erroLogin").style.color = "#2EB67D"; $("erroLogin").textContent = "Se esse e-mail tiver conta, o link chega em instantes."; return; }
         if (modoLogin === "convite") { convite = ""; try { history.replaceState(null, "", location.pathname); } catch (x) {} }
         entrou(d);
       })
@@ -1239,9 +1314,11 @@
   // ---------- Minha conta (cliente) ----------
   var NOME_PLANO = { essencial: "Essencial", pro: "Pro" };
   var NOME_STATUS = { ativa: "ativa", atrasada: "pagamento pendente", cancelada: "cancelada" };
+  function dataCurta(d) { return new Date(d).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", timeZone: "America/Sao_Paulo" }); }
   function preencherConta(c) {
     $("contaPlano").innerHTML = '<span class="selo ' + esc(c.plano) + '">Plano ' + esc(NOME_PLANO[c.plano] || c.plano) + "</span>" +
-      (c.status !== "ativa" ? ' <span class="selo ' + esc(c.status) + '">' + esc(NOME_STATUS[c.status] || c.status) + "</span>" : "");
+      (c.status !== "ativa" ? ' <span class="selo ' + esc(c.status) + '">' + esc(NOME_STATUS[c.status] || c.status) + "</span>" : "") +
+      (c.testeAte && c.status === "ativa" ? ' <span class="selo teste">Teste grátis até ' + dataCurta(c.testeAte) + "</span>" : "");
     $("contaEmail").textContent = (c.nome ? c.nome + " · " : "") + c.email;
     $("cMetaToken").value = ""; $("cMetaToken").placeholder = c.meta.accessToken ? "Salvo " + c.meta.accessToken + " (deixe vazio para manter)" : "EAAB…";
     $("cContas").value = c.meta.adAccountIds.join(", ");
@@ -1300,7 +1377,7 @@
         return '<tr data-email="' + esc(c.email) + '"><td class="nome"><b>' + esc(c.nome || c.email) + "</b><small>" + esc(c.nome ? c.email : "") + "</small></td>" +
           "<td>" + sel("plano", [["essencial", "Essencial"], ["pro", "Pro"]], c.plano) + "</td>" +
           "<td>" + sel("status", [["ativa", "Ativa"], ["atrasada", "Atrasada"], ["cancelada", "Cancelada"]], c.status) + "</td>" +
-          "<td>" + (c.temSenha ? "criada" : '<span class="neg">pendente</span>') + "</td><td>" + (c.metaOk ? "ok" : "—") + "</td>" +
+          "<td>" + (c.temSenha ? "criada" : '<span class="neg">pendente</span>') + (c.testeAte ? '<br><small style="color:var(--verde)">teste até ' + dataCurta(c.testeAte) + "</small>" : "") + "</td><td>" + (c.metaOk ? "ok" : "—") + "</td>" +
           "<td>" + esc(NOME_EVENTO[c.ultimoEvento] || c.ultimoEvento || "criada à mão") + (c.ultimoEventoEm ? " · " + atras(c.ultimoEventoEm) : "") + "</td>" +
           '<td><a class="link" data-convite="' + c.id + '">Gerar link de acesso</a></td></tr>';
       }).join("") + "</tbody>" : '<tr><td class="vazio">Nenhum cliente ainda. Assim que alguém assinar pela Cakto, a conta aparece aqui.</td></tr>';

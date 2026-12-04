@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#050B24">
+<meta name="theme-color" content="#0B0E14">
 <title>Trackcash · Saiba qual anúncio te dá lucro</title>
 <meta name="description" content="Trackcash rastreia cada venda até a campanha, o conjunto e o anúncio que vendeu. Lucro real, ROAS, CPA, mapa de vendas e notificação de cada venda no celular.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%0A%3Cdefs%3E%3CradialGradient%20id%3D%22b%22%20cx%3D%22.3%22%20cy%3D%22.2%22%20r%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2316246B%22/%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%230A1442%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23050B24%22/%3E%3C/radialGradient%3E%3C/defs%3E%0A%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22url%28%23b%29%22/%3E%0A%3Cg%20transform%3D%22translate%288%206.4%29%20scale%28.8%29%22%3E%0A%20%20%3Cpath%20d%3D%22M11.5%208H54L46.7%2019H11.5A5.5%205.5%200%200%201%2011.5%208Z%22%20fill%3D%22%23FFFFFF%22/%3E%0A%20%20%3Crect%20x%3D%2226%22%20y%3D%2215%22%20width%3D%2211%22%20height%3D%2241%22%20rx%3D%223%22%20fill%3D%22%23FFFFFF%22/%3E%0A%20%20%3Crect%20x%3D%226%22%20y%3D%2241%22%20width%3D%227%22%20height%3D%2215%22%20rx%3D%222.6%22%20fill%3D%22%232F6BFF%22/%3E%0A%20%20%3Crect%20x%3D%2215.5%22%20y%3D%2230%22%20width%3D%227%22%20height%3D%2226%22%20rx%3D%222.6%22%20fill%3D%22%232F6BFF%22/%3E%0A%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --fundo: #040920; --fundo2: #070F33; --cartao: rgba(14, 26, 68, .62); --borda: rgba(110,150,255,.14); --borda-forte: rgba(110,150,255,.28);
@@ -195,6 +195,54 @@
   .aparece { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
   .aparece.visivel { opacity: 1; transform: none; }
 
+
+  /* ---------- Tema sóbrio (sobrepõe o estilo antigo) ---------- */
+  :root {
+    --fundo: #0B0E14; --fundo2: #0F131A; --cartao: #11151C; --realce: #1A1F29; --borda: #1E2430; --borda-forte: #2A3140;
+    --texto: #E8EBF0; --suave: #A0A9B8; --apagado: #6B7586; --azul: #2F6BFF; --azul-claro: #7EA2FF; --ciano: #7EA2FF; --verde: #2EB67D; --vermelho: #E5484D;
+    --titulo: "Inter", system-ui, sans-serif;
+  }
+  h1, h2, h3 { letter-spacing: -.025em; }
+  h2 { font-weight: 700; }
+  h2 em, h1 em { color: inherit; }
+  .rotulo { font: 600 13px/1 Inter, sans-serif; letter-spacing: .02em; text-transform: none; color: var(--azul-claro); }
+  .rotulo::before { display: none; }
+  .btn { border-radius: 10px; padding: 14px 24px; transition: background .15s; }
+  .btn-pri { background: var(--azul); box-shadow: none; }
+  .btn-pri:hover { background: #2559DB; transform: none; box-shadow: none; }
+  .btn-sec { background: var(--realce); box-shadow: inset 0 0 0 1px var(--borda-forte); }
+  .btn-sec:hover { background: #222836; }
+  header { background: rgba(11,14,20,.88); }
+  .barra .btn { border-radius: 8px; }
+  .heroi::before, .grade-fundo, .vitrine::before { display: none; }
+  .selo { padding: 6px 14px; background: var(--cartao); color: var(--suave); box-shadow: inset 0 0 0 1px var(--borda-forte); font-size: 13.5px; border-radius: 8px; }
+  .heroi h1 { font-weight: 700; letter-spacing: -.035em; }
+  .vitrine .tela { border-radius: 12px; background: var(--cartao); box-shadow: 0 0 0 1px var(--borda-forte), 0 40px 80px -40px rgba(0,0,0,.9); }
+  .vitrine .janela { background: var(--fundo2); }
+  .vitrine .janela i, .vitrine .janela i:first-child, .vitrine .janela i:nth-child(2), .vitrine .janela i:nth-child(3) { background: #2E3542; }
+  .vitrine .tela::after { background: linear-gradient(rgba(11,14,20,0), #0B0E14 95%); }
+  .faixa .itens span { border-radius: 8px; background: var(--cartao); }
+  .linha-c, .rec, .passo, .plano, .faq details, .metricas div { border-radius: 12px; background: var(--cartao); }
+  .linha-c.bom { box-shadow: inset 0 0 0 1px var(--borda-forte); }
+  .rec:hover { transform: none; box-shadow: inset 0 0 0 1px var(--borda-forte); }
+  .rec .ico { border-radius: 10px; background: var(--realce); box-shadow: inset 0 0 0 1px var(--borda-forte); }
+  .rec .ico svg { color: var(--azul-claro); }
+  .quadro { border-radius: 12px; background: var(--cartao); box-shadow: 0 0 0 1px var(--borda-forte), 0 40px 80px -40px rgba(0,0,0,.9); }
+  .cel { box-shadow: 0 0 0 2px #2A3140, 0 40px 80px -30px rgba(0,0,0,.9); }
+  .cel .vidro { background: radial-gradient(420px 360px at 70% 8%, #1E3A8A 0%, transparent 65%), linear-gradient(170deg, #141B2B, #0B0E14 75%); }
+  .passo::before { border-radius: 8px; background: var(--realce); color: var(--texto); box-shadow: inset 0 0 0 1px var(--borda-forte); font: 600 16px Inter, sans-serif; }
+  .passo code { color: #C9D1DE; background: var(--fundo); }
+  .plano.top { background: var(--cartao); box-shadow: inset 0 0 0 1.5px var(--azul); }
+  .plano .tag { border-radius: 6px; }
+  .plano .apos { color: var(--apagado); font-size: 13.5px; margin-top: 8px; }
+  .faq summary::after { color: var(--suave); }
+  .final .caixa { border-radius: 16px; background: var(--cartao); box-shadow: inset 0 0 0 1px var(--borda-forte); }
+  .final .sub { color: var(--suave); }
+  .final .btn-pri { background: var(--azul); color: #fff; box-shadow: none; }
+  .final .simbolo svg { box-shadow: none; }
+  .aparece { transform: translateY(12px); transition: opacity .5s ease, transform .5s ease; }
+  .f1, .f2 { animation: none; }
+
   @media (max-width: 980px) {
     nav.menu { display: none; }
     .dor, .destaque, .destaque.inv { grid-template-columns: minmax(0, 1fr); gap: 40px; }
@@ -254,7 +302,7 @@
     </nav>
     <div class="acoes">
       <a class="entrar" href="/r/painel">Entrar</a>
-      <a class="btn btn-pri" href="#planos">Começar agora</a>
+      <a class="btn btn-pri" href="#planos">Testar grátis</a>
     </div>
   </div>
 </header>
@@ -263,16 +311,16 @@
   <section class="heroi">
     <div class="grade-fundo"></div>
     <div class="wrap">
-      <div class="selo"><b>Novo</b> Hotmart, Kiwify, Eduzz, Cakto e mais</div>
+      <div class="selo">Funciona com Hotmart, Kiwify, Eduzz, Cakto e mais</div>
       <h1>Saiba exatamente qual anúncio está te dando <em>lucro</em>.</h1>
       <p class="sub">O Trackcash liga cada venda à campanha, ao conjunto e ao anúncio que vendeu. Você vê o lucro real, o ROAS e o CPA de verdade, em tempo real, e para de escalar no escuro.</p>
       <div class="ctas">
-        <a class="btn btn-pri" href="#planos">Quero rastrear minhas vendas <svg><use href="#seta"/></svg></a>
+        <a class="btn btn-pri" href="#planos">Começar 7 dias grátis</a>
         <a class="btn btn-sec" href="#como-funciona">Ver como funciona</a>
       </div>
       <div class="garantias">
         <span><svg><use href="#ok"/></svg>Instala em 5 minutos</span>
-        <span><svg><use href="#ok"/></svg>Sem cartão para testar</span>
+        <span><svg><use href="#ok"/></svg>7 dias grátis</span>
         <span><svg><use href="#ok"/></svg>Cancele quando quiser</span>
       </div>
 
@@ -434,13 +482,13 @@
     <div class="wrap">
       <div class="centro aparece">
         <div class="rotulo">Planos</div>
-        <h2>Comece hoje. <em>Pague pelo que vende.</em></h2>
-        <p class="sub">Sem fidelidade e sem taxa por venda. Cancele quando quiser.</p>
+        <h2>Planos simples, sem taxa por venda</h2>
+        <p class="sub">7 dias grátis em qualquer plano. Depois, a cobrança é mensal no cartão e você cancela quando quiser.</p>
       </div>
       <div class="planos">
         <div class="plano aparece">
           <h3>Essencial</h3><div class="para">Para quem está começando a anunciar</div>
-          <div class="preco"><sup>R$</sup>57<span class="cent">,90</span><small> /mês</small></div>
+          <div class="preco"><sup>R$</sup>57<span class="cent">,90</span><small> /mês</small></div><div class="apos">após 7 dias grátis</div>
           <ul>
             <li><svg><use href="#ok"/></svg>1 conta de anúncios da Meta</li>
             <li><svg><use href="#ok"/></svg>Todas as plataformas de venda</li>
@@ -448,12 +496,12 @@
             <li><svg><use href="#ok"/></svg>Notificação de vendas</li>
             <li><svg><use href="#ok"/></svg>Suporte por e-mail</li>
           </ul>
-          <a class="btn btn-sec" href="#planos" data-plano="essencial">Assinar o Essencial</a>
+          <a class="btn btn-sec" href="#planos" data-plano="essencial">Começar 7 dias grátis</a>
         </div>
         <div class="plano top aparece">
           <span class="tag">Mais escolhido</span>
           <h3>Pro</h3><div class="para">Para quem já escala todos os dias</div>
-          <div class="preco"><sup>R$</sup>97<span class="cent">,90</span><small> /mês</small></div>
+          <div class="preco"><sup>R$</sup>97<span class="cent">,90</span><small> /mês</small></div><div class="apos">após 7 dias grátis</div>
           <ul>
             <li><svg><use href="#ok"/></svg>Até 5 contas de anúncios da Meta</li>
             <li><svg><use href="#ok"/></svg>Tudo do Essencial</li>
@@ -461,7 +509,7 @@
             <li><svg><use href="#ok"/></svg>Envio das vendas para o seu Pixel (API de Conversões)</li>
             <li><svg><use href="#ok"/></svg>Suporte no WhatsApp</li>
           </ul>
-          <a class="btn btn-pri" href="#planos" data-plano="pro">Assinar o Pro</a>
+          <a class="btn btn-pri" href="#planos" data-plano="pro">Começar 7 dias grátis</a>
         </div>
       </div>
     </div>
@@ -478,6 +526,7 @@
         <details class="aparece"><summary>Quais plataformas funcionam?</summary><p>Anúncios na Meta (Facebook e Instagram) e vendas pela Hotmart, Kiwify, Eduzz, Monetizze, Braip, Perfect Pay, Ticto e Cakto, no Pix, cartão e boleto.</p></details>
         <details class="aparece"><summary>Por que os números são diferentes do Gerenciador de Anúncios?</summary><p>O Gerenciador estima as conversões pelo Pixel, que perde vendas por bloqueio de cookies, iOS e pagamentos feitos mais tarde. O Trackcash usa a venda que vem do seu checkout, então mostra o que realmente entrou.</p></details>
         <details class="aparece"><summary>O Trackcash melhora as minhas campanhas?</summary><p>Sim. Além de mostrar o que vende, ele envia as vendas de volta para a Meta pela API de Conversões, com os dados do clique. Isso ajuda o algoritmo a encontrar mais compradores (plano Pro).</p></details>
+        <details class="aparece"><summary>Como funciona o teste grátis?</summary><p>Você assina com o cartão e usa tudo do plano por 7 dias sem pagar nada. No 8º dia a primeira mensalidade é cobrada. Se cancelar antes, não paga nada.</p></details>
         <details class="aparece"><summary>Posso cancelar quando quiser?</summary><p>Pode. Não tem fidelidade: você cancela a qualquer momento e não é cobrado no mês seguinte. Também dá para trocar de plano quando quiser.</p></details>
       </div>
     </div>
@@ -493,9 +542,9 @@
   <rect x="6" y="41" width="7" height="15" rx="2.6" fill="#2F6BFF"/>
   <rect x="15.5" y="30" width="7" height="26" rx="2.6" fill="#2F6BFF"/>
 </g></svg></div>
-      <h2>Pare de adivinhar. <br>Comece a <em style="color:#fff;text-decoration:underline;text-decoration-color:rgba(255,255,255,.4);text-underline-offset:6px">rastrear</em>.</h2>
+      <h2>Saiba qual anúncio dá lucro antes de escalar.</h2>
       <p class="sub">Em 5 minutos você descobre quais anúncios dão lucro e quais estão queimando o seu dinheiro.</p>
-      <a class="btn btn-pri" href="#planos">Ver os planos <svg><use href="#seta"/></svg></a>
+      <a class="btn btn-pri" href="#planos">Começar 7 dias grátis</a>
     </div>
   </div>
 </main>

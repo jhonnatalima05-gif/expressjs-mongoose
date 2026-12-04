@@ -47,7 +47,8 @@ async function enviarConvite(conta: any, base: string, motivo: "nova" | "voltou"
   const nome = (conta.nome || "").split(" ")[0];
   const texto =
     (motivo === "nova"
-      ? `Olá${nome ? " " + nome : ""}! Sua assinatura do Trackcash está ativa.\n\n`
+      ? `Olá${nome ? " " + nome : ""}! Sua assinatura do Trackcash está ativa` +
+        (conta.testeAte ? ` — você tem teste grátis até ${new Date(conta.testeAte).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}.\n\n` : ".\n\n")
       : `Olá${nome ? " " + nome : ""}! Sua assinatura do Trackcash foi reativada.\n\n`) +
     `Crie sua senha e entre no painel por este link (vale 7 dias):\n${link}\n\n` +
     `Depois é só seguir a aba "Minha conta" para instalar o script e ligar os webhooks.`;
@@ -56,6 +57,19 @@ async function enviarConvite(conta: any, base: string, motivo: "nova" | "voltou"
     .then(() => console.log(`📧 Trackcash: convite enviado para a conta ${conta._id}.`))
     // Sem e-mail configurado o dono ainda pega o link no painel (Clientes → gerar link).
     .catch((err) => console.warn(`⚠️ Trackcash: convite da conta ${conta._id} não foi enviado (${err.message}).`));
+}
+
+// Teste grátis configurado na oferta da Cakto: a assinatura chega com status "trial" e trial_days.
+// Devolve o fim do teste, ou undefined quando a venda já é paga.
+export function fimDoTeste(d: any): Date | undefined {
+  const sub = d?.subscription && typeof d.subscription === "object" ? d.subscription : {};
+  const emTeste = String(sub.status || d?.subscription_status || "").toLowerCase() === "trial";
+  const dias = Number(sub.trial_days ?? d?.trial_days ?? d?.offer?.trial_days ?? 0);
+  if (!emTeste && !(dias > 0 && Number(sub.paid_payments_quantity || 0) === 0 && !d?.paidAt)) return undefined;
+  const proximo = sub.next_payment_date ? new Date(sub.next_payment_date) : undefined;
+  if (proximo && !isNaN(proximo.getTime())) return proximo;
+  const inicio = new Date(sub.createdAt || d?.createdAt || Date.now());
+  return new Date((isNaN(inicio.getTime()) ? Date.now() : inicio.getTime()) + (dias || 7) * 86_400_000);
 }
 
 export async function aplicarEventoAssinatura(evento: string, d: any, base: string) {
@@ -80,6 +94,7 @@ export async function aplicarEventoAssinatura(evento: string, d: any, base: stri
       status,
       chave: novaChave(),
       assinaturaId,
+      testeAte: fimDoTeste(d),
       ultimoEvento: evento,
       ultimoEventoEm: new Date(),
     });
@@ -94,7 +109,13 @@ export async function aplicarEventoAssinatura(evento: string, d: any, base: stri
 
   const estavaParada = conta.status === "cancelada";
   const set: Record<string, any> = { status, ultimoEvento: evento, ultimoEventoEm: new Date() };
-  if (status === "ativa") set.plano = plano; // troca de plano vale a partir do pagamento
+  if (status === "ativa") {
+    set.plano = plano; // troca de plano vale a partir do pagamento
+    // Teste em andamento guarda a data; a 1ª cobrança paga encerra o teste.
+    const teste = fimDoTeste(d);
+    if (teste) set.testeAte = teste;
+    else if (["subscription_renewed", "subscription_late_recovered"].includes(evento)) set.testeAte = null;
+  }
   if (assinaturaId) set.assinaturaId = assinaturaId;
   if (!conta.nome && d?.customer?.name) set.nome = d.customer.name;
   await ContaModel.updateOne({ _id: conta._id }, { $set: set });

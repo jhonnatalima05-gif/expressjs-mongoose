@@ -26,6 +26,7 @@ const ContaSchema = new Schema(
     status: { type: String, enum: STATUS_CONTA, default: "ativa", index: true },
     chave: { type: String, required: true, unique: true }, // vai no script e nos webhooks do cliente
     assinaturaId: { type: String, index: true },
+    testeAte: Date, // fim do teste grátis (a Cakto cobra a 1ª mensalidade nesse dia)
     ultimoEvento: String, // último evento de cobrança recebido da Cakto
     ultimoEventoEm: Date,
     conviteHash: String, // sha256 do link de convite/redefinição de senha
@@ -154,6 +155,7 @@ export function contaPublica(conta: Conta) {
     nome: conta.nome || "",
     plano: conta.plano,
     status: conta.status,
+    testeAte: conta.testeAte && new Date(conta.testeAte) > new Date() ? conta.testeAte : null,
     chave: conta.chave,
     recursos: { ...recursos, contasAnuncio: recursos.contasAnuncio },
     meta: {

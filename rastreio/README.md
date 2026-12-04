@@ -79,6 +79,11 @@ apontando para `POST /assinatura/cakto`, marcando os eventos de compra aprovada,
 
 Upgrade/downgrade é uma assinatura nova: atraso ou cancelamento da assinatura antiga não mexe na conta.
 
+**Teste grátis de 7 dias.** Em cada oferta de assinatura da Cakto, preencha *Dias de teste* = 7. O cliente cadastra o
+cartão, a conta é criada **ativa** na hora (com a data `testeAte`, mostrada no painel e no e-mail de boas-vindas) e a
+Cakto cobra a 1ª mensalidade sozinha no 8º dia. Se essa cobrança falhar, a Cakto cancela a assinatura e a conta é
+bloqueada pelo `subscription_canceled`. A primeira renovação paga apaga o `testeAte`.
+
 **O que o cliente faz:** abre o link do e-mail, cria a senha em `/r/painel`, e em *Minha conta* cola o token da Meta e o
 id da conta de anúncios. O script (`/r/t.js?c=CHAVE`) e os webhooks (`/webhook/<plataforma>/CHAVE`) já aparecem com a
 chave dele em *Como instalar*. Sem e-mail configurado, o dono gera o link na seção *Clientes* do painel.
