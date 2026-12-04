@@ -13,9 +13,9 @@ import { gerarResumoDiario } from "./diario";
 import { analisarCriativos, iaDisponivel, LIMITE_MENSAGENS_DIA, perguntar, usarCota } from "./ia";
 import { diaLocal } from "./alertas";
 import { googleDisponivel, listarClientes, trocarCodigo, urlAutorizacao } from "./google-ads";
-import { PedidoModel, VisitaModel } from "./models";
+import { GastoModel, PedidoModel, VisitaModel } from "./models";
 import { destrinchar } from "./atribuicao";
-import { resumo, custosDe, dataValida, type Nivel } from "./metricas";
+import { resumo, custosDe, dataValida, numeroBR, type Nivel } from "./metricas";
 import { enviarEmail } from "../jarvis/integrations/email";
 import { normalizarTelefone } from "../jarvis/integrations/whatsapp";
 import { tratarMcp } from "./mcp";
@@ -112,6 +112,10 @@ r.post("/api/acao", autenticar, exigirAtiva, exigirEdicao, json, async (req, res
   if (acao.includes("orcamento") && !recursos.copiloto) return res.status(403).json({ error: "Mudar orçamento pelo Trackcash faz parte do plano Escala.", upgrade: "escala" });
   const nivel = ["campanha", "conjunto", "anuncio"].includes(b.nivel) ? b.nivel : "anuncio";
   if (!/^\d{5,30}$/.test(String(b.id || ""))) return res.status(400).json({ error: "Id de anúncio/conjunto/campanha inválido." });
+  // Só a Meta aceita ações pelo Trackcash; Google e TikTok ficam só no aviso.
+  const campo = nivel === "campanha" ? "campanhaId" : nivel === "conjunto" ? "conjuntoId" : "anuncioId";
+  const registro: any = await GastoModel.findOne({ contaId: contaIdDe(res), [campo]: String(b.id) }).select("plataforma").lean();
+  if (registro && (registro.plataforma || "meta") !== "meta") return res.status(400).json({ error: "Pausar e mudar orçamento pelo Trackcash funciona só na Meta. No Google e no TikTok, faça pelo gerenciador de anúncios." });
   const resultado = await executarAcao(res.locals.conta, {
     acao,
     id: String(b.id || ""),
@@ -147,7 +151,7 @@ function validarRegra(b: any, recursos: ReturnType<typeof recursosDe>) {
     v.operador = b.operador;
   }
   if (b.valor !== undefined) {
-    const n = Number(String(b.valor).replace(",", "."));
+    const n = numeroBR(b.valor);
     if (!Number.isFinite(n) || n < 0 || n > 1e7) return { erro: "Valor inválido." };
     v.valor = n;
   }
@@ -156,7 +160,7 @@ function validarRegra(b: any, recursos: ReturnType<typeof recursosDe>) {
     v.janela = b.janela;
   }
   if (b.gastoMinimo !== undefined) {
-    const n = Number(String(b.gastoMinimo || 0).replace(",", "."));
+    const n = numeroBR(b.gastoMinimo || 0);
     if (!Number.isFinite(n) || n < 0 || n > 1e7) return { erro: "Gasto mínimo inválido." };
     v.gastoMinimo = n;
   }
@@ -193,8 +197,12 @@ r.put("/api/regras/:id", autenticar, exigirAtiva, exigirEdicao, exigirRecurso("r
   if (!ID.test(req.params.id)) return res.status(404).json({ error: "Regra não encontrada." });
   const atual: any = await RegraModel.findOne({ _id: req.params.id, contaId: contaIdDe(res) }).lean();
   if (!atual) return res.status(404).json({ error: "Regra não encontrada." });
-  const { v, erro, upgrade } = validarRegra({ ...req.body, nivel: req.body?.nivel ?? atual.nivel, acao: req.body?.acao ?? atual.acao }, recursosDe(res.locals.conta)) as any;
+  // A ação salva só é revalidada se vier no corpo: assim dá para desligar uma regra de orçamento depois de sair do Escala.
+  const corpo = { ...req.body, nivel: req.body?.nivel ?? atual.nivel, acao: req.body?.acao ?? "avisar" };
+  const { v, erro, upgrade } = validarRegra(corpo, recursosDe(res.locals.conta)) as any;
   if (erro) return res.status(upgrade ? 403 : 400).json({ error: erro, upgrade });
+  if (req.body?.acao === undefined) delete v.acao;
+  if (String(v.acao ?? atual.acao).includes("orcamento") && (v.nivel ?? atual.nivel) === "anuncio") return res.status(400).json({ error: "Anúncio não tem orçamento: use conjunto ou campanha." });
   await RegraModel.updateOne({ _id: atual._id }, { $set: v });
   res.json({ ok: true, regra: regraPublica({ ...atual, ...v }) });
 });
@@ -254,7 +262,7 @@ r.get("/api/ia/criativos", autenticar, exigirAtiva, exigirRecurso("ia"), async (
   res.json({ analise: usos[0]?.cache?.criativos || null });
 });
 
-r.post("/api/ia/criativos", autenticar, exigirAtiva, exigirRecurso("ia"), async (_req, res) => {
+r.post("/api/ia/criativos", autenticar, exigirAtiva, exigirEdicao, exigirRecurso("ia"), async (_req, res) => {
   const contaId = contaIdDe(res);
   if (!iaDisponivel()) return res.status(503).json({ error: "A IA ainda não foi ligada no servidor." });
   if ((await usarCota(contaId, 5)) === false) return res.status(429).json({ error: "Limite diário da IA atingido. Amanhã libera de novo." });
@@ -272,13 +280,19 @@ r.post("/api/ia/criativos", autenticar, exigirAtiva, exigirRecurso("ia"), async 
 r.get("/api/google/conectar", autenticar, exigirAtiva, exigirEdicao, exigirRecurso("google"), (req, res) => {
   if (!res.locals.conta) return res.status(400).json({ error: "O dono configura o Google pelas variáveis do servidor." });
   if (!googleDisponivel()) return res.status(503).json({ error: "A integração com o Google Ads ainda não foi ligada no servidor." });
-  res.json({ url: urlAutorizacao(assinarEstado(String(res.locals.conta._id)), `${baseUrl(req)}/r/google/retorno`) });
+  // O estado fica preso a este navegador (cookie com um número aleatório): o link de autorização não serve para outra pessoa.
+  const nonce = crypto.randomBytes(16).toString("base64url");
+  const seguro = baseUrl(req).startsWith("https:");
+  res.cookie("tc_g", nonce, { httpOnly: true, secure: seguro, sameSite: "lax", path: "/r/google", maxAge: 900_000 });
+  res.json({ url: urlAutorizacao(assinarEstado(`${res.locals.conta._id}~${hashChave(nonce)}`), `${baseUrl(req)}/r/google/retorno`) });
 });
 
 r.get("/google/retorno", async (req, res) => {
-  const contaId = lerEstado(String(req.query.state || ""));
+  const [contaId, marca] = (lerEstado(String(req.query.state || "")) || "").split("~");
+  const cookie = /(?:^|;\s*)tc_g=([^;]+)/.exec(String(req.headers.cookie || ""))?.[1] || "";
   const volta = (msg: string) => res.redirect(`/r/painel#conta?google=${encodeURIComponent(msg)}`);
-  if (!contaId) return volta("O link expirou. Clique em Conectar de novo.");
+  res.clearCookie("tc_g", { path: "/r/google" });
+  if (!contaId || !/^[a-f0-9]{24}$/.test(contaId) || !marca || !cookie || hashChave(decodeURIComponent(cookie)) !== marca) return volta("O link expirou. Clique em Conectar de novo.");
   if (req.query.error) return volta("Conexão cancelada.");
   try {
     const refresh = await trocarCodigo(String(req.query.code || ""), `${baseUrl(req)}/r/google/retorno`);
@@ -345,7 +359,7 @@ r.get("/c/:chave/:codigo", async (req, res) => {
   }
   const chave = req.params.chave.toLowerCase();
   const conta = chave === "dono" ? null : await contaDaChave(chave);
-  if (chave !== "dono" && !conta) return res.redirect(url.toString());
+  if (chave !== "dono" && !conta) return res.status(404).send("Link não encontrado.");
   const visita: any = await VisitaModel.findOne({ contaId: conta ? String(conta._id) : null, codigo: req.params.codigo.toUpperCase() }).lean();
   if (visita) {
     url.searchParams.set("sck", visita.vid);
@@ -396,7 +410,7 @@ r.post("/api/whatsapp/venda", autenticar, exigirAtiva, exigirEdicao, exigirRecur
   const contaId = contaIdDe(res);
   const codigo = String(req.body?.codigo || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
   const bruto = String(req.body?.valor ?? "").trim();
-  const valor = Number(bruto.includes(",") ? bruto.replace(/\./g, "").replace(",", ".") : bruto);
+  const valor = numeroBR(bruto);
   if (!Number.isFinite(valor) || valor <= 0 || valor > 1e6) return res.status(400).json({ error: "Valor inválido." });
   const visita: any = codigo ? await VisitaModel.findOne({ contaId, codigo }).lean() : null;
   if (codigo && !visita) return res.status(404).json({ error: `Código ${codigo} não encontrado.` });
@@ -500,6 +514,7 @@ r.get("/api/publico/resumo", async (req, res) => {
   const de = String(req.query.de || "");
   const ate = String(req.query.ate || "");
   if (token.length < 20 || !dataValida(de) || !dataValida(ate) || de > ate) return res.status(400).json({ error: "Link inválido." });
+  if ((Date.parse(ate) - Date.parse(de)) / 86_400_000 > 92) return res.status(400).json({ error: "Escolha um período de até 90 dias." });
   const conta: any = await ContaModel.findOne({ relatorioHash: hashChave(token) }).lean();
   if (!conta || conta.status !== "ativa" || !RECURSOS[(conta.plano as Plano) || "essencial"]?.relatorioCliente) return res.status(404).json({ error: "Este relatório não está mais disponível." });
   const nivel = (["campanha", "conjunto", "anuncio"].includes(String(req.query.nivel)) ? req.query.nivel : "campanha") as Nivel;

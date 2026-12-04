@@ -713,7 +713,7 @@ const perto = (a: any, b: number, tol = 0.011) => typeof a === "number" && Math.
   r = await req("POST", "/r/api/ia/chat", { pergunta: "e hoje?" }, A(iaC.tok));
   ok(r.s === 502 && /não respondeu/.test(r.d.error), "erro da API da IA → 502 amigável", r);
   // diagnóstico com IA
-  const diag = { resumo: "Dia bom.", destaques: ["1 venda"], sugestoes: [{ acao: "pausar", nivel: "anuncio", alvoId: "555001", alvoNome: "Vídeo 1", percentual: null, motivo: "teste" }] };
+  const diag = { resumo: "Dia bom.", destaques: ["1 venda"], sugestoes: [{ acao: "pausar", nivel: "anuncio", alvoId: "555001", plataforma: "meta", alvoNome: "Vídeo 1", percentual: null, motivo: "teste" }] };
   filaIA.push(msgIA([{ type: "text", text: JSON.stringify(diag) }]));
   const nIA2 = pedidosIA.length;
   r = await req("POST", "/r/api/diagnostico", { dia: diaLocal(-1) }, A(iaC.tok));
@@ -904,13 +904,23 @@ const perto = (a: any, b: number, tol = 0.011) => typeof a === "number" && Math.
   const vencido = `${idE}.${Number(expE) - 2000}`;
   ok(ct.lerEstado(`${vencido}.${crypto.createHmac("sha256", "dono123").update("oauth:" + vencido).digest("base64url")}`) === null, "estado OAuth vencido não vale");
   const gC = await criarConta("pro");
-  r = await req("GET", "/r/api/google/conectar", undefined, A(gC.tok));
-  const urlG = new URL(r.d.url);
-  ok(r.s === 200 && urlG.host === "accounts.google.com" && urlG.searchParams.get("redirect_uri") === "https://app.exemplo.com/r/google/retorno" && ct.lerEstado(urlG.searchParams.get("state")) === gC.id && urlG.searchParams.get("access_type") === "offline", "conectar Google devolve a URL com estado assinado", r.d);
+  // Cada retorno precisa do cookie do mesmo navegador que pediu a conexão.
+  const conectarG = async () => {
+    const x = await req("GET", "/r/api/google/conectar", undefined, A(gC.tok));
+    const u = new URL(x.d.url);
+    const ck = /tc_g=([^;]+)/.exec(x.h.get("set-cookie") || "")?.[1] || "";
+    return { x, u, est: encodeURIComponent(u.searchParams.get("state")!), cab: { cookie: `tc_g=${ck}` } };
+  };
+  let g1 = await conectarG();
+  r = g1.x;
+  const urlG = g1.u;
+  ok(r.s === 200 && urlG.host === "accounts.google.com" && urlG.searchParams.get("redirect_uri") === "https://app.exemplo.com/r/google/retorno" && String(ct.lerEstado(urlG.searchParams.get("state"))).startsWith(gC.id + "~") && /HttpOnly/i.test(r.h.get("set-cookie") || "") && urlG.searchParams.get("access_type") === "offline", "conectar Google devolve a URL com estado assinado", r.d);
   ok((await req("GET", "/r/api/google/conectar", undefined, DONO)).s === 400, "dono conecta o Google pelas variáveis (400)");
   r = await req("GET", "/r/google/retorno?state=lixo&code=x");
   ok(r.s === 302 && /google=O%20link%20expirou/.test(r.h.get("location") || ""), "retorno com estado inválido", r.h.get("location"));
-  r = await req("GET", `/r/google/retorno?state=${encodeURIComponent(urlG.searchParams.get("state")!)}&error=access_denied`);
+  r = await req("GET", `/r/google/retorno?state=${g1.est}&code=bom`);
+  ok(r.s === 302 && /expirou/.test(decodeURIComponent(r.h.get("location") || "")) && !docConta(gC.id).google?.refreshToken, "retorno sem o cookie do navegador é recusado (link repassado a outra pessoa)");
+  r = await req("GET", `/r/google/retorno?state=${g1.est}&error=access_denied`, undefined, g1.cab);
   ok(r.s === 302 && /cancelada/.test(decodeURIComponent(r.h.get("location") || "")), "retorno com erro (cancelado)");
   regras.push((c) => {
     if (c.url === "https://oauth2.googleapis.com/token") {
@@ -925,9 +935,11 @@ const perto = (a: any, b: number, tol = 0.011) => typeof a === "number" && Math.
     if (c.url.includes(":uploadClickConversions")) return json({ results: [{}] });
     return undefined;
   });
-  r = await req("GET", `/r/google/retorno?state=${encodeURIComponent(urlG.searchParams.get("state")!)}&code=ruim`);
+  g1 = await conectarG();
+  r = await req("GET", `/r/google/retorno?state=${g1.est}&code=ruim`, undefined, g1.cab);
   ok(/Código inválido/.test(decodeURIComponent(r.h.get("location") || "")), "retorno com código inválido mostra o erro do Google", r.h.get("location"));
-  r = await req("GET", `/r/google/retorno?state=${encodeURIComponent(urlG.searchParams.get("state")!)}&code=bom`);
+  g1 = await conectarG();
+  r = await req("GET", `/r/google/retorno?state=${g1.est}&code=bom`, undefined, g1.cab);
   ok(r.s === 302 && /google=ok/.test(r.h.get("location") || "") && docConta(gC.id).google.refreshToken === "1//rt-cliente" && docConta(gC.id).google.customerIds.length === 5, "retorno ok grava o acesso e as contas (até o limite do plano)", docConta(gC.id).google);
   r = await req("GET", "/r/api/google/clientes", undefined, A(gC.tok));
   ok(r.s === 200 && r.d.clientes.length === 6 && !r.t.includes("rt-cliente"), "lista os clientes do Google sem expor o token", r.d);
@@ -1169,6 +1181,37 @@ const perto = (a: any, b: number, tol = 0.011) => typeof a === "number" && Math.
   ok(r.s === 400 && r.d.error && !/at |node_modules|\.ts:/.test(r.t), "JSON quebrado → 400 em JSON, sem stack trace", r.t.slice(0, 200));
   r = await req("POST", "/webhook/hotmart", undefined, {}, "{quebrado");
   ok(r.s === 400 && r.d.error && !/node_modules/.test(r.t), "webhook com JSON quebrado → 400 em JSON", r.t.slice(0, 200));
+
+  // =====================================================================================
+  secao("Revisão: números brasileiros, equipe após downgrade, regra de orçamento, relatório público");
+  const { numeroBR: numeroBRR2 } = require(R + "rastreio/metricas");
+  ok(numeroBRR2("1.500") === 1500 && numeroBRR2("1.234,56") === 1234.56 && numeroBRR2("12,5") === 12.5 && numeroBRR2("12.5") === 12.5 && numeroBRR2("R$ 2.000") === 2000 && Number.isNaN(numeroBRR2("")), "numeroBRR2 lê milhar, vírgula e ponto decimal");
+  const revR2 = await criarConta("pro");
+  r = await req("PUT", "/r/api/conta", { custos: { custoPorVenda: "1.500" } }, A(revR2.tok));
+  ok(r.s === 200 && docConta(revR2.id).custos.custoPorVenda === 1500, "custo \"1.500\" é salvo como mil e quinhentos", docConta(revR2.id).custos);
+  const revDocR2 = await ct.ContaModel.findById(revR2.id);
+  revDocR2.membros.push({ email: "revR2@ex.com", nome: "Rev", papel: "admin", senhaHash: ct.hashSenha("segredo123") });
+  await revDocR2.save();
+  const membroRevR2 = docConta(revR2.id).membros[0];
+  const tokRevR2 = ct.criarSessao(docConta(revR2.id), membroRevR2);
+  ok((await req("GET", "/r/api/resumo?de=2026-12-01&ate=2026-12-02", undefined, A(tokRevR2))).s === 200, "membro entra no plano Pro");
+  docConta(revR2.id).plano = "essencial";
+  ok((await req("GET", "/r/api/resumo?de=2026-12-01&ate=2026-12-02", undefined, A(tokRevR2))).s === 403, "membro perde o acesso quando a conta volta para o Essencial");
+  ok((await req("GET", "/r/api/resumo?de=2026-12-01&ate=2026-12-02", undefined, A(revR2.tok))).s === 200, "o dono da conta continua entrando");
+  const escRev = await criarConta("escala");
+  r = await req("POST", "/r/api/regras", { metrica: "roas", operador: "<", valor: "1", acao: "reduzir_orcamento", nivel: "conjunto", percentual: 20 }, A(escRev.tok));
+  const idRegraR2 = r.d.regra?.id;
+  ok(r.s === 200 && idRegraR2, "regra de orçamento criada no Escala", r.d);
+  docConta(escRev.id).plano = "pro";
+  r = await req("PUT", "/r/api/regras/" + idRegraR2, { ativa: false }, A(escRev.tok));
+  ok(r.s === 200 && r.d.regra.ativa === false, "depois do downgrade dá para desligar a regra de orçamento", r.d);
+  ok((await req("PUT", "/r/api/regras/" + idRegraR2, { acao: "aumentar_orcamento" }, A(escRev.tok))).s === 403, "mas não dá para escolher outra ação de orçamento sem o Escala");
+  docConta(escRev.id).plano = "escala";
+  r = await req("POST", "/r/api/relatorio/link", {}, A(escRev.tok));
+  const tRelR2 = new URLSearchParams(String(r.d.link || "").split("#relatorio=")[1] ? "t=" + String(r.d.link).split("#relatorio=")[1] : "").get("t") || "";
+  ok((await req("GET", `/r/api/publico/resumo?t=${tRelR2}&de=2026-01-01&ate=2026-12-01`)).s === 400, "relatório público limita o período a 90 dias");
+  ok((await req("GET", `/r/api/publico/resumo?t=${tRelR2}&de=2026-11-01&ate=2026-12-01`)).s === 200, "relatório público com 30 dias funciona");
+  ok((await req("GET", "/r/c/naoexiste/TC1234?u=https://malicioso.exemplo")).s === 404, "link de checkout com chave desconhecida não redireciona");
 
   // =====================================================================================
   secao("Banco falso: caminhos fora do schema e rejeições");

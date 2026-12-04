@@ -195,6 +195,7 @@ export async function sessaoValida(token: string): Promise<{ conta: Conta; membr
 
 // Estado assinado para fluxos OAuth (Google): "<contaId>.<expira>.<assinatura>".
 export function assinarEstado(contaId: string) {
+  if (!segredoSessao()) throw new Error("Configure SESSAO_SEGREDO no servidor.");
   const exp = Math.floor(Date.now() / 1000) + 900;
   const corpo = `${contaId}.${exp}`;
   return `${corpo}.${crypto.createHmac("sha256", segredoSessao()).update("oauth:" + corpo).digest("base64url")}`;

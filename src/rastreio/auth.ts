@@ -28,6 +28,12 @@ export async function autenticar(req: Request, res: Response, next: NextFunction
   const bearer = String(req.header("authorization") || "").replace(/^Bearer\s+/i, "");
   const sessao = bearer ? await sessaoValida(bearer).catch(() => null) : null;
   if (!sessao) return res.status(401).json({ error: "Sessão expirada. Entre de novo." });
+  // Depois de um downgrade, só os primeiros membros que cabem no plano continuam entrando.
+  if (sessao.membro) {
+    const limite = recursosDe(sessao.conta).membros;
+    const posicao = (sessao.conta.membros || []).findIndex((m: any) => String(m._id) === String(sessao.membro._id));
+    if (posicao < 0 || posicao >= limite) return res.status(403).json({ error: "O acesso da equipe não faz parte do plano atual desta conta." });
+  }
   res.locals.dono = false;
   res.locals.principal = sessao.conta;
   res.locals.membro = sessao.membro;

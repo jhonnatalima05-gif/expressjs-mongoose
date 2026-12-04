@@ -25,6 +25,15 @@ function diaLocal(d: Date) {
 }
 
 // AAAA-MM-DD que existe no calendário (2026-02-31 e 2026-13-45 não passam).
+// Lê número digitado no Brasil: "1.234,56", "1234,56", "1.500" (milhar) ou "1234.56".
+export function numeroBR(v: unknown): number {
+  if (typeof v === "number") return v;
+  const t = String(v ?? "").trim().replace(/[R$\s%]/gi, "");
+  if (!t) return NaN;
+  if (t.includes(",")) return Number(t.replace(/\./g, "").replace(",", "."));
+  return Number(/^\d{1,3}(\.\d{3})+$/.test(t) ? t.replace(/\./g, "") : t);
+}
+
 export function dataValida(s: unknown): s is string {
   if (typeof s !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
   const d = new Date(`${s}T00:00:00Z`);

@@ -2,9 +2,9 @@ import path from "path";
 import express, { Router, Request } from "express";
 import { VisitaModel } from "./models";
 import { gerarScript } from "./script";
-import { resumo, custosDe, dataValida, Nivel } from "./metricas";
+import { resumo, custosDe, dataValida, numeroBR, Nivel } from "./metricas";
 import { metaConfigurada, sincronizarTudo } from "./meta-gastos";
-import { autenticar, baseUrl, comErros, erroFinal, exigirAtiva, ipDe, soDono } from "./auth";
+import { autenticar, baseUrl, comErros, erroFinal, exigirAtiva, exigirEdicao, ipDe, soDono } from "./auth";
 import extras from "./rotas-extra";
 import { enviarEmail } from "../jarvis/integrations/email";
 import { PLATAFORMAS } from "../jarvis/plataformas";
@@ -197,7 +197,7 @@ routes.get("/api/resumo", autenticar, exigirAtiva, async (req, res) => {
   }
 });
 
-routes.post("/api/sincronizar", autenticar, exigirAtiva, express.json(), async (req, res) => {
+routes.post("/api/sincronizar", autenticar, exigirAtiva, exigirEdicao, express.json(), async (req, res) => {
   const de = String(req.body?.de || req.query.de || "");
   const ate = String(req.body?.ate || req.query.ate || "");
   if (!dataValida(de) || !dataValida(ate) || de > ate) return res.status(400).json({ error: "Informe de/ate no formato AAAA-MM-DD" });
@@ -235,8 +235,7 @@ routes.get("/api/conta", autenticar, async (_req, res) => {
 const limpo = (v: any, max = 300) => (typeof v === "string" ? v.trim().slice(0, max) : undefined);
 // Aceita número ou texto no formato brasileiro ("1.234,56") ou com ponto decimal ("1234.56").
 const numeroOk = (v: any, min: number, max: number) => {
-  const t = typeof v === "number" ? String(v) : String(v ?? "").trim();
-  const n = Number(t.includes(",") ? t.replace(/\./g, "").replace(",", ".") : t);
+  const n = numeroBR(v);
   return Number.isFinite(n) && n >= min && n <= max ? n : undefined;
 };
 const ids = (v: any, limpar: (x: string) => string) =>

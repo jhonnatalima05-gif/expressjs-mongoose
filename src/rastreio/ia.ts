@@ -47,6 +47,7 @@ const Diagnostico = z.object({
         acao: z.enum(["pausar", "ativar", "aumentar_orcamento", "reduzir_orcamento", "observar", "trocar_criativo"]),
         nivel: z.enum(["campanha", "conjunto", "anuncio"]),
         alvoId: z.string().describe("id exatamente como veio nos dados"),
+        plataforma: z.enum(["meta", "google", "tiktok"]).describe("plataforma do alvo, como veio nos dados"),
         alvoNome: z.string(),
         percentual: z.number().nullable().describe("Só para mudança de orçamento: 10 a 30. Senão null."),
         motivo: z.string().describe("Por quê, com os números."),
@@ -114,10 +115,15 @@ export async function dadosDoDia(conta: Conta | null, dia: string) {
 export async function usarCota(contaId: string | null, quanto = 1): Promise<number | false> {
   const data = diaLocal(0);
   const uso: any = await UsoIAModel.findOne({ contaId, data }).lean();
-  const usadas = uso?.mensagens || 0;
-  if (usadas + quanto > LIMITE_MENSAGENS_DIA) return false;
-  await UsoIAModel.updateOne({ contaId, data }, { $inc: { mensagens: quanto } }, { upsert: true });
-  return LIMITE_MENSAGENS_DIA - usadas - quanto;
+  if ((uso?.mensagens || 0) + quanto > LIMITE_MENSAGENS_DIA) return false;
+  // Incremento atômico: duas perguntas ao mesmo tempo não passam do limite.
+  const depois: any = await UsoIAModel.findOneAndUpdate({ contaId, data }, { $inc: { mensagens: quanto } }, { upsert: true, new: true }).lean();
+  const total = depois?.mensagens ?? quanto;
+  if (total > LIMITE_MENSAGENS_DIA) {
+    await UsoIAModel.updateOne({ contaId, data }, { $inc: { mensagens: -quanto } });
+    return false;
+  }
+  return LIMITE_MENSAGENS_DIA - total;
 }
 
 export type MensagemChat = { papel: "usuario" | "assistente"; texto: string };
