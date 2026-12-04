@@ -32,6 +32,8 @@ type Linha = {
   impressoes: number;
   cliques: number;
   cliquesLink: number;
+  visualizacoes: number;
+  iniciadas: number;
   checkouts: number;
   vendas: number;
   faturamento: number;
@@ -41,7 +43,7 @@ type Linha = {
 };
 
 function linhaVazia(chave: string, nome: string, id?: string): Linha {
-  return { chave, id, nome, gasto: 0, impressoes: 0, cliques: 0, cliquesLink: 0, checkouts: 0, vendas: 0, faturamento: 0, liquido: 0, pendentes: 0, valorPendente: 0 };
+  return { chave, id, nome, gasto: 0, impressoes: 0, cliques: 0, cliquesLink: 0, visualizacoes: 0, iniciadas: 0, checkouts: 0, vendas: 0, faturamento: 0, liquido: 0, pendentes: 0, valorPendente: 0 };
 }
 
 export async function resumo(de: string, ate: string, nivel: Nivel = "campanha") {
@@ -108,6 +110,7 @@ export async function resumo(de: string, ate: string, nivel: Nivel = "campanha")
     l.cliques += g.cliques || 0;
     l.cliquesLink += g.cliquesLink || 0;
     l.checkouts += g.checkouts || 0;
+    l.visualizacoes += g.visualizacoes || 0;
   }
 
   const r = {
@@ -122,6 +125,24 @@ export async function resumo(de: string, ate: string, nivel: Nivel = "campanha")
   const porProduto = new Map<string, { produto: string; vendas: number; faturamento: number }>();
   const semOrigem = { vendas: 0, faturamento: 0 };
 
+  // Pedido -> linha da tabela (pelo id da UTM, ou pelo nome casado com o gasto).
+  const linhaDe = (p: any): Linha | undefined => {
+    let chave: string | undefined = p[campoId];
+    if (!chave && p[campoNome]) chave = idPorNome.get(String(p[campoNome]).toLowerCase()) || `nome:${p[campoNome]}`;
+    if (chave && !linhas.has(chave)) linhas.set(chave, linhaVazia(chave, p[campoNome] || chave, p[campoId]));
+    return chave ? linhas.get(chave) : undefined;
+  };
+
+  // Vendas iniciadas (funil): todo pedido CRIADO no período, qualquer status.
+  let iniciadas = 0;
+  for (const p of pedidosBrutos as any[]) {
+    const criado = new Date(p.criadoEm);
+    if (criado < inicio || criado >= fim) continue;
+    iniciadas += 1;
+    const l = linhaDe(p);
+    if (l) l.iniciadas += 1;
+  }
+
   for (const p of pedidos as any[]) {
     const valor = p.valor || 0;
     const metodo = p.metodo || "outro";
@@ -129,10 +150,7 @@ export async function resumo(de: string, ate: string, nivel: Nivel = "campanha")
     const m = porMetodo.get(metodo)!;
     m.geradas += 1;
 
-    let chave: string | undefined = p[campoId];
-    if (!chave && p[campoNome]) chave = idPorNome.get(String(p[campoNome]).toLowerCase()) || `nome:${p[campoNome]}`;
-    if (chave && !linhas.has(chave)) linhas.set(chave, linhaVazia(chave, p[campoNome] || chave, p[campoId]));
-    const l = chave ? linhas.get(chave)! : undefined;
+    const l = linhaDe(p);
 
     switch (p.status) {
       case "aprovado": {
@@ -279,7 +297,7 @@ export async function resumo(de: string, ate: string, nivel: Nivel = "campanha")
       cliques: cliquesLink || cliques,
       visualizacoes: visualizacoes || script.visitas,
       checkouts: checkouts || script.checkouts,
-      iniciadas: (pedidosBrutos as any[]).filter((p) => new Date(p.criadoEm) >= inicio && new Date(p.criadoEm) < fim).length,
+      iniciadas,
       aprovadas: r.vendas,
       fonteVisualizacoes: visualizacoes ? "meta" : "script",
       fonteCheckouts: checkouts ? "meta" : "script",

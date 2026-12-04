@@ -236,6 +236,21 @@
   .funil .base span.bom { background: rgba(52,211,153,.12); color: var(--verde); }
   .funil .base span.ruim { background: rgba(251,113,133,.12); color: var(--vermelho); }
 
+  .filtro-funil { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .chip-filtro { display: inline-flex; align-items: center; gap: 8px; max-width: 420px; padding: 5px 8px 5px 12px; border-radius: 999px; cursor: pointer;
+    border: 1px solid rgba(34,211,238,.45); background: rgba(34,211,238,.1); color: #cffafe; font-size: 12.5px; }
+  .chip-filtro span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chip-filtro b { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: rgba(34,211,238,.2); font-size: 10px; flex: none; }
+  .chip-filtro:hover b { background: rgba(251,113,133,.3); color: #fff; }
+  #tabela tbody tr { cursor: pointer; }
+  #tabela tbody tr.selecionada { background: linear-gradient(90deg, rgba(34,211,238,.14), rgba(34,211,238,.03)); box-shadow: inset 3px 0 0 var(--ciano); }
+  #tabela tbody tr.selecionada td.nome b { color: #cffafe; }
+  #tabela tbody tr td.nome { transition: padding .2s; }
+  #tabela tbody tr.selecionada td.nome { padding-left: 14px; }
+  #tabela tbody tr td.nome .ver-funil { display: inline-flex; vertical-align: -2px; margin-left: 6px; color: var(--apagado); opacity: 0; transition: opacity .2s; }
+  #tabela tbody tr:hover td.nome .ver-funil, #tabela tbody tr.selecionada td.nome .ver-funil { opacity: 1; color: var(--ciano); }
+  .ver-funil svg { width: 13px; height: 13px; }
+
   details.card summary { cursor: pointer; font: 600 14px var(--num); list-style: none; display: flex; align-items: center; gap: 10px; }
   details.card summary::before { content: "›"; color: var(--ciano); font-size: 20px; transition: transform .2s; }
   details[open].card summary::before { transform: rotate(90deg); }
@@ -418,15 +433,22 @@
       <p class="nota" id="semOrigem"></p>
     </section>
 
+    <section class="card" id="funil">
+      <div class="cab">
+        <h2>Funil de <b>conversão</b></h2>
+        <div class="filtro-funil">
+          <button id="limparFiltro" class="chip-filtro oculto" title="Mostrar o funil de todas as campanhas"><span id="filtroNome"></span><b aria-hidden="true">✕</b></button>
+          <small id="funilFonte">Meta Ads + rastreio</small>
+        </div>
+      </div>
+      <div class="funil-rolagem"><div class="funil" id="funilBox"></div></div>
+      <p class="nota" id="funilDica">Clique numa linha da tabela acima para ver o funil só daquela campanha, conjunto ou anúncio.</p>
+    </section>
+
     <section class="tres">
       <div class="card"><div class="cab"><h2>Vendas por <b>horário</b></h2><small id="picoHora"></small></div><div class="horas" id="horas"></div><div class="horas-eixo"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>23h</span></div></div>
       <div class="card"><div class="cab"><h2>Fontes de <b>tráfego</b></h2></div><div class="ranking" id="fontes"></div></div>
       <div class="card"><div class="cab"><h2><b>Produtos</b></h2></div><div class="ranking" id="produtos"></div></div>
-    </section>
-
-    <section class="card" id="funil">
-      <div class="cab"><h2>Funil de <b>conversão</b></h2><small id="funilFonte">Meta Ads + rastreio</small></div>
-      <div class="funil-rolagem"><div class="funil" id="funilBox"></div></div>
     </section>
 
     <section class="card" id="pedidos">
@@ -455,7 +477,7 @@
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
   var token = lsGet(TOKEN_KEY) || "";
-  var estado = { nivel: "campanha", ordem: "gasto", desc: true, dados: null, vistos: null, periodo: "hoje" };
+  var estado = { nivel: "campanha", ordem: "gasto", desc: true, dados: null, vistos: null, periodo: "hoje", filtro: null };
 
   // ---------- Formatação ----------
   var brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
@@ -795,7 +817,7 @@
     $("horas").innerHTML = d.porHora.map(function (h) { return '<i style="height:' + Math.max(3, h.faturamento / maxH * 100) + '%;opacity:' + (.35 + .65 * h.faturamento / maxH).toFixed(2) + '" title="' + h.hora + "h · " + N(h.vendas) + " vendas · " + R(h.faturamento) + '"></i>'; }).join("");
     $("picoHora").textContent = pico && pico.faturamento ? "pico às " + pico.hora + "h" : "";
 
-    if (d.funil) funil(d.funil);
+    renderFunil();
     barras("fontes", d.porFonte.map(function (f) { return { nome: f.fonte, sub: N(f.vendas) + " vendas", valor: f.faturamento }; }));
     barras("produtos", d.porProduto.map(function (f) { return { nome: f.produto, sub: N(f.vendas) + " vendas", valor: f.faturamento }; }));
 
@@ -806,6 +828,21 @@
   }
 
   // Funil: faixa com largura proporcional ao volume de cada etapa (igual ao % do topo)
+  function renderFunil() {
+    var d = estado.dados; if (!d || !d.funil) return;
+    var l = estado.filtro && d.tabela.filter(function (x) { return x.chave === estado.filtro; })[0];
+    if (estado.filtro && !l) estado.filtro = null;
+    var nivelNome = { campanha: "Campanha", conjunto: "Conjunto", anuncio: "Anúncio" }[estado.nivel];
+    $("limparFiltro").classList.toggle("oculto", !l);
+    $("funilDica").classList.toggle("oculto", !!l);
+    if (l) {
+      $("filtroNome").textContent = nivelNome + ": " + l.nome;
+      $("limparFiltro").title = "Voltar ao funil de todas as campanhas";
+      funil({ cliques: l.cliquesLink || l.cliques, visualizacoes: l.visualizacoes, checkouts: l.checkouts, iniciadas: l.iniciadas, aprovadas: l.vendas, linha: true });
+    } else funil(d.funil);
+    document.querySelectorAll("#tabela tbody tr").forEach(function (tr) { tr.classList.toggle("selecionada", tr.dataset.chave === estado.filtro); });
+  }
+
   function funil(f) {
     var etapas = [
       ["Cliques", "no anúncio", f.cliques],
@@ -862,7 +899,7 @@
     var notas = [];
     if (f.fonteVisualizacoes === "script") notas.push("visualizações");
     if (f.fonteCheckouts === "script") notas.push("checkouts");
-    $("funilFonte").textContent = notas.length ? notas.join(" e ") + " medidos pelo script de rastreio" : "Meta Ads + gateway";
+    $("funilFonte").textContent = f.linha ? (f.cliques ? "Meta Ads + gateway" : "sem dados da Meta para esta linha") : notas.length ? notas.join(" e ") + " medidos pelo script de rastreio" : "Meta Ads + gateway";
   }
 
   function metodoNome(m) { return { pix: "Pix", credit_card: "Cartão", boleto: "Boleto", debit_card: "Débito", picpay: "PicPay", pix_auto: "Pix automático", threeDs: "Cartão 3DS" }[m] || m || "—"; }
@@ -949,12 +986,20 @@
     var corpo = linhas.map(function (l) {
       var pais = [l.campanha, l.conjunto].filter(Boolean).map(esc).join(" › ");
       var roasCls = l.roas == null ? "neutro" : cls(l.lucro);
-      return '<tr><td class="nome"><b>' + esc(l.nome) + "</b><small>" + (pais ? pais + " · " : "") + esc(l.id || "") + '</small></td><td><span class="num">' + R(l.gasto) + '</span></td><td><span class="num">' + R(l.faturamento) + '</span><span class="mini-barra"><i style="width:' + (l.faturamento / maxFat * 100).toFixed(0) + '%"></i></span></td>' +
+      return '<tr data-chave="' + esc(l.chave) + '"' + (l.chave === estado.filtro ? ' class="selecionada"' : "") + ' title="Ver o funil desta linha"><td class="nome"><b>' + esc(l.nome) + '<span class="ver-funil"><svg><use href="#i-funil"/></svg></span></b><small>' + (pais ? pais + " · " : "") + esc(l.id || "") + '</small></td><td><span class="num">' + R(l.gasto) + '</span></td><td><span class="num">' + R(l.faturamento) + '</span><span class="mini-barra"><i style="width:' + (l.faturamento / maxFat * 100).toFixed(0) + '%"></i></span></td>' +
         '<td class="' + cls(l.lucro) + '"><span class="num">' + R(l.lucro) + '</span></td><td><span class="pilula ' + roasCls + '">' + X(l.roas) + '</span></td><td><span class="num">' + R(l.cpa) + "</span></td><td>" + N(l.vendas) + "</td><td>" + N(l.pendentes) + "</td><td>" + N(l.checkouts) + "</td><td>" + R(l.custoCheckout) + "</td><td>" + R(l.cpc) + "</td><td>" + P(l.ctr) + "</td></tr>";
     }).join("");
     $("tabela").innerHTML = linhas.length ? cab + "<tbody>" + corpo + "</tbody>" : '<tr><td class="vazio">Sem investimento nem vendas atribuídas neste período.</td></tr>';
   }
   $("tabela").addEventListener("click", function (e) {
+    var tr = e.target.closest("tbody tr");
+    if (tr && tr.dataset.chave) {
+      estado.filtro = estado.filtro === tr.dataset.chave ? null : tr.dataset.chave;
+      renderFunil();
+      var box = $("funil").getBoundingClientRect();
+      if (estado.filtro && (box.top > innerHeight - 120 || box.bottom < 0)) $("funil").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      return;
+    }
     var th = e.target.closest("th"); if (!th) return;
     if (estado.ordem === th.dataset.c) estado.desc = !estado.desc; else { estado.ordem = th.dataset.c; estado.desc = th.dataset.c !== "nome"; }
     renderTabela();
@@ -967,9 +1012,10 @@
   $("token").addEventListener("keydown", function (e) { if (e.key === "Enter") $("entrar").click(); });
   $("sair").onclick = function (e) { e.preventDefault(); lsSet(TOKEN_KEY, null); token = ""; mostrarLogin(); };
   document.querySelectorAll("#periodos button").forEach(function (b) { b.onclick = function () { periodo(b.dataset.p); }; });
-  document.querySelectorAll("#niveis button").forEach(function (b) { b.onclick = function () { estado.nivel = b.dataset.n; $("tituloNivel").textContent = b.textContent.toLowerCase(); marcar("niveis", "n", estado.nivel); carregar(); }; });
+  document.querySelectorAll("#niveis button").forEach(function (b) { b.onclick = function () { estado.nivel = b.dataset.n; estado.filtro = null; $("tituloNivel").textContent = b.textContent.toLowerCase(); marcar("niveis", "n", estado.nivel); carregar(); }; });
   ["de", "ate"].forEach(function (id) { $(id).addEventListener("change", function () { marcar("periodos", "p", ""); estado.vistos = null; carregar(); }); });
   $("atualizar").onclick = carregar;
+  $("limparFiltro").onclick = function () { estado.filtro = null; renderFunil(); };
   document.querySelectorAll("[data-foco]").forEach(function (b) { b.onclick = function () { document.querySelectorAll("[data-foco]").forEach(function (o) { o.classList.toggle("ativo", o === b); }); Globo.focar(b.dataset.foco); }; });
   $("pausarGlobo").onclick = function () { var p = Globo.pausar(); this.textContent = p ? "Girar" : "Pausar"; this.classList.toggle("ativo", p); };
 
