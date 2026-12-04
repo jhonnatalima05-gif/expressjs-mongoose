@@ -61,5 +61,5 @@ export async function registrarPedido(v: VendaNormalizada, contaId: string | nul
   }
 
   await PedidoModel.updateOne({ pedidoId: v.orderId, contaId }, { $set: campos }, { upsert: true });
-  return { origem, visita, jaAprovado: existente?.status === "aprovado", novoStatus: trocar ? status : existente?.status, campanha: campos.campanhaNome || existente?.campanhaNome };
+  return { origem, visita, jaAprovado: existente?.status === "aprovado", statusAnterior: existente?.status, novoStatus: trocar ? status : existente?.status, campanha: campos.campanhaNome || existente?.campanhaNome };
 }

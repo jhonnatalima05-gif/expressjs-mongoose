@@ -2,9 +2,9 @@ import path from "path";
 import express, { Router, Request } from "express";
 import { VisitaModel } from "./models";
 import { gerarScript } from "./script";
-import { resumo, custosDe, Nivel } from "./metricas";
+import { resumo, custosDe, dataValida, Nivel } from "./metricas";
 import { metaConfigurada, sincronizarTudo } from "./meta-gastos";
-import { autenticar, baseUrl, exigirAtiva, exigirEdicao, ipDe, soDono } from "./auth";
+import { autenticar, baseUrl, comErros, erroFinal, exigirAtiva, ipDe, soDono } from "./auth";
 import extras from "./rotas-extra";
 import { enviarEmail } from "../jarvis/integrations/email";
 import { PLATAFORMAS } from "../jarvis/plataformas";
@@ -27,9 +27,10 @@ import {
   senhaConfere,
   senhaFraca,
   STATUS_CONTA,
+  sincronizarProjetos,
 } from "./contas";
 
-const routes = Router();
+const routes = comErros(Router());
 
 const str = (v: any, max = 500) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : undefined);
 
@@ -88,25 +89,30 @@ routes.get("/painel", (_req, res) => res.sendFile(path.resolve("rastreio/web/pai
 
 // ---------- Login dos clientes ----------
 
-// Limite simples de tentativas por IP (memória do processo).
+// Limite simples de tentativas por IP e por e-mail (memória do processo). O limite por e-mail
+// segura quem troca o X-Forwarded-For a cada tentativa para adivinhar a senha (ou lotar a caixa de alguém).
 const tentativas = new Map<string, { n: number; ate: number }>();
-function bloqueado(req: Request) {
-  const ip = ipDe(req);
-  const t = tentativas.get(ip);
+function conta1(chave: string) {
+  const t = tentativas.get(chave);
   if (!t || t.ate < Date.now()) {
-    tentativas.set(ip, { n: 1, ate: Date.now() + 15 * 60_000 });
+    tentativas.set(chave, { n: 1, ate: Date.now() + 15 * 60_000 });
     if (tentativas.size > 10000) tentativas.clear();
     return false;
   }
   t.n += 1;
   return t.n > 20;
 }
+function bloqueado(req: Request, email?: string) {
+  const porIp = conta1(`ip:${ipDe(req)}`);
+  const porEmail = email ? conta1(`email:${email}`) : false;
+  return porIp || porEmail;
+}
 
 const sessaoResposta = (conta: Conta, membro?: any) => ({ token: criarSessao(conta, membro), conta: contaPublica(conta, membro) });
 
 routes.post("/api/login", express.json(), async (req, res) => {
-  if (bloqueado(req)) return res.status(429).json({ error: "Muitas tentativas. Espere alguns minutos." });
   const email = String(req.body?.email || "").toLowerCase().trim();
+  if (bloqueado(req, email)) return res.status(429).json({ error: "Muitas tentativas. Espere alguns minutos." });
   const senha = String(req.body?.senha || "");
   try {
     if (!email) return res.status(401).json({ error: "E-mail ou senha incorretos." });
@@ -149,8 +155,8 @@ routes.post("/api/senha", express.json(), async (req, res) => {
 });
 
 routes.post("/api/esqueci", express.json(), async (req, res) => {
-  if (bloqueado(req)) return res.status(429).json({ error: "Muitas tentativas. Espere alguns minutos." });
   const email = String(req.body?.email || "").toLowerCase().trim();
+  if (bloqueado(req, email)) return res.status(429).json({ error: "Muitas tentativas. Espere alguns minutos." });
   const conta = email ? await ContaModel.findOne({ email }).lean().catch(() => null) : null;
   const deEquipe: any = !conta && email ? await ContaModel.findOne({ "membros.email": email }).lean().catch(() => null) : null;
   if (deEquipe && deEquipe.status !== "cancelada") {
@@ -172,13 +178,11 @@ routes.post("/api/esqueci", express.json(), async (req, res) => {
 
 // ---------- Protegido ----------
 
-const DATA = /^\d{4}-\d{2}-\d{2}$/;
-
 routes.get("/api/resumo", autenticar, exigirAtiva, async (req, res) => {
   const de = String(req.query.de || "");
   const ate = String(req.query.ate || "");
   const nivel = (["campanha", "conjunto", "anuncio"].includes(String(req.query.nivel)) ? req.query.nivel : "campanha") as Nivel;
-  if (!DATA.test(de) || !DATA.test(ate) || de > ate) return res.status(400).json({ error: "Use ?de=AAAA-MM-DD&ate=AAAA-MM-DD" });
+  if (!dataValida(de) || !dataValida(ate) || de > ate) return res.status(400).json({ error: "Use ?de=AAAA-MM-DD&ate=AAAA-MM-DD" });
   const conta = res.locals.conta;
   const recursos = recursosDe(conta);
   try {
@@ -196,7 +200,7 @@ routes.get("/api/resumo", autenticar, exigirAtiva, async (req, res) => {
 routes.post("/api/sincronizar", autenticar, exigirAtiva, express.json(), async (req, res) => {
   const de = String(req.body?.de || req.query.de || "");
   const ate = String(req.body?.ate || req.query.ate || "");
-  if (!DATA.test(de) || !DATA.test(ate) || de > ate) return res.status(400).json({ error: "Informe de/ate no formato AAAA-MM-DD" });
+  if (!dataValida(de) || !dataValida(ate) || de > ate) return res.status(400).json({ error: "Informe de/ate no formato AAAA-MM-DD" });
   const conta = res.locals.conta;
   if (de < new Date(Date.now() - 90 * 86_400_000).toISOString().slice(0, 10)) return res.status(400).json({ error: "Dá para importar no máximo os últimos 90 dias." });
   try {
@@ -411,10 +415,11 @@ routes.put("/api/admin/contas/:id", autenticar, soDono, express.json(), async (r
   if (!conta) return res.status(404).json({ error: "Conta não encontrada." });
   esquecerChave(conta.chave);
   // Projetos seguem a assinatura principal.
-  if (Object.keys(set).length) await ContaModel.updateMany({ donoId: String(conta._id) }, { $set: set }).catch(() => undefined);
+  if (Object.keys(set).length && !conta.donoId) await sincronizarProjetos(conta);
   res.json({ ok: true });
 });
 
 routes.use(extras);
+routes.use(erroFinal);
 
 export default routes;

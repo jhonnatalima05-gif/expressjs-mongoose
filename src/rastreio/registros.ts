@@ -14,6 +14,7 @@ const AlertaSchema = new Schema(
     alvo: { plataforma: String, nivel: String, id: String, nome: String },
     resolvidoEm: Date,
     lidoEm: Date,
+    silenciado: Boolean, // fechado pelo cliente com o problema ainda ativo: não reabre até o problema sumir
   },
   { timestamps: true }
 );
@@ -42,6 +43,7 @@ const RelatorioSchema = new Schema(
     numeros: Schema.Types.Mixed,
     ia: Schema.Types.Mixed, // { resumo, destaques[], sugestoes[] }
     enviadoPor: [String],
+    enviadoEm: Date, // resumo da manhã já processado (enviado ou desligado pelo cliente)
   },
   { timestamps: true }
 );

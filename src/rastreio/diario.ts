@@ -39,9 +39,10 @@ export async function gerarResumoDiario(conta: Conta | null, dia = diaLocal(-1),
       return null;
     });
   }
-  const enviadoPor: string[] = [];
-  await RelatorioModel.updateOne({ contaId, data: dia }, { $set: { texto, numeros: dados, ia, enviadoPor } }, { upsert: true });
-  if (enviar && (conta ? conta.avisos?.resumoDiario !== false : true)) {
+  // Gerar de novo pelo painel não apaga o registro do envio da manhã.
+  await RelatorioModel.updateOne({ contaId, data: dia }, { $set: { texto, numeros: dados, ia } }, { upsert: true });
+  if (!enviar) return { dia, texto, ia, numeros: dados };
+  if (conta ? conta.avisos?.resumoDiario !== false : true) {
     const dataBr = `${dia.slice(8)}/${dia.slice(5, 7)}`;
     const corpo = ia ? `${ia.resumo}\n\n${texto}${ia.sugestoes.length ? `\n\n${ia.sugestoes.length} sugestão(ões) no painel.` : ""}` : texto;
     const usados = await avisar(conta, {
@@ -51,17 +52,21 @@ export async function gerarResumoDiario(conta: Conta | null, dia = diaLocal(-1),
       url: "/r/painel#diagnostico",
       assuntoEmail: `Trackcash · resumo de ${dataBr}: ${brl(dados.resumo.lucro)} de lucro`,
     });
-    await RelatorioModel.updateOne({ contaId, data: dia }, { $set: { enviadoPor: usados } });
+    await RelatorioModel.updateOne({ contaId, data: dia }, { $set: { enviadoPor: usados, enviadoEm: new Date() } });
+  } else {
+    await RelatorioModel.updateOne({ contaId, data: dia }, { $set: { enviadoEm: new Date() } });
   }
   return { dia, texto, ia, numeros: dados };
 }
 
-// Chamado a cada ciclo: gera o resumo de ontem uma vez, depois da hora escolhida pelo cliente.
+// Chamado a cada ciclo: gera e envia o resumo de ontem uma vez, depois da hora escolhida pelo cliente
+// (mesmo que o cliente já tenha gerado o diagnóstico desse dia pelo painel).
 export async function resumoSeForHora(conta: Conta | null, agora = Date.now()) {
   const hora = conta ? Number(conta.avisos?.resumoHora ?? 8) : Number(process.env.JARVIS_RELATORIO_HORA || 8);
   if (horaLocal(agora) < hora) return null;
   const dia = diaLocal(-1, agora);
   const contaId = conta ? String(conta._id) : null;
-  if (await RelatorioModel.exists({ contaId, data: dia })) return null;
+  const feito = { contaId, data: dia, $or: [{ enviadoEm: { $exists: true } }, { "enviadoPor.0": { $exists: true } }] };
+  if (await RelatorioModel.exists(feito)) return null;
   return gerarResumoDiario(conta, dia);
 }

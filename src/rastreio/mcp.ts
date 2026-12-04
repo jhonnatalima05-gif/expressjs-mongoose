@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { config } from "../jarvis/config";
 import { ContaModel, hashChave, recursosDe } from "./contas";
-import { resumo, custosDe, type Nivel } from "./metricas";
+import { resumo, custosDe, dataValida, type Nivel } from "./metricas";
 import { previsao } from "./previsao";
 import { analisarFadiga } from "./fadiga";
 import { AlertaModel } from "./registros";
@@ -48,7 +48,7 @@ async function chamar(nome: string, args: any, conta: any) {
   switch (nome) {
     case "resumo_periodo": {
       const de = String(args?.de || ""), ate = String(args?.ate || "");
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(de) || !/^\d{4}-\d{2}-\d{2}$/.test(ate) || de > ate) throw new Error("Datas inválidas: use AAAA-MM-DD e de <= ate.");
+      if (!dataValida(de) || !dataValida(ate) || de > ate) throw new Error("Datas inválidas: use AAAA-MM-DD e de <= ate.");
       const nivel = (["campanha", "conjunto", "anuncio"].includes(args?.nivel) ? args.nivel : "campanha") as Nivel;
       const d: any = await resumo(de, ate, nivel, contaId, custosDe(conta));
       return {
@@ -77,17 +77,19 @@ export async function tratarMcp(req: Request, res: Response) {
   if (bearer && config.apiToken && bearer === config.apiToken) conta = null;
   else if (bearer.startsWith("tc_")) {
     conta = await ContaModel.findOne({ mcpHash: hashChave(bearer) }).lean();
-    if (!conta || conta.status !== "ativa" || !recursosDe(conta).mcp) conta = undefined;
-    else if (conta.donoId) {
+    // Projeto segue o plano e a situação da assinatura principal (conferidos depois de juntar).
+    if (conta?.donoId) {
       const principal: any = await ContaModel.findById(conta.donoId).select("plano status").lean();
-      conta = principal ? { ...conta, plano: principal.plano, status: principal.status } : undefined;
+      conta = principal && recursosDe(principal).projetos ? { ...conta, plano: principal.plano, status: principal.status } : undefined;
     }
+    if (!conta || conta.status !== "ativa" || !recursosDe(conta).mcp) conta = undefined;
   }
   if (conta === undefined) {
     return res.status(401).set("WWW-Authenticate", 'Bearer realm="trackcash"').json({ jsonrpc: "2.0", id: null, error: { code: -32001, message: "Chave inválida. Gere uma em Minha conta → Conectar IA." } });
   }
 
   const lote = Array.isArray(req.body);
+  if (lote && !req.body.length) return res.json({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "Lote vazio." } });
   const msgs: any[] = lote ? req.body : [req.body];
   const respostas: any[] = [];
   for (const m of msgs) {

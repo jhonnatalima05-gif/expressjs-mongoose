@@ -101,8 +101,13 @@ export function iniciarSincronizacaoGastos() {
       const contas = await ContaModel.find({ status: { $ne: "cancelada" } }).lean().catch(() => [] as any[]);
       for (const conta of contas) {
         await sincronizarTudo(conta, de, ate);
-        if (conta.status === "ativa") await inteligencia(conta);
+        // Relê a conta: o erro/sucesso da sincronização que acabou de rodar já entra no vigia.
+        const atual: any = (await ContaModel.findById(conta._id).lean().catch(() => null)) || conta;
+        if (atual.status === "ativa") await inteligencia(atual);
       }
+    } catch (err: any) {
+      // Erro solto aqui derrubaria o processo (rejeição sem tratamento no setInterval).
+      console.error("❌ Rastreio: ciclo de sincronização:", err?.message || err);
     } finally {
       rodando = false;
     }

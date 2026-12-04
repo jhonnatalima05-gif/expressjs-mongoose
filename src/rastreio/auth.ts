@@ -1,4 +1,4 @@
-import { Request, Response, NextFunction } from "express";
+import { Request, Response, NextFunction, Router } from "express";
 import { config } from "../jarvis/config";
 import { ContaModel, recursosDe, sessaoValida, type Recursos } from "./contas";
 
@@ -33,7 +33,8 @@ export async function autenticar(req: Request, res: Response, next: NextFunction
   res.locals.membro = sessao.membro;
   res.locals.conta = sessao.conta;
   const alvo = String(req.header("x-conta") || "");
-  if (alvo && alvo !== String(sessao.conta._id) && /^[a-f0-9]{24}$/.test(alvo)) {
+  // Só o plano com projetos troca de conta (depois de um downgrade os projetos ficam guardados, mas fora do painel).
+  if (alvo && alvo !== String(sessao.conta._id) && /^[a-f0-9]{24}$/.test(alvo) && recursosDe(sessao.conta).projetos > 0) {
     const projeto: any = await ContaModel.findOne({ _id: alvo, donoId: String(sessao.conta._id) }).lean();
     if (projeto) {
       // O projeto segue o plano e a situação da assinatura principal.
@@ -93,3 +94,34 @@ export function exigirRecurso(r: keyof Recursos) {
 }
 
 export const contaIdDe = (res: Response): string | null => (res.locals.conta ? String(res.locals.conta._id) : null);
+
+// Express 4 não repassa o erro de um handler async: sem isto a requisição fica pendurada até o timeout.
+export function comErros(router: Router) {
+  for (const metodo of ["get", "post", "put", "delete", "patch", "use"] as const) {
+    const original = (router as any)[metodo].bind(router);
+    (router as any)[metodo] = (...args: any[]) =>
+      original(
+        ...args.map((h) =>
+          typeof h === "function" && h.length < 4
+            ? (req: Request, res: Response, next: NextFunction) => {
+                try {
+                  const p = h(req, res, next);
+                  if (p && typeof p.catch === "function") p.catch(next);
+                } catch (err) {
+                  next(err);
+                }
+              }
+            : h
+        )
+      );
+  }
+  return router;
+}
+
+// Último tratador do /r: JSON curto (sem stack trace) para corpo inválido ou erro inesperado.
+export function erroFinal(err: any, _req: Request, res: Response, _next: NextFunction) {
+  const status = err?.type === "entity.parse.failed" || err?.type === "entity.too.large" ? (err.status || 400) : err?.name === "CastError" ? 400 : 500;
+  if (status === 500) console.error("❌ Trackcash:", err);
+  if (res.headersSent) return;
+  res.status(status).json({ error: status === 500 ? "Erro interno. Tente de novo em instantes." : status === 413 ? "Requisição grande demais." : "Requisição inválida." });
+}

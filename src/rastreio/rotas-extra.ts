@@ -1,10 +1,10 @@
 import crypto from "crypto";
 import path from "path";
 import express, { Router } from "express";
-import { autenticar, baseUrl, contaIdDe, exigirAtiva, exigirEdicao, exigirRecurso, ipDe } from "./auth";
+import { autenticar, baseUrl, comErros, contaIdDe, exigirAtiva, exigirEdicao, exigirRecurso, ipDe } from "./auth";
 import { AcaoModel, AlertaModel, PushModel, RegraModel, RelatorioModel, UsoIAModel } from "./registros";
 import { ContaModel, assinarEstado, contaDaChave, gerarConviteMembro, hashChave, lerEstado, linkConvite, novaChave, recursosDe, RECURSOS, type Plano } from "./contas";
-import { chavesPush } from "./notificar";
+import { chavesPush, destinoPush } from "./notificar";
 import { previsao } from "./previsao";
 import { analisarFadiga } from "./fadiga";
 import { descreverRegra, METRICAS } from "./regras";
@@ -15,15 +15,14 @@ import { diaLocal } from "./alertas";
 import { googleDisponivel, listarClientes, trocarCodigo, urlAutorizacao } from "./google-ads";
 import { PedidoModel, VisitaModel } from "./models";
 import { destrinchar } from "./atribuicao";
-import { resumo, custosDe, type Nivel } from "./metricas";
+import { resumo, custosDe, dataValida, type Nivel } from "./metricas";
 import { enviarEmail } from "../jarvis/integrations/email";
 import { normalizarTelefone } from "../jarvis/integrations/whatsapp";
 import { tratarMcp } from "./mcp";
 
-const r = Router();
+const r = comErros(Router());
 const json = express.json({ limit: "64kb" });
 const ID = /^[a-f0-9]{24}$/;
-const DATA = /^\d{4}-\d{2}-\d{2}$/;
 const web = (arquivo: string) => path.resolve("rastreio/web", arquivo);
 
 // ---------- App instalável (PWA) ----------
@@ -47,7 +46,7 @@ r.post("/api/push", autenticar, json, async (req, res) => {
   if (typeof s.endpoint !== "string" || !/^https:\/\//.test(s.endpoint) || !s.keys?.p256dh || !s.keys?.auth) return res.status(400).json({ error: "Inscrição inválida." });
   await PushModel.updateOne(
     { endpoint: s.endpoint },
-    { $set: { contaId: contaIdDe(res), chaves: { p256dh: String(s.keys.p256dh), auth: String(s.keys.auth) }, userAgent: String(req.get("user-agent") || "").slice(0, 300) } },
+    { $set: { contaId: destinoPush(res.locals.principal), chaves: { p256dh: String(s.keys.p256dh), auth: String(s.keys.auth) }, userAgent: String(req.get("user-agent") || "").slice(0, 300) } },
     { upsert: true }
   );
   res.json({ ok: true });
@@ -55,7 +54,7 @@ r.post("/api/push", autenticar, json, async (req, res) => {
 
 r.delete("/api/push", autenticar, json, async (req, res) => {
   const endpoint = String(req.body?.endpoint || "");
-  if (endpoint) await PushModel.deleteOne({ endpoint, contaId: contaIdDe(res) });
+  if (endpoint) await PushModel.deleteOne({ endpoint, contaId: destinoPush(res.locals.principal) });
   res.json({ ok: true });
 });
 
@@ -77,7 +76,10 @@ r.post("/api/alertas/lidos", autenticar, async (_req, res) => {
 
 r.post("/api/alertas/:id/resolver", autenticar, exigirEdicao, async (req, res) => {
   if (!ID.test(req.params.id)) return res.status(404).json({ error: "Alerta não encontrado." });
-  const ok = await AlertaModel.updateOne({ _id: req.params.id, contaId: contaIdDe(res) }, { $set: { resolvidoEm: new Date(), lidoEm: new Date() } });
+  const contaId = contaIdDe(res);
+  // Fechado pelo cliente com o problema ainda ativo: o vigia não reabre (nem avisa de novo) até o problema sumir.
+  const aberto = await AlertaModel.updateOne({ _id: req.params.id, contaId, resolvidoEm: null }, { $set: { resolvidoEm: new Date(), lidoEm: new Date(), silenciado: true } });
+  const ok = aberto.matchedCount ? aberto : await AlertaModel.updateOne({ _id: req.params.id, contaId }, { $set: { lidoEm: new Date() } });
   res.status(ok.matchedCount ? 200 : 404).json(ok.matchedCount ? { ok: true } : { error: "Alerta não encontrado." });
 });
 
@@ -109,6 +111,7 @@ r.post("/api/acao", autenticar, exigirAtiva, exigirEdicao, json, async (req, res
   if (!recursos.regras) return res.status(403).json({ error: "Agir nos anúncios pelo Trackcash faz parte do plano Pro.", upgrade: "pro" });
   if (acao.includes("orcamento") && !recursos.copiloto) return res.status(403).json({ error: "Mudar orçamento pelo Trackcash faz parte do plano Escala.", upgrade: "escala" });
   const nivel = ["campanha", "conjunto", "anuncio"].includes(b.nivel) ? b.nivel : "anuncio";
+  if (!/^\d{5,30}$/.test(String(b.id || ""))) return res.status(400).json({ error: "Id de anúncio/conjunto/campanha inválido." });
   const resultado = await executarAcao(res.locals.conta, {
     acao,
     id: String(b.id || ""),
@@ -211,13 +214,13 @@ function relatorioPublico(x: any) {
 r.get("/api/diagnostico", autenticar, exigirAtiva, async (req, res) => {
   const contaId = contaIdDe(res);
   const dia = String(req.query.dia || "");
-  const rel = DATA.test(dia) ? await RelatorioModel.findOne({ contaId, data: dia }).lean() : await RelatorioModel.findOne({ contaId }).sort({ data: -1 }).lean();
+  const rel = dataValida(dia) ? await RelatorioModel.findOne({ contaId, data: dia }).lean() : await RelatorioModel.findOne({ contaId }).sort({ data: -1 }).lean();
   res.json({ relatorio: relatorioPublico(rel), ia: recursosDe(res.locals.conta).ia && iaDisponivel() });
 });
 
 r.post("/api/diagnostico", autenticar, exigirAtiva, exigirEdicao, json, async (req, res) => {
   const conta = res.locals.conta;
-  const dia = DATA.test(String(req.body?.dia || "")) ? String(req.body.dia) : diaLocal(0);
+  const dia = dataValida(req.body?.dia) ? String(req.body.dia) : diaLocal(0);
   if (dia > diaLocal(0)) return res.status(400).json({ error: "Dia no futuro." });
   if (recursosDe(conta).ia && iaDisponivel() && !(await usarCota(contaIdDe(res), 5))) return res.status(429).json({ error: "Limite diário da IA atingido. Amanhã libera de novo." });
   try {
@@ -265,7 +268,7 @@ r.post("/api/ia/criativos", autenticar, exigirAtiva, exigirRecurso("ia"), async 
 
 // ---------- Google Ads (OAuth) ----------
 
-r.get("/api/google/conectar", autenticar, exigirEdicao, exigirRecurso("google"), (req, res) => {
+r.get("/api/google/conectar", autenticar, exigirAtiva, exigirEdicao, exigirRecurso("google"), (req, res) => {
   if (!res.locals.conta) return res.status(400).json({ error: "O dono configura o Google pelas variáveis do servidor." });
   if (!googleDisponivel()) return res.status(503).json({ error: "A integração com o Google Ads ainda não foi ligada no servidor." });
   res.json({ url: urlAutorizacao(assinarEstado(String(res.locals.conta._id)), `${baseUrl(req)}/r/google/retorno`) });
@@ -353,8 +356,8 @@ r.get("/c/:chave/:codigo", async (req, res) => {
 
 r.get("/api/whatsapp", autenticar, exigirAtiva, exigirRecurso("whatsapp"), async (req, res) => {
   const contaId = contaIdDe(res);
-  const de = DATA.test(String(req.query.de)) ? String(req.query.de) : diaLocal(-6);
-  const ate = DATA.test(String(req.query.ate)) ? String(req.query.ate) : diaLocal(0);
+  const de = dataValida(req.query.de) ? String(req.query.de) : diaLocal(-6);
+  const ate = dataValida(req.query.ate) ? String(req.query.ate) : diaLocal(0);
   const inicio = new Date(`${de}T00:00:00-03:00`);
   const fim = new Date(new Date(`${ate}T00:00:00-03:00`).getTime() + 86_400_000);
   const conversas: any[] = await VisitaModel.find({ contaId, canal: "whatsapp", createdAt: { $gte: inicio, $lt: fim } }).sort({ createdAt: -1 }).limit(2000).lean();
@@ -391,7 +394,8 @@ r.get("/api/whatsapp", autenticar, exigirAtiva, exigirRecurso("whatsapp"), async
 r.post("/api/whatsapp/venda", autenticar, exigirAtiva, exigirEdicao, exigirRecurso("whatsapp"), json, async (req, res) => {
   const contaId = contaIdDe(res);
   const codigo = String(req.body?.codigo || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-  const valor = Number(String(req.body?.valor || "").replace(",", "."));
+  const bruto = String(req.body?.valor ?? "").trim();
+  const valor = Number(bruto.includes(",") ? bruto.replace(/\./g, "").replace(",", ".") : bruto);
   if (!Number.isFinite(valor) || valor <= 0 || valor > 1e6) return res.status(400).json({ error: "Valor inválido." });
   const visita: any = codigo ? await VisitaModel.findOne({ contaId, codigo }).lean() : null;
   if (codigo && !visita) return res.status(404).json({ error: `Código ${codigo} não encontrado.` });
@@ -417,7 +421,7 @@ r.post("/api/whatsapp/venda", autenticar, exigirAtiva, exigirEdicao, exigirRecur
 
 // ---------- Chave da API / MCP ----------
 
-r.post("/api/mcp/chave", autenticar, exigirEdicao, exigirRecurso("mcp"), async (_req, res) => {
+r.post("/api/mcp/chave", autenticar, exigirAtiva, exigirEdicao, exigirRecurso("mcp"), async (_req, res) => {
   if (!res.locals.conta) return res.status(400).json({ error: "O dono usa o JARVIS_API_TOKEN como chave." });
   const chave = "tc_" + crypto.randomBytes(24).toString("base64url");
   await ContaModel.updateOne({ _id: res.locals.conta._id }, { $set: { mcpHash: hashChave(chave), mcpFinal: chave.slice(-4) } });
@@ -431,7 +435,7 @@ r.delete("/api/mcp/chave", autenticar, exigirEdicao, async (_req, res) => {
 
 // ---------- Equipe ----------
 
-r.post("/api/equipe", autenticar, exigirEdicao, exigirRecurso("membros"), json, async (req, res) => {
+r.post("/api/equipe", autenticar, exigirAtiva, exigirEdicao, exigirRecurso("membros"), json, async (req, res) => {
   const principal = res.locals.principal;
   if (!principal) return res.status(400).json({ error: "Só para contas de cliente." });
   const email = String(req.body?.email || "").toLowerCase().trim();
@@ -465,7 +469,7 @@ r.delete("/api/equipe/:id", autenticar, exigirEdicao, async (req, res) => {
 
 // ---------- Projetos (plano Escala) ----------
 
-r.post("/api/projetos", autenticar, exigirEdicao, exigirRecurso("projetos"), json, async (req, res) => {
+r.post("/api/projetos", autenticar, exigirAtiva, exigirEdicao, exigirRecurso("projetos"), json, async (req, res) => {
   const principal = res.locals.principal;
   if (!principal) return res.status(400).json({ error: "Só para contas de cliente." });
   const total = await ContaModel.countDocuments({ donoId: String(principal._id) });
@@ -478,7 +482,8 @@ r.post("/api/projetos", autenticar, exigirEdicao, exigirRecurso("projetos"), jso
 
 // ---------- Relatório para cliente (link só leitura, plano Escala) ----------
 
-r.post("/api/relatorio/link", autenticar, exigirEdicao, exigirRecurso("relatorioCliente"), async (req, res) => {
+r.post("/api/relatorio/link", autenticar, exigirAtiva, exigirEdicao, exigirRecurso("relatorioCliente"), async (req, res) => {
+  if (!res.locals.conta) return res.status(400).json({ error: "O relatório para cliente é das contas de cliente." });
   const token = crypto.randomBytes(18).toString("base64url");
   await ContaModel.updateOne({ _id: res.locals.conta._id }, { $set: { relatorioHash: hashChave(token) } });
   res.json({ link: `${baseUrl(req)}/r/painel#relatorio=${token}` });
@@ -493,7 +498,7 @@ r.get("/api/publico/resumo", async (req, res) => {
   const token = String(req.query.t || "");
   const de = String(req.query.de || "");
   const ate = String(req.query.ate || "");
-  if (token.length < 20 || !DATA.test(de) || !DATA.test(ate) || de > ate) return res.status(400).json({ error: "Link inválido." });
+  if (token.length < 20 || !dataValida(de) || !dataValida(ate) || de > ate) return res.status(400).json({ error: "Link inválido." });
   const conta: any = await ContaModel.findOne({ relatorioHash: hashChave(token) }).lean();
   if (!conta || conta.status !== "ativa" || !RECURSOS[(conta.plano as Plano) || "essencial"]?.relatorioCliente) return res.status(404).json({ error: "Este relatório não está mais disponível." });
   const nivel = (["campanha", "conjunto", "anuncio"].includes(String(req.query.nivel)) ? req.query.nivel : "campanha") as Nivel;

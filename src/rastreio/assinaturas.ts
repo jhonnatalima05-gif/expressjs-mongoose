@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { caktoAutentico } from "../jarvis/webhook-vendas";
 import { enviarEmail } from "../jarvis/integrations/email";
-import { ContaModel, esquecerChave, gerarConvite, linkConvite, novaChave, Plano, StatusConta, urlPublica } from "./contas";
+import { ContaModel, esquecerChave, gerarConvite, linkConvite, novaChave, Plano, sincronizarProjetos, StatusConta, urlPublica } from "./contas";
 
 // Cobrança das assinaturas do Trackcash pela Cakto.
 // Cadastre na Cakto um webhook SÓ dos produtos do Trackcash apontando para POST /assinatura/cakto,
@@ -123,7 +123,7 @@ export async function aplicarEventoAssinatura(evento: string, d: any, base: stri
   await ContaModel.updateOne({ _id: conta._id }, { $set: set });
   esquecerChave(conta.chave);
   // Projetos (plano Escala) seguem a situação e o plano da assinatura principal.
-  await ContaModel.updateMany({ donoId: String(conta._id) }, { $set: { status, ...(set.plano ? { plano: set.plano } : {}) } }).catch(() => undefined);
+  await sincronizarProjetos({ _id: conta._id, plano: set.plano || conta.plano, status }).catch((err) => console.error("❌ Trackcash: projetos:", err.message));
   // purchase_approved e subscription_created chegam juntos: não troca um convite ainda válido.
   const conviteValido = conta.conviteExpira && conta.conviteExpira > new Date();
   if (status === "ativa" && !conviteValido && (estavaParada || !conta.senhaHash)) {

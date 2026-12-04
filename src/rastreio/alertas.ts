@@ -28,9 +28,9 @@ export function horaLocal(base = Date.now()) {
   return Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/Sao_Paulo", hour: "numeric", hourCycle: "h23" }).format(new Date(base)));
 }
 
-// Abre o alerta se ainda não houver um aberto com a mesma chave. Devolve o alerta novo (ou null).
+// Abre o alerta se ainda não houver um aberto (ou silenciado pelo cliente) com a mesma chave. Devolve o alerta novo (ou null).
 export async function abrirAlerta(contaId: string | null, a: NovoAlerta) {
-  const aberto = await AlertaModel.findOne({ contaId, chave: a.chave, resolvidoEm: null }).lean();
+  const aberto = await AlertaModel.findOne({ contaId, chave: a.chave, $or: [{ resolvidoEm: null }, { silenciado: true }] }).lean();
   if (aberto) return null;
   return AlertaModel.create({ contaId, ...a });
 }
@@ -180,6 +180,8 @@ export async function verificarConta(conta: Conta | null, agora = Date.now()) {
   }
   const chaves = ativos.map((a) => a.chave);
   await AlertaModel.updateMany({ contaId, tipo: { $in: AUTOMATICOS }, resolvidoEm: null, chave: { $nin: chaves } }, { $set: { resolvidoEm: new Date() } });
+  // Problema que o cliente tinha fechado sumiu: se voltar, avisa de novo.
+  await AlertaModel.updateMany({ contaId, tipo: { $in: AUTOMATICOS }, silenciado: true, chave: { $nin: chaves } }, { $unset: { silenciado: "" } });
   for (const a of novos as any[]) {
     await avisar(conta, { titulo: a.titulo, texto: a.detalhe, tag: a.chave, url: "/r/painel#alertas" });
   }

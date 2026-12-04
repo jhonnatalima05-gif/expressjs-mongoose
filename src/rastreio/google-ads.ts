@@ -139,7 +139,10 @@ export async function sincronizarGoogle(conta: Conta | null, de: string, ate: st
 export async function enviarConversaoGoogle(conta: Conta | null, c: { gclid: string; valor: number; quando: Date; pedidoId: string }) {
   const alvo = alvoGoogle(conta);
   if (!googleConfigurado(conta) || !alvo.conversao || !c.gclid) return null;
-  const acao = alvo.conversao.includes("/") ? alvo.conversao : `customers/${alvo.clientes[0]}/conversionActions/${alvo.conversao.replace(/\D/g, "")}`;
+  // Aceita o nome completo (customers/1/conversionActions/2), "conversionActions/2" ou só o id da ação.
+  const acao = /^customers\/\d+\/conversionActions\/\d+$/.test(alvo.conversao)
+    ? alvo.conversao
+    : `customers/${alvo.clientes[0]}/conversionActions/${(alvo.conversao.split("/").pop() || "").replace(/\D/g, "")}`;
   const cid = acao.split("/")[1];
   const quando = new Date(c.quando.getTime() - 3 * 3_600_000).toISOString().replace("T", " ").slice(0, 19) + "-03:00";
   return api(alvo.refresh, `customers/${cid}:uploadClickConversions`, {

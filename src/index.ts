@@ -15,10 +15,11 @@ import { registrarPedido } from "./rastreio/pedidos";
 import { iniciarSincronizacaoGastos } from "./rastreio/meta-gastos";
 import { migrarIndices } from "./rastreio/models";
 import { Conta, ContaModel, contaDaChave, recursosDe } from "./rastreio/contas";
-import { enviarPush } from "./rastreio/notificar";
+import { destinoPush, enviarPush } from "./rastreio/notificar";
 import { enviarCompraTikTok } from "./rastreio/tiktok-ads";
 import { enviarConversaoGoogle } from "./rastreio/google-ads";
 import { webhookAssinatura } from "./rastreio/assinaturas";
+import { erroFinal } from "./rastreio/auth";
 import { caktoAutentico, ehCakto, normalizarWebhook, resumoParaLog, VendaNormalizada } from "./jarvis/webhook-vendas";
 import { detectarPlataforma, NOMES, Plataforma, PLATAFORMAS, webhookAutentico } from "./jarvis/plataformas";
 
@@ -103,12 +104,12 @@ app.post("/assinatura/cakto", webhookAssinatura);
 
 // Notificação no celular a cada venda (e, se o cliente quiser, a cada Pix gerado).
 async function pushDaVenda(contaId: string | null, avisos: any, v: VendaNormalizada, rastreio: Awaited<ReturnType<typeof registrarPedido>>, aprovada: boolean) {
-  if (!rastreio || rastreio.jaAprovado) return;
+  if (!rastreio || rastreio.jaAprovado || avisos?.push === false) return;
   const valor = (v.valorReais || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   const metodo = /pix/i.test(v.metodo || "") ? "no Pix" : /boleto|billet/i.test(v.metodo || "") ? "no boleto" : /card|cart/i.test(v.metodo || "") ? "no cartão" : "";
   if (aprovada && avisos?.vendaPush !== false) {
     await enviarPush(contaId, { titulo: `Venda aprovada ${metodo}!`.replace("  ", " "), texto: `Sua comissão: ${valor}${rastreio.campanha ? ` · ${rastreio.campanha}` : ""}`, tag: `venda:${v.orderId}` });
-  } else if (!aprovada && avisos?.pixPush && rastreio.novoStatus === "pendente" && /pix/i.test(v.metodo || "")) {
+  } else if (!aprovada && avisos?.pixPush && rastreio.novoStatus === "pendente" && rastreio.statusAnterior !== "pendente" && /pix/i.test(v.metodo || "")) {
     await enviarPush(contaId, { titulo: "Pix gerado!", texto: `Valor: ${valor}${v.produto ? ` · ${v.produto}` : ""}`, tag: `pix:${v.orderId}` });
   }
 }
@@ -143,7 +144,7 @@ async function processarVendaCliente(v: VendaNormalizada, conta: Conta) {
     return null;
   });
   const aprovada = classificarTransacao(v.status.toLowerCase(), v.metodo) === "aprovada";
-  pushDaVenda(contaId, conta.avisos, v, rastreio, aprovada).catch(() => undefined);
+  pushDaVenda(destinoPush(conta), conta.avisos, v, rastreio, aprovada).catch(() => undefined);
   const recursos = recursosDe(conta);
   if (!aprovada || !recursos.capi || rastreio?.jaAprovado) {
     return { ok: true, registrado: Boolean(rastreio), evento: v.evento };
@@ -278,6 +279,9 @@ async function enviarCompraMeta(
   console.log("📤 RESPOSTA META:", JSON.stringify(metaJson));
   return { ok: metaResp.ok, json: metaJson };
 }
+
+// JSON inválido ou erro inesperado: resposta curta em JSON, sem o stack trace padrão do Express.
+app.use(erroFinal);
 
 app.listen(port, () => {
   console.log(`Example app listening at http://localhost:${port}`);

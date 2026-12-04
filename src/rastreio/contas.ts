@@ -269,6 +269,17 @@ export function esquecerChave(chave?: string) {
   if (chave) cache.delete(chave);
 }
 
+// Projetos (plano Escala) seguem o plano e a situação da conta principal. Fora do Escala eles param
+// (ficam como cancelados: não coletam nem entram no painel) e voltam sozinhos se a conta voltar ao Escala.
+export async function sincronizarProjetos(principal: Conta) {
+  const plano = (principal.plano as Plano) || "essencial";
+  const status = RECURSOS[plano]?.projetos ? principal.status : "cancelada";
+  const projetos: any[] = await ContaModel.find({ donoId: String(principal._id) }).select("chave").lean();
+  if (!projetos.length) return;
+  await ContaModel.updateMany({ donoId: String(principal._id) }, { $set: { plano, status } });
+  for (const p of projetos) esquecerChave(p.chave);
+}
+
 export function recursosDe(conta: Conta | null): Recursos {
   return conta ? RECURSOS[(conta.plano as Plano) || "essencial"] || RECURSOS.essencial : RECURSOS_DONO;
 }

@@ -3,7 +3,7 @@ import { ConfigModel, PushModel } from "./registros";
 import { enviarEmail } from "../jarvis/integrations/email";
 import { enviarTemplate, normalizarTelefone, whatsappConfigurado } from "../jarvis/integrations/whatsapp";
 import { notificarDono } from "../jarvis/integrations/telegram";
-import { ContaModel, type Conta } from "./contas";
+import { ContaModel, urlPublica, type Conta } from "./contas";
 
 // Avisos para o cliente (ou para o dono, quando conta = null):
 // - push no celular/computador (Web Push, painel instalado como app);
@@ -11,24 +11,35 @@ import { ContaModel, type Conta } from "./contas";
 // - WhatsApp (Cloud API com um template aprovado que tenha 1 parâmetro no corpo);
 // - Telegram, só para o dono (o JARVIS já usa).
 
-let vapid: { publicKey: string; privateKey: string } | null = null;
+type Vapid = { publicKey: string; privateKey: string };
+let vapid: Promise<Vapid> | null = null;
 
 // Chaves VAPID: das variáveis, ou geradas uma vez e guardadas no banco (os navegadores inscritos dependem delas).
-export async function chavesPush() {
-  if (vapid) return vapid;
-  if (process.env.TRACKCASH_VAPID_PUBLIC && process.env.TRACKCASH_VAPID_PRIVATE) {
-    vapid = { publicKey: process.env.TRACKCASH_VAPID_PUBLIC, privateKey: process.env.TRACKCASH_VAPID_PRIVATE };
-  } else {
-    const salvo: any = await ConfigModel.findOne({ chave: "vapid" }).lean();
-    if (salvo?.valor?.publicKey) vapid = salvo.valor;
-    else {
-      vapid = webpush.generateVAPIDKeys();
-      await ConfigModel.updateOne({ chave: "vapid" }, { $set: { valor: vapid } }, { upsert: true });
+// A promessa é guardada para duas chamadas simultâneas não gerarem chaves diferentes.
+export function chavesPush(): Promise<Vapid> {
+  vapid ??= (async () => {
+    let v: Vapid;
+    if (process.env.TRACKCASH_VAPID_PUBLIC && process.env.TRACKCASH_VAPID_PRIVATE) {
+      v = { publicKey: process.env.TRACKCASH_VAPID_PUBLIC, privateKey: process.env.TRACKCASH_VAPID_PRIVATE };
+    } else {
+      const salvo: any = await ConfigModel.findOne({ chave: "vapid" }).lean();
+      if (salvo?.valor?.publicKey) v = salvo.valor;
+      else {
+        v = webpush.generateVAPIDKeys();
+        await ConfigModel.updateOne({ chave: "vapid" }, { $set: { valor: v } }, { upsert: true });
+      }
     }
-  }
-  webpush.setVapidDetails(process.env.TRACKCASH_VAPID_CONTATO || "mailto:suporte@trackcash.app", vapid!.publicKey, vapid!.privateKey);
-  return vapid!;
+    webpush.setVapidDetails(process.env.TRACKCASH_VAPID_CONTATO || "mailto:suporte@trackcash.app", v.publicKey, v.privateKey);
+    return v;
+  })().catch((err) => {
+    vapid = null; // banco fora do ar: tenta de novo na próxima
+    throw err;
+  });
+  return vapid;
 }
+
+// As inscrições de push ficam na conta principal: avisos dos projetos e da equipe chegam nos mesmos aparelhos.
+export const destinoPush = (conta: Conta | null | undefined): string | null => (conta ? String(conta.donoId || conta._id) : null);
 
 export type Aviso = {
   titulo: string;
@@ -68,15 +79,17 @@ export async function enviarWhatsApp(telefone: string, texto: string) {
   return true;
 }
 
+// No e-mail o link precisa do endereço do servidor (no push o próprio app resolve o caminho).
+const linkAbsoluto = (url: string) => (url.startsWith("/") && urlPublica() ? urlPublica() + url : url);
+
 export async function avisar(conta: Conta | null, a: Aviso) {
   const usados: string[] = [];
   const quer = (c: string) => !a.canais || a.canais.includes(c as any);
   const av = conta?.avisos || {};
-  const contaId = conta ? String(conta._id) : null;
   const tarefas: Promise<unknown>[] = [];
 
   if (quer("push") && av.push !== false) {
-    tarefas.push(enviarPush(contaId, a).then((n) => n && usados.push("push")).catch(() => undefined));
+    tarefas.push(enviarPush(destinoPush(conta), a).then((n) => n && usados.push("push")).catch(() => undefined));
   }
   if (conta) {
     // Projeto (plano Escala) avisa o e-mail da conta principal.
@@ -85,7 +98,7 @@ export async function avisar(conta: Conta | null, a: Aviso) {
       (conta.donoId ? ((await ContaModel.findById(conta.donoId).select("email").lean().catch(() => null)) as any)?.email : undefined);
     if (quer("email") && av.email !== false && email) {
       tarefas.push(
-        enviarEmail(email, a.assuntoEmail || `Trackcash: ${a.titulo}`, `${a.texto}\n\n${a.url ? a.url : ""}`.trim())
+        enviarEmail(email, a.assuntoEmail || `Trackcash: ${a.titulo}`, `${a.texto}\n\n${a.url ? linkAbsoluto(a.url) : ""}`.trim())
           .then(() => usados.push("email"))
           .catch((err) => console.warn(`⚠️ Aviso por e-mail não enviado (${err.message}).`))
       );

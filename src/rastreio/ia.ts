@@ -2,7 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat, betaZodTool } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 import { config } from "../jarvis/config";
-import { resumo, custosDe, type Nivel } from "./metricas";
+import { resumo, custosDe, dataValida, type Nivel } from "./metricas";
 import { analisarFadiga } from "./fadiga";
 import { previsao } from "./previsao";
 import { AlertaModel, RegraModel, UsoIAModel } from "./registros";
@@ -133,6 +133,7 @@ export async function perguntar(conta: Conta | null, historico: MensagemChat[], 
         "Números de um período: resumo (faturamento, lucro, gasto, ROAS, CPA, vendas, pendentes, reembolsos), por forma de pagamento, por plataforma de anúncio, por produto e a tabela por campanha, conjunto ou anúncio (até 30 linhas, ordenadas por gasto).",
       inputSchema: z.object({ de: DATA, ate: DATA, nivel: z.enum(["campanha", "conjunto", "anuncio"]) }),
       run: async ({ de, ate, nivel }) => {
+        if (!dataValida(de) || !dataValida(ate)) return "Erro: data que não existe no calendário.";
         if (de > ate) return "Erro: 'de' depois de 'ate'.";
         const r = await resumo(de, ate, nivel as Nivel, contaId, custos);
         return json({ periodo: r.periodo, resumo: r.resumo, porMetodo: r.porMetodo, porPlataforma: r.porPlataforma, porProduto: r.porProduto.slice(0, 8), semOrigem: r.semOrigem, tabela: (r.tabela as any[]).slice(0, 30).map(enxuto) });
@@ -143,6 +144,7 @@ export async function perguntar(conta: Conta | null, historico: MensagemChat[], 
       description: "Série diária (faturamento, gasto, lucro, vendas) e vendas por hora do dia num período.",
       inputSchema: z.object({ de: DATA, ate: DATA }),
       run: async ({ de, ate }) => {
+        if (!dataValida(de) || !dataValida(ate) || de > ate) return "Erro: período inválido (use AAAA-MM-DD e de <= ate).";
         const r = await resumo(de, ate, "campanha", contaId, custos);
         return json({ diario: r.diario, porHora: r.porHora.filter((h: any) => h.vendas) });
       },
