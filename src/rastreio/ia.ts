@@ -110,12 +110,14 @@ export async function dadosDoDia(conta: Conta | null, dia: string) {
 
 // ---------- Assistente ("Pergunte ao Trackcash") ----------
 
-export async function usarCota(contaId: string | null, quanto = 1) {
+// Gasta a cota do dia. Devolve false se não houver saldo; senão, quantas mensagens ainda restam (número >= 0).
+export async function usarCota(contaId: string | null, quanto = 1): Promise<number | false> {
   const data = diaLocal(0);
   const uso: any = await UsoIAModel.findOne({ contaId, data }).lean();
-  if ((uso?.mensagens || 0) + quanto > LIMITE_MENSAGENS_DIA) return false;
+  const usadas = uso?.mensagens || 0;
+  if (usadas + quanto > LIMITE_MENSAGENS_DIA) return false;
   await UsoIAModel.updateOne({ contaId, data }, { $inc: { mensagens: quanto } }, { upsert: true });
-  return true;
+  return LIMITE_MENSAGENS_DIA - usadas - quanto;
 }
 
 export type MensagemChat = { papel: "usuario" | "assistente"; texto: string };

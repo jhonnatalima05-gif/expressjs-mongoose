@@ -225,15 +225,18 @@ routes.get("/api/conta", autenticar, async (_req, res) => {
   const projetos: any[] = await ContaModel.find({ donoId: String(principal._id) }).select("nomeProjeto chave").lean().catch(() => []);
   res.json({
     dono: false,
-    conta: contaPublica(res.locals.conta, res.locals.membro),
+    // A equipe pertence à assinatura principal, mesmo com um projeto aberto.
+    conta: { ...contaPublica(res.locals.conta, res.locals.membro), membros: contaPublica(principal, res.locals.membro).membros },
     principal: { id: String(principal._id), nome: principal.nome || principal.email },
     projetos: projetos.map((p) => ({ id: String(p._id), nome: p.nomeProjeto || "Projeto" })),
   });
 });
 
 const limpo = (v: any, max = 300) => (typeof v === "string" ? v.trim().slice(0, max) : undefined);
+// Aceita número ou texto no formato brasileiro ("1.234,56") ou com ponto decimal ("1234.56").
 const numeroOk = (v: any, min: number, max: number) => {
-  const n = Number(String(v ?? "").replace(",", "."));
+  const t = typeof v === "number" ? String(v) : String(v ?? "").trim();
+  const n = Number(t.includes(",") ? t.replace(/\./g, "").replace(",", ".") : t);
   return Number.isFinite(n) && n >= min && n <= max ? n : undefined;
 };
 const ids = (v: any, limpar: (x: string) => string) =>
@@ -365,7 +368,9 @@ routes.put("/api/conta", autenticar, express.json({ limit: "64kb" }), async (req
   const nova = Object.keys(upd).length ? await ContaModel.findByIdAndUpdate(conta._id, upd, { new: true }).lean() : await ContaModel.findById(conta._id).lean();
   esquecerChave(conta.chave);
   const visivel = conta.donoId ? { ...nova, plano: conta.plano, status: conta.status } : nova;
-  res.json({ ok: true, conta: contaPublica(visivel, membro), token: novoToken });
+  const publica = contaPublica(visivel, membro);
+  if (conta.donoId && res.locals.principal) publica.membros = contaPublica(res.locals.principal, membro).membros;
+  res.json({ ok: true, conta: publica, token: novoToken });
 });
 
 // ---------- Clientes (só o dono) ----------

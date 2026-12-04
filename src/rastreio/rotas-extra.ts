@@ -222,7 +222,7 @@ r.post("/api/diagnostico", autenticar, exigirAtiva, exigirEdicao, json, async (r
   const conta = res.locals.conta;
   const dia = dataValida(req.body?.dia) ? String(req.body.dia) : diaLocal(0);
   if (dia > diaLocal(0)) return res.status(400).json({ error: "Dia no futuro." });
-  if (recursosDe(conta).ia && iaDisponivel() && !(await usarCota(contaIdDe(res), 5))) return res.status(429).json({ error: "Limite diário da IA atingido. Amanhã libera de novo." });
+  if (recursosDe(conta).ia && iaDisponivel() && (await usarCota(contaIdDe(res), 5)) === false) return res.status(429).json({ error: "Limite diário da IA atingido. Amanhã libera de novo." });
   try {
     const feito = await gerarResumoDiario(conta, dia, { enviar: false });
     const rel = await RelatorioModel.findOne({ contaId: contaIdDe(res), data: dia }).lean();
@@ -238,10 +238,11 @@ r.post("/api/ia/chat", autenticar, exigirAtiva, exigirRecurso("ia"), json, async
   if (!iaDisponivel()) return res.status(503).json({ error: "A IA ainda não foi ligada no servidor." });
   const pergunta = String(req.body?.pergunta || "").trim();
   if (!pergunta) return res.status(400).json({ error: "Escreva uma pergunta." });
-  if (!(await usarCota(contaIdDe(res)))) return res.status(429).json({ error: `Você usou as ${LIMITE_MENSAGENS_DIA} perguntas de hoje. Amanhã libera de novo.` });
+  const restantes = await usarCota(contaIdDe(res));
+  if (restantes === false) return res.status(429).json({ error: `Você usou as ${LIMITE_MENSAGENS_DIA} perguntas de hoje. Amanhã libera de novo.`, restantes: 0 });
   const historico = Array.isArray(req.body?.historico) ? req.body.historico.slice(-12).map((m: any) => ({ papel: m?.papel === "assistente" ? "assistente" : "usuario", texto: String(m?.texto || "") })) : [];
   try {
-    res.json({ resposta: await perguntar(res.locals.conta, historico, pergunta) });
+    res.json({ resposta: await perguntar(res.locals.conta, historico, pergunta), restantes });
   } catch (err: any) {
     console.error("❌ Trackcash IA (chat):", err.message);
     res.status(502).json({ error: "A IA não respondeu agora. Tente de novo em instantes." });
@@ -256,7 +257,7 @@ r.get("/api/ia/criativos", autenticar, exigirAtiva, exigirRecurso("ia"), async (
 r.post("/api/ia/criativos", autenticar, exigirAtiva, exigirRecurso("ia"), async (_req, res) => {
   const contaId = contaIdDe(res);
   if (!iaDisponivel()) return res.status(503).json({ error: "A IA ainda não foi ligada no servidor." });
-  if (!(await usarCota(contaId, 5))) return res.status(429).json({ error: "Limite diário da IA atingido. Amanhã libera de novo." });
+  if ((await usarCota(contaId, 5)) === false) return res.status(429).json({ error: "Limite diário da IA atingido. Amanhã libera de novo." });
   try {
     const analise = await analisarCriativos(res.locals.conta);
     await UsoIAModel.updateOne({ contaId, data: diaLocal(0) }, { $set: { "cache.criativos": analise } }, { upsert: true });
