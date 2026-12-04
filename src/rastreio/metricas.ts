@@ -1,4 +1,4 @@
-import { GastoModel, PedidoModel } from "./models";
+import { GastoModel, PedidoModel, VisitaModel } from "./models";
 
 export type Nivel = "campanha" | "conjunto" | "anuncio";
 
@@ -52,12 +52,18 @@ export async function resumo(de: string, ate: string, nivel: Nivel = "campanha")
   const inicio = new Date(`${de}T00:00:00${OFFSET}`);
   const fim = new Date(new Date(`${ate}T00:00:00${OFFSET}`).getTime() + 86_400_000);
 
-  const [pedidosBrutos, gastos] = await Promise.all([
+  const [pedidosBrutos, gastos, visitas] = await Promise.all([
     PedidoModel.find({ $or: [{ criadoEm: { $gte: inicio, $lt: fim } }, { pagoEm: { $gte: inicio, $lt: fim } }] })
       .select("-__v")
       .lean(),
     GastoModel.find({ data: { $gte: de, $lte: ate } }).lean(),
+    // Visitas registradas pelo script (usadas no funil quando a Meta não informa).
+    VisitaModel.aggregate([
+      { $match: { createdAt: { $gte: inicio, $lt: fim } } },
+      { $group: { _id: null, visitas: { $sum: 1 }, checkouts: { $sum: { $cond: [{ $gt: ["$cliquesCheckout", 0] }, 1, 0] } } } },
+    ]).catch(() => []),
   ]);
+  const script = (visitas as any[])[0] || { visitas: 0, checkouts: 0 };
 
   // Venda aprovada conta no dia em que foi paga; o resto, no dia em que foi criada.
   const pedidos = pedidosBrutos
@@ -77,13 +83,14 @@ export async function resumo(de: string, ate: string, nivel: Nivel = "campanha")
   };
   for (let t = inicio.getTime(); t < fim.getTime(); t += 86_400_000) dia(diaLocal(new Date(t)));
 
-  let gasto = 0, impressoes = 0, cliques = 0, cliquesLink = 0, checkouts = 0;
+  let gasto = 0, impressoes = 0, cliques = 0, cliquesLink = 0, checkouts = 0, visualizacoes = 0;
   for (const g of gastos as any[]) {
     gasto += g.gasto || 0;
     impressoes += g.impressoes || 0;
     cliques += g.cliques || 0;
     cliquesLink += g.cliquesLink || 0;
     checkouts += g.checkouts || 0;
+    visualizacoes += g.visualizacoes || 0;
     dia(g.data).gasto += g.gasto || 0;
     const id = g[campoId];
     const nome = g[campoNome] || id;
@@ -265,6 +272,17 @@ export async function resumo(de: string, ate: string, nivel: Nivel = "campanha")
       cpc: div(gasto, cliquesLink || cliques),
       ctr: div(cliquesLink || cliques, impressoes),
       checkouts,
+    },
+    // Funil: cliques no anúncio → visualizações da página → inícios de checkout → pedidos gerados → aprovados.
+    // Quando a Meta não informa uma etapa, usa o que o script de rastreio registrou.
+    funil: {
+      cliques: cliquesLink || cliques,
+      visualizacoes: visualizacoes || script.visitas,
+      checkouts: checkouts || script.checkouts,
+      iniciadas: (pedidosBrutos as any[]).filter((p) => new Date(p.criadoEm) >= inicio && new Date(p.criadoEm) < fim).length,
+      aprovadas: r.vendas,
+      fonteVisualizacoes: visualizacoes ? "meta" : "script",
+      fonteCheckouts: checkouts ? "meta" : "script",
     },
     diario: [...diario.values()]
       .sort((a, b) => a.data.localeCompare(b.data))

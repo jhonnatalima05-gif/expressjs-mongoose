@@ -89,6 +89,7 @@ const GastoSchema = new Schema(
     cliques: Number,
     cliquesLink: Number,
     checkouts: Number, // initiate_checkout segundo a Meta
+    visualizacoes: Number, // landing_page_view segundo a Meta
   },
   { timestamps: true }
 );

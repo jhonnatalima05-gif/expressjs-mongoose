@@ -116,9 +116,9 @@
   .tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 
   /* ---------- Globo ---------- */
-  .globo-card { padding: 0; overflow: hidden; min-height: 560px; display: flex; flex-direction: column; }
+  .globo-card { padding: 0; overflow: hidden; min-height: 500px; display: flex; flex-direction: column; }
   .globo-card .cab { position: absolute; top: 18px; left: 18px; right: 18px; z-index: 2; }
-  .globo-wrap { position: relative; flex: 1; min-height: 560px; cursor: grab; touch-action: pan-y; }
+  .globo-wrap { position: relative; flex: 1; min-height: 500px; cursor: grab; touch-action: pan-y; }
   .globo-wrap:active { cursor: grabbing; }
   #globo { position: absolute; inset: 0; width: 100%; height: 100%; }
   .globo-info { position: absolute; left: 18px; bottom: 18px; z-index: 2; display: grid; gap: 10px; }
@@ -217,6 +217,25 @@
   .horas i { display: block; border-radius: 3px 3px 1px 1px; min-height: 3px; background: linear-gradient(180deg, var(--ciano), rgba(59,130,246,.35)); position: relative; }
   .horas-eixo { display: flex; justify-content: space-between; color: var(--apagado); font-size: 11px; margin-top: 6px; }
 
+  /* ---------- Funil ---------- */
+  .funil-rolagem { overflow-x: auto; margin: 0 -18px; padding: 0 18px; scrollbar-width: thin; }
+  .funil { position: relative; height: 270px; min-width: 680px; }
+  .funil svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .funil .fluxo { stroke-dasharray: 2 14; animation: fluir 1.6s linear infinite; }
+  @keyframes fluir { to { stroke-dashoffset: -32; } }
+  .funil .colunas { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .funil .col { position: relative; display: grid; grid-template-rows: 44px 1fr 52px; text-align: center; }
+  .funil .col + .col::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 1px;
+    background: linear-gradient(180deg, transparent, rgba(120,170,255,.28) 18%, rgba(120,170,255,.28) 82%, transparent); }
+  .funil .col h3 { margin: 0; padding-top: 4px; font: 600 12px/1.3 var(--num); letter-spacing: .06em; text-transform: uppercase; color: var(--suave); }
+  .funil .col h3 small { display: block; text-transform: none; letter-spacing: 0; font: 400 11px Inter, sans-serif; color: var(--apagado); }
+  .funil .pct { align-self: center; font: 700 22px/1 var(--num); color: #fff; text-shadow: 0 0 18px rgba(34,211,238,.55), 0 1px 2px rgba(0,0,0,.6); }
+  .funil .base { align-self: end; padding-bottom: 2px; }
+  .funil .base b { display: block; font: 600 16px/1.2 var(--num); font-variant-numeric: tabular-nums; }
+  .funil .base span { display: inline-block; margin-top: 4px; font-size: 11.5px; padding: 1px 8px; border-radius: 999px; background: rgba(120,170,255,.08); color: var(--suave); }
+  .funil .base span.bom { background: rgba(52,211,153,.12); color: var(--verde); }
+  .funil .base span.ruim { background: rgba(251,113,133,.12); color: var(--vermelho); }
+
   details.card summary { cursor: pointer; font: 600 14px var(--num); list-style: none; display: flex; align-items: center; gap: 10px; }
   details.card summary::before { content: "›"; color: var(--ciano); font-size: 20px; transition: transform .2s; }
   details[open].card summary::before { transform: rotate(90deg); }
@@ -269,6 +288,7 @@
     <symbol id="i-grade" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
     <symbol id="i-globo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></symbol>
     <symbol id="i-alvo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></symbol>
+    <symbol id="i-funil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></symbol>
     <symbol id="i-lista" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></symbol>
     <symbol id="i-codigo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></symbol>
     <symbol id="i-sair" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/></symbol>
@@ -300,6 +320,7 @@
     <a href="#visao" class="ativo" title="Visão geral"><svg><use href="#i-grade"/></svg></a>
     <a href="#mapa" title="Mapa de vendas"><svg><use href="#i-globo"/></svg></a>
     <a href="#campanhas" title="Campanhas"><svg><use href="#i-alvo"/></svg></a>
+    <a href="#funil" title="Funil de conversão"><svg><use href="#i-funil"/></svg></a>
     <a href="#pedidos" title="Pedidos"><svg><use href="#i-lista"/></svg></a>
     <a href="#instalacao" title="Instalação"><svg><use href="#i-codigo"/></svg></a>
     <a href="#" id="sair" title="Sair" style="margin-top:auto"><svg><use href="#i-sair"/></svg></a>
@@ -403,6 +424,11 @@
       <div class="card"><div class="cab"><h2><b>Produtos</b></h2></div><div class="ranking" id="produtos"></div></div>
     </section>
 
+    <section class="card" id="funil">
+      <div class="cab"><h2>Funil de <b>conversão</b></h2><small id="funilFonte">Meta Ads + rastreio</small></div>
+      <div class="funil-rolagem"><div class="funil" id="funilBox"></div></div>
+    </section>
+
     <section class="card" id="pedidos">
       <div class="cab"><h2>Últimos <b>pedidos</b></h2></div>
       <div class="rolagem"><table id="ultimas"></table></div>
@@ -483,7 +509,7 @@
     var cv = $("globo"), ctx = cv.getContext("2d"), wrap = $("globoWrap"), dica = $("dicaGlobo");
     var terra = [], marcadores = [], pings = [];
     var dpr = 1, W = 0, H = 0, raio = 0, cx = 0, cy = 0;
-    var rot = { lon: -52, lat: -14 }, alvo = { lon: -52, lat: -14, zoom: 1.15 }, zoom = 1.15;
+    var rot = { lon: -52, lat: -14 }, alvo = { lon: -52, lat: -14, zoom: .96 }, zoom = .96;
     var base = { lon: -52, lat: -14 }, pausado = false, arrastando = null, ultimoToque = 0, modo = "br";
     var RAD = Math.PI / 180, reduzido = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -659,8 +685,8 @@
       ping: function (lat, lon) { pings.push({ lat: lat, lon: lon, t0: performance.now() }); },
       focar: function (m) {
         modo = m; ultimoToque = 0;
-        if (m === "br") { base = { lon: -52, lat: -14 }; alvo.zoom = 1.15; }
-        else { alvo.lat = 12; alvo.zoom = .82; }
+        if (m === "br") { base = { lon: -52, lat: -14 }; alvo.zoom = .96; }
+        else { alvo.lat = 12; alvo.zoom = .78; }
       },
       pausar: function () { pausado = !pausado; return pausado; }
     };
@@ -769,6 +795,7 @@
     $("horas").innerHTML = d.porHora.map(function (h) { return '<i style="height:' + Math.max(3, h.faturamento / maxH * 100) + '%;opacity:' + (.35 + .65 * h.faturamento / maxH).toFixed(2) + '" title="' + h.hora + "h · " + N(h.vendas) + " vendas · " + R(h.faturamento) + '"></i>'; }).join("");
     $("picoHora").textContent = pico && pico.faturamento ? "pico às " + pico.hora + "h" : "";
 
+    if (d.funil) funil(d.funil);
     barras("fontes", d.porFonte.map(function (f) { return { nome: f.fonte, sub: N(f.vendas) + " vendas", valor: f.faturamento }; }));
     barras("produtos", d.porProduto.map(function (f) { return { nome: f.produto, sub: N(f.vendas) + " vendas", valor: f.faturamento }; }));
 
@@ -776,6 +803,66 @@
       return "<tr><td>" + new Date(u.quando).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) + '</td><td><span class="status ' + u.status + '">' + u.status + '</span></td><td><span class="num">' + R(u.valor) + "</span></td><td>" + esc(metodoNome(u.metodo)) +
         "</td><td>" + esc(u.produto || "—") + (u.tipoOferta && u.tipoOferta !== "main" ? ' <small style="color:var(--apagado)">' + esc(u.tipoOferta) + "</small>" : "") + "</td><td>" + esc(u.uf || (u.pais ? nomePais(u.pais) : "—")) + "</td><td>" + esc(u.campanha || "—") + "</td><td>" + esc(u.anuncio || "—") + "</td></tr>";
     }).join("") + "</tbody>" : '<tr><td class="vazio">Nenhum pedido no período.</td></tr>';
+  }
+
+  // Funil: faixa com largura proporcional ao volume de cada etapa (igual ao % do topo)
+  function funil(f) {
+    var etapas = [
+      ["Cliques", "no anúncio", f.cliques],
+      ["Visualizações", "da página de vendas", f.visualizacoes],
+      ["Inícios de checkout", "IC", f.checkouts],
+      ["Vendas iniciadas", "pedidos gerados", f.iniciadas],
+      ["Vendas aprovadas", "pagas", f.aprovadas]
+    ];
+    var topo = f.cliques || Math.max.apply(null, etapas.map(function (e) { return e[2] || 0; })) || 1;
+    var W = 1000, H = 270, cy = 44 + (H - 44 - 52) / 2, maxH = H - 44 - 52 - 8, col = W / 5, plato = col * .28;
+    var alt = etapas.map(function (e) { return Math.max(3, Math.min(maxH, maxH * (e[2] || 0) / topo)); });
+    function borda(sinal) {
+      var pts = [];
+      alt.forEach(function (h, i) {
+        var c = col * i + col / 2, y = cy + sinal * h / 2;
+        var x0 = i === 0 ? 0 : c - plato, x1 = i === alt.length - 1 ? W : c + plato;
+        if (i === 0) pts.push("M" + x0 + " " + y);
+        else { var xa = col * (i - 1) + col / 2 + plato, meio = (xa + x0) / 2, ya = cy + sinal * alt[i - 1] / 2; pts.push("C" + meio + " " + ya + " " + meio + " " + y + " " + x0 + " " + y); }
+        pts.push("L" + x1 + " " + y);
+      });
+      return pts.join("");
+    }
+    var cima = borda(-1), baixo = borda(1);
+    // contorno de baixo percorrido ao contrário para fechar a forma
+    var inverso = (function () {
+      var pts = [], n = alt.length;
+      for (var i = n - 1; i >= 0; i--) {
+        var h = alt[i], c = col * i + col / 2, y = cy + h / 2;
+        var x0 = i === 0 ? 0 : c - plato, x1 = i === n - 1 ? W : c + plato;
+        if (i === n - 1) pts.push("L" + x1 + " " + y);
+        pts.push("L" + x0 + " " + y);
+        if (i > 0) { var xa = col * (i - 1) + col / 2 + plato, meio = (xa + x0) / 2, ya = cy + alt[i - 1] / 2; pts.push("C" + meio + " " + y + " " + meio + " " + ya + " " + xa + " " + ya); }
+      }
+      return pts.join("");
+    })();
+    var forma = cima + inverso + "Z";
+    var svg = '<svg viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" aria-hidden="true"><defs>' +
+      '<linearGradient id="fg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#22d3ee"/><stop offset=".3" stop-color="#3b82f6"/><stop offset=".65" stop-color="#8b5cf6"/><stop offset="1" stop-color="#f472b6"/></linearGradient>' +
+      '<linearGradient id="fv" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>' +
+      '<filter id="fb" x="-5%" y="-40%" width="110%" height="180%"><feGaussianBlur stdDeviation="9"/></filter></defs>' +
+      '<path d="' + forma + '" fill="url(#fg)" opacity=".55" filter="url(#fb)"/>' +
+      '<path d="' + forma + '" fill="url(#fg)" opacity=".92"/>' +
+      '<path d="' + forma + '" fill="url(#fv)"/>' +
+      '<path d="' + cima + '" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.2" vector-effect="non-scaling-stroke"/>' +
+      '<line class="fluxo" x1="0" x2="' + W + '" y1="' + cy + '" y2="' + cy + '" stroke="rgba(255,255,255,.75)" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
+    var cols = etapas.map(function (e, i) {
+      var v = e[2] || 0, pct = v / topo;
+      var ant = i ? etapas[i - 1][2] || 0 : 0, taxa = i && ant ? v / ant : null;
+      var classe = taxa == null ? "" : taxa >= .5 ? "bom" : taxa < .05 ? "ruim" : "";
+      return '<div class="col"><h3>' + e[0] + "<small>" + e[1] + '</small></h3><div class="pct">' + (v || i === 0 ? P(pct) : "—") +
+        '</div><div class="base"><b>' + N(v) + "</b>" + (taxa == null ? "<span>topo do funil</span>" : '<span class="' + classe + '" title="Conversão da etapa anterior">' + P(taxa) + " da etapa anterior</span>") + "</div></div>";
+    }).join("");
+    $("funilBox").innerHTML = svg + '<div class="colunas">' + cols + "</div>";
+    var notas = [];
+    if (f.fonteVisualizacoes === "script") notas.push("visualizações");
+    if (f.fonteCheckouts === "script") notas.push("checkouts");
+    $("funilFonte").textContent = notas.length ? notas.join(" e ") + " medidos pelo script de rastreio" : "Meta Ads + gateway";
   }
 
   function metodoNome(m) { return { pix: "Pix", credit_card: "Cartão", boleto: "Boleto", debit_card: "Débito", picpay: "PicPay", pix_auto: "Pix automático", threeDs: "Cartão 3DS" }[m] || m || "—"; }
@@ -890,7 +977,7 @@
   var links = document.querySelectorAll("nav.trilho a[href^='#']:not(#sair)");
   if (window.IntersectionObserver) {
     var obs = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) links.forEach(function (a) { a.classList.toggle("ativo", a.getAttribute("href") === "#" + e.target.id); }); }); }, { rootMargin: "-40% 0px -55% 0px" });
-    ["visao", "mapa", "campanhas", "pedidos", "instalacao"].forEach(function (id) { obs.observe($(id)); });
+    ["visao", "mapa", "campanhas", "funil", "pedidos", "instalacao"].forEach(function (id) { obs.observe($(id)); });
   }
 
   $("snipScript").textContent = '<script src="' + location.origin + '/r/t.js" async><\/script>';

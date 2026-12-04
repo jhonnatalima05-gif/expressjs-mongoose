@@ -43,6 +43,7 @@ export async function sincronizarGastos(de: string, ate: string): Promise<number
             impressoes: Number(r.impressions || 0),
             cliques: Number(r.clicks || 0),
             cliquesLink: Number(r.inline_link_clicks || 0),
+            visualizacoes: acao(r.actions, ["landing_page_view", "omni_landing_page_view"]),
             checkouts: acao(r.actions, ["initiate_checkout", "omni_initiated_checkout", "offsite_conversion.fb_pixel_initiate_checkout"]),
           },
         },
