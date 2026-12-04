@@ -656,7 +656,7 @@
   ::selection { background: rgba(47,107,255,.35); }
 
   /* Topo: marca e atalhos na 1ª linha, período na 2ª */
-  header.topo { gap: 0 16px; }
+  header.topo { gap: 0 16px; justify-content: flex-start; }
   header.topo .titulo { flex: 1 1 auto; min-width: 0; }
   header.topo .controles { display: contents; }
   header.topo .grupo-topo { order: 1; margin-left: auto; gap: 6px; }
@@ -672,14 +672,19 @@
   .cab { align-items: flex-start; }
   .cab > small { padding-top: 2px; }
   .cab .acoes-cab, .cab .segmentado, .cab .ferramentas, .cab .filtro-funil, .cab .legenda { align-self: center; }
-  .cab-tit { min-width: 0; }
+  .cab-tit { min-width: 0; flex: 1 1 260px; }
+  .gaveta-cab .cab-tit { flex: 1 1 auto; }
+  .gaveta-cab .acoes-cab { flex-wrap: nowrap; flex: none; }
+  .link-btn.perigo:disabled { color: var(--apagado); }
+  .selo-publico { white-space: nowrap; }
   .cab-tit h2 { margin: 0; }
   .cab-tit p { margin: 3px 0 0; color: var(--suave); font-size: 12.5px; line-height: 1.45; }
   .sub-sep { margin-top: 24px !important; padding-top: 20px; border-top: 1px solid var(--borda); }
   .sub-h { font-size: 13px; }
 
   /* Formulários: altura única, rótulos alinhados e seta própria nos selects */
-  .form-grid input, .form-grid select, .form-linha input, .form-linha select, .linha-produto input { height: 40px; }
+  /* Altura fixa: sem padding vertical para o texto (16px no celular) não ser cortado embaixo. */
+  .form-grid input, .form-grid select, .form-linha input, .form-linha select, .linha-produto input { height: 40px; padding-top: 0; padding-bottom: 0; line-height: normal; }
   .form-grid label { align-content: end; }
   .form-grid label:has(#gIds) { align-content: start; }
   .form-grid label > span { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; }
@@ -714,6 +719,7 @@
   .sugestao { padding: 14px 0; }
   .sugestao > div:last-child { display: flex; justify-content: flex-end; }
   .acao-tag { vertical-align: 1px; }
+  .sugestao small { text-align: right; }
   .diag-resumo { color: var(--texto); }
   #previsao { container-type: inline-size; }
   @container (max-width: 470px) {
@@ -776,8 +782,9 @@
     .cab-tit p { font-size: 12px; }
     .cab > small { display: none; }
     .sugestao > div:last-child { justify-content: flex-start; }
-    .abas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .abas button { padding: 8px 4px; font-size: 12.5px; }
+    .abas { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
+    .abas::-webkit-scrollbar { display: none; }
+    .abas button { flex: none; white-space: nowrap; padding: 8px 12px; min-height: 36px; scroll-snap-align: start; }
     .form-chat textarea { font-size: 16px; }
     .form-grid input, .form-grid select, .form-linha input, .form-linha select, .linha-produto input, .campo-copiar input { font-size: 16px; }
     .link-btn { padding: 6px 0; }
@@ -1029,7 +1036,7 @@
         <div id="fadigaCorpo"><p class="carregando">Carregando…</p></div>
       </div>
       <div data-recurso="ia" data-plano="pro" data-msg="A análise de criativos com IA faz parte do plano Pro.">
-        <div class="cab cab-sub sub-sep"><h3>Análise dos criativos com IA</h3><button class="btn btn-sec btn-mini" id="criGerar">Gerar nova análise</button></div>
+        <div class="cab cab-sub sub-sep"><h3>Análise dos criativos com IA</h3><button class="btn btn-sec btn-mini" id="criGerar" data-edicao>Gerar nova análise</button></div>
         <div id="criCorpo"><p class="carregando">Carregando…</p></div>
       </div>
     </section>
@@ -1354,10 +1361,20 @@
     if (json) h["Content-Type"] = "application/json";
     return h;
   }
+  // Sobe a cada troca de projeto ou saída: respostas de pedidos antigos são descartadas (rejeitam com null).
+  var geracao = 0;
   // Chamada à API: devolve { status, dados }.
   function api(metodo, url, corpo) {
+    var g = geracao;
     return fetch(url, { method: metodo, headers: cabecalhos(corpo !== undefined), body: corpo !== undefined ? JSON.stringify(corpo) : undefined })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { status: r.status, dados: d }; }); });
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (g !== geracao) throw null; return { status: r.status, dados: d }; }); });
+  }
+  // Zera o que pertence à conta/projeto aberto.
+  function resetarEstadoConta() {
+    geracao++;
+    estado.dados = null; estado.vistos = null; estado.filtro = null;
+    chat = []; alertas = []; regras = []; regraEditando = null; produtosConhecidos = [];
+    diag = { sugestoes: [], aplicadas: {} }; ultimaPrevisao = 0; wppChave = "";
   }
   var estado = { nivel: "campanha", ordem: "gasto", desc: true, dados: null, vistos: null, periodo: "hoje", filtro: null };
 
@@ -1612,6 +1629,15 @@
   function marcar(grupo, attr, val) { document.querySelectorAll("#" + grupo + " button").forEach(function (b) { b.classList.toggle("ativo", b.dataset[attr] === val); }); }
 
   function carregar() {
+    // Relatório público: no máximo 90 dias (o servidor recusa períodos maiores).
+    if (publicoToken && $("de").value && $("ate").value) {
+      if ($("de").value > $("ate").value) $("de").value = $("ate").value;
+      var dias = Math.round((new Date($("ate").value + "T12:00:00") - new Date($("de").value + "T12:00:00")) / 864e5) + 1;
+      if (dias > 90) {
+        $("de").value = new Intl.DateTimeFormat("en-CA", { timeZone: "UTC" }).format(new Date(new Date($("ate").value + "T12:00:00Z").getTime() - 89 * 864e5));
+        avisoRapido("O relatório mostra no máximo 90 dias. A data inicial foi ajustada.", "erro");
+      }
+    }
     var btn = $("atualizar"); btn.classList.add("girando");
     var url = publicoToken
       ? "/r/api/publico/resumo?t=" + encodeURIComponent(publicoToken) + "&de=" + $("de").value + "&ate=" + $("ate").value + "&nivel=" + estado.nivel
@@ -1927,7 +1953,7 @@
   function sair(msg) {
     if (!token && !sessao && $("app").classList.contains("oculto")) return mostrarLogin(msg);
     lsSet(TOKEN_KEY, null); lsSet(SESSAO_KEY, null); lsSet(PROJETO_KEY, null); token = ""; sessao = ""; eu = null; projetoAtual = "";
-    fecharGaveta(); fecharModal(false); chat = []; alertas = [];
+    fecharGaveta(); fecharModal(false); resetarEstadoConta();
     $("fabIA").classList.add("oculto"); $("btnAlertas").classList.add("oculto"); $("contAlertas").classList.add("oculto"); $("seletorProjeto").classList.add("oculto"); $("seloPlano").innerHTML = "";
     mostrarLogin(msg);
   }
@@ -2044,18 +2070,20 @@
     if ($("cMetaToken").value.trim()) corpo.meta.accessToken = $("cMetaToken").value.trim();
     if ($("cCapi").value.trim()) corpo.meta.capiToken = $("cCapi").value.trim();
     var btn = this; btn.disabled = true;
-    api("PUT", "/r/api/conta", corpo).then(function (r) {
+    apiSeguro("PUT", "/r/api/conta", corpo).then(function (r) {
       btn.disabled = false;
       if (r.dados.error) return mensagem("cMsg", false, r.dados.error);
       eu.conta = r.dados.conta; aplicarPlano(); mensagem("cMsg", true, "Salvo.");
       // Puxa o gasto de ontem e hoje na hora, sem esperar o ciclo de 15 minutos.
-      if (r.dados.conta.meta.accessToken && r.dados.conta.meta.adAccountIds.length) api("POST", "/r/api/sincronizar", { de: hoje(-1), ate: hoje(0) }).then(function (s) {
-        if (s.dados.error) mensagem("cMsg", false, s.dados.error); else { carregar(); api("GET", "/r/api/conta").then(function (x) { if (x.dados.conta) { eu = x.dados; preencherConta(eu.conta); } }); }
+      if (r.dados.conta.meta.accessToken && r.dados.conta.meta.adAccountIds.length) apiSeguro("POST", "/r/api/sincronizar", { de: hoje(-1), ate: hoje(0) }).then(function (s) {
+        if (s.dados.error) mensagem("cMsg", false, s.dados.error); else { carregar(); apiSeguro("GET", "/r/api/conta").then(function (x) { if (x.dados.conta) { eu = x.dados; preencherConta(eu.conta); } }); }
       });
-    }).catch(function () { btn.disabled = false; mensagem("cMsg", false, "Sem conexão com o servidor."); });
+    });
   };
   $("cTrocarSenha").onclick = function () {
-    api("PUT", "/r/api/conta", { senhaAtual: $("cSenhaAtual").value, senhaNova: $("cSenhaNova").value }).then(function (r) {
+    var b = this; if (b.disabled) return; b.disabled = true;
+    apiSeguro("PUT", "/r/api/conta", { senhaAtual: $("cSenhaAtual").value, senhaNova: $("cSenhaNova").value }).then(function (r) {
+      b.disabled = false;
       if (r.dados.error) return mensagem("cMsgSenha", false, r.dados.error);
       if (r.dados.token) { sessao = r.dados.token; lsSet(SESSAO_KEY, sessao); }
       $("cSenhaAtual").value = $("cSenhaNova").value = ""; mensagem("cMsgSenha", true, "Senha trocada.");
@@ -2067,7 +2095,7 @@
     subscription_late: "pagamento atrasado", subscription_renewal_refused: "renovação recusada", subscription_late_recovered: "pagamento recuperado",
     subscription_paused: "pausada", subscription_resumed: "retomada", subscription_canceled: "cancelada", refund: "reembolso", chargeback: "chargeback" };
   function carregarClientes() {
-    api("GET", "/r/api/admin/contas").then(function (r) {
+    apiSeguro("GET", "/r/api/admin/contas").then(function (r) {
       var l = r.dados.contas || [];
       var ativas = l.filter(function (c) { return c.status === "ativa"; });
       var mrr = ativas.reduce(function (a, c) { return a + (PRECO_PLANO[c.plano] || PRECO_PLANO.essencial); }, 0);
@@ -2090,16 +2118,16 @@
   $("tabClientes").addEventListener("change", function (e) {
     var s = e.target.closest("select"); if (!s) return;
     var corpo = {}; corpo[s.dataset.campo] = s.value;
-    api("PUT", "/r/api/admin/contas/" + s.dataset.id, corpo).then(carregarClientes);
+    apiSeguro("PUT", "/r/api/admin/contas/" + s.dataset.id, corpo).then(carregarClientes);
   });
   $("tabClientes").addEventListener("click", function (e) {
     var a = e.target.closest("[data-convite]"); if (!a) return;
     var email = a.closest("tr").dataset.email;
-    api("POST", "/r/api/admin/contas/" + a.dataset.convite + "/convite").then(function (r) { if (r.dados.link) mostrarLink(r.dados.link, email); });
+    apiSeguro("POST", "/r/api/admin/contas/" + a.dataset.convite + "/convite").then(function (r) { if (r.dados.link) mostrarLink(r.dados.link, email); });
   });
   $("criarConta").onclick = function () {
     var email = $("novoEmail").value.trim();
-    api("POST", "/r/api/admin/contas", { email: email, nome: $("novoNome").value.trim(), plano: $("novoPlano").value }).then(function (r) {
+    apiSeguro("POST", "/r/api/admin/contas", { email: email, nome: $("novoNome").value.trim(), plano: $("novoPlano").value }).then(function (r) {
       if (r.dados.error) { $("linkGerado").innerHTML = '<span class="msg-erro">' + esc(r.dados.error) + "</span>"; return; }
       $("novoEmail").value = $("novoNome").value = ""; mostrarLink(r.dados.link, email); carregarClientes();
     });
@@ -2130,9 +2158,9 @@
   function recursosAtuais() { return (eu && eu.conta && eu.conta.recursos) || (eu && eu.recursos) || {}; }
   function podeEditar() { var m = eu && eu.conta && eu.conta.membro; return !m || m.papel === "admin"; }
   var SO_LEITURA = ' disabled title="Seu acesso é só de leitura"';
-  // Igual a api(), mas sem rejeitar: falha de rede vira { status: 0, dados: { error } }.
+  // Igual a api(), mas sem rejeitar: falha de rede vira { status: 0, dados: { error } }; resposta descartada (troca de projeto/saída) nunca resolve.
   function apiSeguro(metodo, url, corpo) {
-    return api(metodo, url, corpo).catch(function () { return { status: 0, dados: { error: "Sem conexão com o servidor." } }; });
+    return api(metodo, url, corpo).catch(function (e) { if (e === null) return new Promise(function () {}); return { status: 0, dados: { error: "Sem conexão com o servidor." } }; });
   }
   function caixaUpgrade(msg, plano) {
     var p = plano === "escala" ? "escala" : "pro";
@@ -2152,7 +2180,12 @@
   function dataBR(dia) { return dia ? dia.slice(8, 10) + "/" + dia.slice(5, 7) + "/" + dia.slice(0, 4) : ""; }
   function dataHora(d) { return new Date(d).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" }); }
   // "1.234,56" → "1234.56"; "197.5" fica igual; vazio → "".
-  function numBR(s) { s = String(s == null ? "" : s).replace(/[R$\s%x]/gi, ""); if (!s) return ""; return s.indexOf(",") >= 0 ? s.replace(/\./g, "").replace(",", ".") : s; }
+  // "1.234" (ponto seguido de grupos de 3 dígitos) é milhar → "1234".
+  function numBR(s) {
+    s = String(s == null ? "" : s).replace(/[R$\s%x]/gi, ""); if (!s) return "";
+    if (s.indexOf(",") >= 0) return s.replace(/\./g, "").replace(",", ".");
+    return /^-?\d{1,3}(\.\d{3})+$/.test(s) ? s.replace(/\./g, "") : s;
+  }
   function numTxt(v) { return v ? String(v).replace(".", ",") : ""; }
 
   // Aviso rápido no rodapé
@@ -2260,8 +2293,7 @@
   function trocarProjeto(id) {
     projetoAtual = eu && eu.principal && id === eu.principal.id ? "" : id;
     lsSet(PROJETO_KEY, projetoAtual || null);
-    estado.vistos = null; estado.filtro = null; estado.dados = null;
-    chat = []; diag.aplicadas = {}; ultimaPrevisao = 0; wppChave = "";
+    resetarEstadoConta();
     fecharGaveta(); entrarNoApp();
     avisoRapido("Projeto trocado.", "ok");
   }
@@ -2351,7 +2383,9 @@
   }
   function renderSugestao(s, i) {
     var rc = recursosAtuais(), acao = NOME_ACAO[s.acao] ? s.acao : "observar", dir;
+    var plat = s.plataforma && s.plataforma !== "meta" ? s.plataforma : "";
     if (APLICAVEIS.indexOf(acao) < 0) dir = "<small>" + (acao === "trocar_criativo" ? "Suba um criativo novo" : "Só acompanhar") + "</small>";
+    else if (plat) dir = '<small class="faca-fora">Faça no gerenciador do ' + (plat === "google" ? "Google Ads" : plat === "tiktok" ? "TikTok Ads" : esc(plat)) + "</small>";
     else if (diag.aplicadas[acao + ":" + s.alvoId]) dir = '<span class="badge ok">Aplicado</span>';
     else if (acao.indexOf("orcamento") >= 0 && !rc.copiloto) dir = '<span class="tag-plano t-escala" title="Mudar orçamento pelo Trackcash faz parte do plano Escala">Escala</span>';
     else if (!rc.regras) dir = '<span class="tag-plano" title="Agir nos anúncios pelo Trackcash faz parte do plano Pro">Pro</span>';
@@ -2487,7 +2521,7 @@
     b.disabled = true; b.textContent = "Analisando…";
     $("criCorpo").innerHTML = '<p class="carregando">A IA está lendo os criativos e cruzando com as vendas. Isso pode levar até um minuto…</p>';
     apiSeguro("POST", "/r/api/ia/criativos").then(function (r) {
-      b.disabled = false; b.textContent = "Gerar nova análise";
+      b.disabled = !podeEditar(); b.textContent = "Gerar nova análise";
       if (r.status === 200 && r.dados.analise) return renderAnaliseCriativos(r.dados.analise);
       $("criCorpo").innerHTML = antes;
       if (r.status === 403 && r.dados.upgrade) { $("criCorpo").innerHTML = caixaUpgrade(r.dados.error, r.dados.upgrade); return; }
@@ -2831,7 +2865,7 @@
     var pode = podeEditar() && !c.projeto, euId = c.membro && c.membro.id;
     $("tabEquipe").innerHTML = ms.length ? "<thead><tr><th>Pessoa</th><th>Acesso</th><th>Situação</th><th></th></tr></thead><tbody>" + ms.map(function (m) {
       return '<tr><td class="nome"><b>' + esc(m.nome || m.email) + "</b><small>" + esc(m.nome ? m.email : "") + "</small></td><td>" + (m.papel === "admin" ? "Administrador" : "Só leitura") + "</td><td>" +
-        (m.ativo ? '<span class="badge ok">Ativo</span>' : '<span class="badge cansando">Convite pendente</span>') + '</td><td><button class="link-btn perigo" data-remover-membro="' + esc(m.id) + '"' + (pode && m.id !== euId ? "" : " disabled") + ">Remover</button></td></tr>";
+        (m.ativo ? '<span class="badge ok">Ativo</span>' : '<span class="badge cansando">Convite pendente</span>') + '</td><td>' + (c.projeto ? "" : '<button class="link-btn perigo" data-remover-membro="' + esc(m.id) + '"' + (pode && m.id !== euId ? "" : " disabled") + ">Remover</button>") + "</td></tr>";
     }).join("") + "</tbody>" : '<tr><td class="vazio texto">Ninguém além de você ainda.</td></tr>';
   }
   $("formEquipe").addEventListener("submit", function (e) {
@@ -3064,7 +3098,7 @@
       if (eu.conta && eu.conta.status !== "ativa") bloquear(eu.conta.status);
       else { periodo(estado.periodo || "hoje"); carregarExtras(); }
       tratarHashInicial();
-    }).catch(function () { $("subtitulo").textContent = "Sem conexão com o servidor."; });
+    }).catch(function (e) { if (e !== null) $("subtitulo").textContent = "Sem conexão com o servidor."; });
   }
   var globoIniciado = false;
   function iniciarGlobo() {
