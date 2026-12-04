@@ -50,7 +50,8 @@
   .entrar { color: var(--suave); font-size: 15px; padding: 10px 8px; } .entrar:hover { color: #fff; }
 
   /* Herói */
-  .heroi { padding: 90px 0 90px; text-align: center; overflow: hidden; }
+  .heroi { padding: 90px 0 90px; text-align: center; overflow: hidden; overflow-x: clip; overflow-y: visible; }
+  .heroi + .faixa { position: relative; }
   .heroi::before { content: ""; position: absolute; inset: -200px 0 auto; height: 900px; pointer-events: none;
     background: radial-gradient(700px 420px at 50% 20%, rgba(47,107,255,.35), transparent 70%), radial-gradient(500px 300px at 85% 40%, rgba(34,211,238,.12), transparent 70%); }
   .grade-fundo { position: absolute; inset: 0; pointer-events: none; opacity: .5;
