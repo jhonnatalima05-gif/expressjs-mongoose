@@ -62,14 +62,15 @@ continua entrando com o `JARVIS_API_TOKEN` e vê os dados dele, separados dos cl
 
 | Plano | Preço | O que libera |
 |---|---|---|
-| Essencial | R$ 57,90/mês | 1 conta de anúncios, todas as plataformas, painel (lucro, ROAS, CPA), notificações |
-| Pro | R$ 97,90/mês | até 5 contas de anúncios, globo de vendas, funil por campanha, compra no Pixel do cliente (CAPI) |
+| Essencial | R$ 57,90/mês | 1 conta de anúncios, todas as plataformas, painel (lucro, ROAS, CPA), custos, reembolsos, Pix, alertas, resumo diário, app com notificação |
+| Pro | R$ 97,90/mês | até 5 contas de anúncios, IA (assistente, diagnóstico, criativos), criativo cansado, regras automáticas, Google Ads, TikTok Ads, WhatsApp, CAPI, MCP, globo, funil, 2 membros |
+| Escala | R$ 197,90/mês | até 20 contas de anúncios, copiloto de orçamento, 5 projetos, 10 membros, relatório para cliente |
 
 Os limites ficam em `RECURSOS` (`src/rastreio/contas.ts`) e são aplicados no servidor.
 
-**Cobrança pela Cakto.** Crie dois produtos de assinatura mensal (Essencial e Pro) e um webhook só desses produtos
+**Cobrança pela Cakto.** Crie três produtos de assinatura mensal (Essencial, Pro e Escala) e um webhook só desses produtos
 apontando para `POST /assinatura/cakto`, marcando os eventos de compra aprovada, reembolso, chargeback e todos os
-`subscription_*`. Salve o segredo em `TRACKCASH_CAKTO_SECRET` e os ids em `TRACKCASH_PRODUTO_ESSENCIAL`/`TRACKCASH_PRODUTO_PRO`.
+`subscription_*`. Salve o segredo em `TRACKCASH_CAKTO_SECRET` e os ids em `TRACKCASH_PRODUTO_ESSENCIAL`/`TRACKCASH_PRODUTO_PRO`/`TRACKCASH_PRODUTO_ESCALA`.
 
 | Evento da Cakto | Conta |
 |---|---|
@@ -91,12 +92,31 @@ chave dele em *Como instalar*. Sem e-mail configurado, o dono gera o link na se�
 > Para ler contas de anúncio de terceiros com um app só seu, a Meta exige Verificação da Empresa e Revisão do App
 > (`ads_read`). Até lá, cada cliente cola um token próprio (usuário do sistema do Gerenciador de Negócios dele).
 
+## Recursos do painel
+
+| Recurso | Onde | Plano |
+|---|---|---|
+| Custos (imposto, gateway, custo por venda, coprodução, custo por produto) | Minha conta → Custos | todos |
+| Reembolso por campanha, vendas por plataforma, conversão do Pix | Dashboard | todos |
+| Alertas (gasto sem venda, webhook ou script parado, Pix caindo, CPA acima do limite, reembolso alto, erro de integração, criativo cansado) | sino do painel + push/e-mail/WhatsApp | todos |
+| Resumo diário (na hora escolhida) e previsão de hoje e do mês | Dashboard / avisos | todos |
+| App instalável com notificação de venda (PWA: `/r/manifest.webmanifest`, `/r/sw.js`) | Minha conta → Avisos | todos |
+| Assistente de IA, diagnóstico do dia, análise de criativos | Dashboard / Criativos | Pro |
+| Regras automáticas (avisar, pausar) e detector de criativo cansado | Regras / Criativos | Pro |
+| Google Ads e TikTok Ads (gasto + envio das compras) | Minha conta | Pro |
+| Rastreio do WhatsApp (`/r/w/CHAVE?tel=…&msg=…` → código na mensagem → `/r/c/CHAVE/CÓDIGO` até o checkout) | WhatsApp | Pro |
+| Conexão com ChatGPT/Claude por MCP (`POST /r/mcp`, chave `tc_…`) | Minha conta → Conectar IA | Pro |
+| Copiloto de orçamento (aumentar/reduzir até 50% por vez), projetos, relatório para cliente | Regras / Minha conta | Escala |
+
+O vigia roda a cada 15 minutos: sincroniza Meta, Google e TikTok, avalia as regras (cada regra dispara no máximo uma vez
+por dia por alvo), abre e fecha alertas e manda o resumo diário. Toda ação nos anúncios fica no histórico (`/r/api/acoes`).
+
 ## Métricas
 
 | Métrica | Conta |
 | - | - |
 | Faturamento | soma das vendas aprovadas (reembolso e chargeback saem) |
-| Receita líquida | faturamento − taxas do gateway − imposto − custo por venda |
+| Receita líquida | faturamento − taxas do gateway − imposto − custo por venda − coprodução − custo do produto |
 | Lucro | receita líquida − gasto com anúncios |
 | ROAS / ROI / CPA | faturamento ÷ gasto / lucro ÷ gasto / gasto ÷ vendas |
 | Custo/IC | gasto ÷ inícios de checkout informados pela Meta |
