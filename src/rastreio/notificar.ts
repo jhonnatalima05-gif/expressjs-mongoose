@@ -29,7 +29,7 @@ export function chavesPush(): Promise<Vapid> {
         await ConfigModel.updateOne({ chave: "vapid" }, { $set: { valor: v } }, { upsert: true });
       }
     }
-    webpush.setVapidDetails(process.env.TRACKCASH_VAPID_CONTATO || "mailto:suporte@trackcash.app", v.publicKey, v.privateKey);
+    webpush.setVapidDetails(process.env.TRACKCASH_VAPID_CONTATO || "mailto:contato@usetrackcash.com.br", v.publicKey, v.privateKey);
     return v;
   })().catch((err) => {
     vapid = null; // banco fora do ar: tenta de novo na próxima
