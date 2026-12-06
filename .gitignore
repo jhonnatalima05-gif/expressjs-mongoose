@@ -32,3 +32,8 @@ dist/
 # JARVIS outputs
 /output
 .env
+
+# Voz própria: a amostra e o cache ficam só na máquina (repositório público)
+voz-jarvis/referencia.*
+voz-jarvis/cache/
+voz-jarvis/.venv/

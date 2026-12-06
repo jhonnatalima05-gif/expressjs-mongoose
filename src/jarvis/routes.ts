@@ -91,7 +91,8 @@ routes.post("/voz/comando", assincrono(async (req, res) => {
 routes.post("/voz/falar", assincrono(async (req, res) => {
   const texto = String(req.body?.texto || "").trim();
   if (!texto || !vozConfigurada()) return res.sendStatus(204); // a central usa a voz do aparelho
-  res.type("audio/mpeg").send(await sintetizarFala(texto));
+  const fala = await sintetizarFala(texto); // se falhar, a central usa a voz do aparelho
+  res.type(fala.tipo).send(fala.dados);
 }));
 
 // Alertas novos para a central falar em voz alta sem ninguém perguntar.

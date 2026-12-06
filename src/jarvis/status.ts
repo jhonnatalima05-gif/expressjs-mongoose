@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import { config } from "./config";
 import { lerCatalogo } from "./catalog";
 import { perfilDoDono } from "./persona";
+import { fonteDaVoz } from "./integrations/voz";
 
 const tem = (...nomes: string[]) => nomes.every((n) => Boolean(process.env[n]));
 
@@ -26,7 +27,12 @@ export function checklist() {
     { item: "WhatsApp (recuperação de PIX)", ok: tem("WHATSAPP_TOKEN", "WHATSAPP_PHONE_NUMBER_ID", "WHATSAPP_VERIFY_TOKEN", "META_APP_SECRET"), falta: "WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_VERIFY_TOKEN, META_APP_SECRET", opcional: true },
     { item: "Mineração (Apify)", ok: tem("APIFY_TOKEN"), falta: "APIFY_TOKEN" },
     { item: "E-mail (Resend)", ok: tem("RESEND_API_KEY", "JARVIS_EMAIL_FROM"), falta: "RESEND_API_KEY e JARVIS_EMAIL_FROM", opcional: true },
-    { item: "Voz premium (ElevenLabs)", ok: tem("ELEVENLABS_API_KEY", "ELEVENLABS_VOICE_ID"), falta: "ELEVENLABS_API_KEY e ELEVENLABS_VOICE_ID", opcional: true },
+    {
+      item: `Voz do JARVIS (${fonteDaVoz() === "propria" ? "voz própria" : fonteDaVoz() === "elevenlabs" ? "ElevenLabs" : "voz do aparelho"})`,
+      ok: fonteDaVoz() !== "aparelho",
+      falta: "VOZ_PROPRIA_URL (servidor da pasta voz-jarvis) — ou a central aponta para a voz no seu PC",
+      opcional: true,
+    },
   ];
   return {
     autonomia: config.autonomia,

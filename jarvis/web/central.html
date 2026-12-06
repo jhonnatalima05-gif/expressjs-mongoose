@@ -341,6 +341,9 @@
     <strong>CONFIGURAR A CENTRAL</strong>
     <label>Senha do JARVIS (JARVIS_API_TOKEN)<br><input id="token" type="password" autocomplete="off"></label>
     <label>Palavra de ativação<br><input id="palavra" value="jarvis"></label>
+    <label>Voz própria no seu PC (deixe vazio se não usar)<br><input id="vozLocalUrl" placeholder="http://localhost:8765"></label>
+    <span class="nota" id="vozFonte">voz: verificando…</span>
+    <button class="link" id="testarVoz" type="button">testar voz</button>
     <label>Música de abertura (um arquivo seu: MP3, M4A…)<br><input id="musicaArquivo" type="file" accept="audio/*"></label>
     <span class="nota" id="musicaNome">nenhuma música escolhida</span>
     <label class="check"><input type="checkbox" id="musicaAoLigar"> Tocar ao ligar</label>
@@ -359,6 +362,7 @@
   };
   let token = store.get("jarvis_token", "");
   let palavra = store.get("jarvis_palavra", "jarvis");
+  let vozLocalUrl = store.get("jarvis_voz_local", "");
 
   // ---------------------------------------------------------------- estado e registro
   const ROTULOS = { desligado: "em espera", dormindo: "atento", ouvindo: "ouvindo", pensando: "pensando", falando: "falando", erro: "erro" };
@@ -420,23 +424,46 @@
   }
 
   const audio = new Audio();
+  // Voz própria rodando no seu PC (pasta voz-jarvis): a central chama direto, sem passar pela internet.
+  let fonteVoz = "";
+  async function vozDoPC(texto) {
+    if (!vozLocalUrl) return null;
+    try {
+      const resp = await fetch(vozLocalUrl.replace(/\/+$/, "") + "/falar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ texto }),
+        signal: AbortSignal.timeout(45000),
+      });
+      if (!resp.ok) return null;
+      fonteVoz = "PC";
+      return await resp.blob();
+    } catch { return null; }
+  }
+
   async function falar(texto) {
     if (!texto) return;
     falando = true;
     pararEscuta();
     estado("falando");
     await abaixarMusica();
-    try {
-      const resp = await api("/voz/falar", { texto });
-      if (resp.status === 200) {
-        audio.src = URL.createObjectURL(await resp.blob());
+    // Ordem: 1) voz própria no seu PC  2) voz pelo servidor do JARVIS  3) voz do aparelho (nunca fica mudo)
+    let audioFala = await vozDoPC(texto);
+    if (!audioFala) {
+      try {
+        const resp = await api("/voz/falar", { texto });
+        if (resp.status === 200) { audioFala = await resp.blob(); fonteVoz = "servidor"; }
+      } catch {}
+    }
+    if (audioFala) {
+      try {
+        audio.src = URL.createObjectURL(audioFala);
         await audio.play();
         await new Promise((ok) => { audio.onended = audio.onerror = ok; });
         URL.revokeObjectURL(audio.src);
-      } else {
-        await falarLocal(texto);
-      }
-    } catch {
+      } catch { await falarLocal(texto); }
+    } else {
+      fonteVoz = "aparelho";
       await falarLocal(texto);
     }
     falando = false;
@@ -686,7 +713,8 @@
 
   // ---------------------------------------------------------------- configurações
   function abrirConfig() {
-    $("token").value = token; $("palavra").value = palavra;
+    $("token").value = token; $("palavra").value = palavra; $("vozLocalUrl").value = vozLocalUrl;
+    mostrarFonteVoz();
     const m = cfgMusica();
     $("musicaAoLigar").checked = m.aoLigar; $("musicaNaAnalise").checked = m.naAnalise; $("musicaDuracao").value = m.duracao;
     $("config").classList.add("aberta");
@@ -694,6 +722,7 @@
   $("salvarConfig").onclick = () => {
     token = $("token").value.trim(); palavra = $("palavra").value.trim() || "jarvis";
     store.set("jarvis_token", token); store.set("jarvis_palavra", palavra);
+    vozLocalUrl = $("vozLocalUrl").value.trim(); store.set("jarvis_voz_local", vozLocalUrl);
     store.set("jarvis_musica_ligar", $("musicaAoLigar").checked ? "1" : "0");
     store.set("jarvis_musica_analise", $("musicaNaAnalise").checked ? "1" : "0");
     store.set("jarvis_musica_duracao", String($("musicaDuracao").value || 30));
@@ -705,6 +734,24 @@
     if (!arquivo) return;
     try { await guardarMusica(arquivo); await carregarMusica(); }
     catch { $("musicaNome").textContent = "não consegui guardar a música neste navegador"; }
+  };
+  async function mostrarFonteVoz() {
+    const url = $("vozLocalUrl").value.trim();
+    if (!url) { $("vozFonte").textContent = "voz: servidor do JARVIS ou a do aparelho"; return; }
+    try {
+      const s = await (await fetch(url.replace(/\/+$/, "") + "/saude", { signal: AbortSignal.timeout(4000) })).json();
+      $("vozFonte").textContent = s.pronto
+        ? `✅ voz própria pronta (${s.dispositivo === "cuda" ? "placa de vídeo" : s.dispositivo === "cpu" ? "processador, mais lenta" : s.dispositivo})`
+        : `⏳ voz própria carregando${s.erro ? ": " + s.erro : "…"}`;
+    } catch {
+      $("vozFonte").textContent = "❌ voz própria não respondeu: o servidor de voz está aberto no PC?";
+    }
+  }
+  $("vozLocalUrl").onchange = mostrarFonteVoz;
+  $("testarVoz").onclick = async () => {
+    vozLocalUrl = $("vozLocalUrl").value.trim();
+    await falar("Online e à disposição, Senhor.");
+    $("vozFonte").textContent += ` · última fala: ${fonteVoz === "PC" ? "voz própria (PC)" : fonteVoz === "servidor" ? "servidor do JARVIS" : "voz do aparelho"}`;
   };
   $("testarMusica").onclick = async () => (tocandoMusica() ? pararMusica() : tocarMusica());
   $("abrirConfig").onclick = abrirConfig;
