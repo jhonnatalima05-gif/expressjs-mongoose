@@ -193,6 +193,18 @@ async def falar(request: Request, x_voz_token: str | None = Header(default=None)
     return Response(content=dados, media_type="audio/wav")
 
 
+@app.get("/ouvir")
+async def ouvir(texto: str = "Online e à disposição, Senhor.", token: str | None = None):
+    """Para testar no navegador: http://localhost:8765/ouvir?texto=Olá, Senhor."""
+    conferir_token(token)
+    if not voz.pronto:
+        raise HTTPException(status_code=503, detail=voz.erro or "A voz ainda está carregando. Aguarde e atualize a página.")
+    import anyio
+
+    dados = await anyio.to_thread.run_sync(voz.falar, texto[:MAX_CARACTERES])
+    return Response(content=dados, media_type="audio/wav")
+
+
 @app.post("/amostra")
 async def trocar_amostra(arquivo: UploadFile, x_voz_token: str | None = Header(default=None)):
     """Troca a amostra de voz sem mexer em arquivos (útil quando o servidor roda na nuvem)."""

@@ -37,6 +37,7 @@ No Railway do JARVIS: `VOZ_PROPRIA_URL=https://SEU-SERVIDOR:8765` e `VOZ_PROPRIA
 
 ## Conferir
 
+- `http://localhost:8765/ouvir` toca a voz do JARVIS no navegador; troque a frase com `?texto=...`.
 - `http://localhost:8765/saude` mostra se a voz está pronta, em que hardware roda e quantas frases estão no cache.
 - No Telegram, `/status` mostra qual voz o JARVIS está usando.
 
